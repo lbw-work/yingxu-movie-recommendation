@@ -31,4 +31,4 @@
 python prepare_watch_data.py /path/to/data_en.zip data
 ```
 
-电影海报来源见每条记录的 `tmdb_page_url` 和 `poster_url`。前端的 HTML 原型使用这份固定片单和真实观看统计。模型训练和正式前后端接入见[项目任务](../README.md#四人分工)。
+电影海报来源见每条记录的 `tmdb_page_url` 和 `poster_url`。前端的 HTML 原型使用这份固定片单和真实观看统计。模型训练和正式前后端接入见[项目 README](../README.md)。
