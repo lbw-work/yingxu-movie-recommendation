@@ -1,0 +1,56 @@
+{
+  "catalog_version": "kion-movie-pilot-v1",
+  "source_archives": [
+    {
+      "file": "kion_data_en.zip",
+      "source": "https://raw.githubusercontent.com/irsafilo/KION_DATASET/main/data_en.zip",
+      "bytes": 77308689,
+      "sha256": "fddc5b2215bfff49bcfa21e464441f1fc6dc30f8f4afe41d3f23bf3fc45f3542",
+      "members": {
+        "data_en/": 0,
+        "data_en/items_en.csv": 15444745,
+        "data_en/interactions.csv": 180032258,
+        "data_en/users_en.csv": 34049095
+      }
+    },
+    {
+      "file": "movie_catalog.zip",
+      "source": "https://www.kaggle.com/api/v1/datasets/download/rounakbanik/the-movies-dataset/movies_metadata.csv",
+      "bytes": 12796073,
+      "sha256": "4f6086e64fed4e9a465eb3926ef7a071a94e569c8af297f5d2854cc759baea8c",
+      "members": {
+        "movies_metadata.csv": 34445126
+      }
+    },
+    {
+      "file": "movielens_small.zip",
+      "source": "https://files.grouplens.org/datasets/movielens/ml-latest-small.zip",
+      "bytes": 978202,
+      "sha256": "696d65a3dfceac7c45750ad32df2c259311949efec81f0f144fdfb91ebc9e436",
+      "members": {
+        "ml-latest-small/": 0,
+        "ml-latest-small/links.csv": 197979,
+        "ml-latest-small/tags.csv": 118660,
+        "ml-latest-small/ratings.csv": 2483723,
+        "ml-latest-small/README.txt": 8342,
+        "ml-latest-small/movies.csv": 494431
+      }
+    }
+  ],
+  "source_release_notes": "KION data_en.zip is the full 5,476,251-row source. Only the 23 movie rows are included in the prepared viewing dataset.",
+  "poster_source": "Verified TMDB movie detail pages; canonical page and selected poster recorded per item.",
+  "synopsis_source": "Chinese display synopsis is a concise editorial paraphrase based on verified KION and TMDB descriptions. English modeling text is the upstream KION field.",
+  "source_docs": {
+    "kion": "https://github.com/irsafilo/KION_DATASET",
+    "kion_paper": "https://arxiv.org/abs/2209.00325",
+    "tmdb": "https://developer.themoviedb.org/docs/image-basics",
+    "movielens": "https://grouplens.org/datasets/movielens/latest/"
+  },
+  "mapping_exclusions": [
+    {
+      "item_id": 14470,
+      "title": "Love",
+      "reason": "Poster and catalog IDs align with 2015 Love, but the KION introduction is mostly generic about three people and lacks distinctive people or events for independent synopsis verification."
+    }
+  ]
+}

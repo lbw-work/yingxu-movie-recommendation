@@ -1,0 +1,10 @@
+.DS_Store
+__pycache__/
+.pytest_cache/
+.venv/
+.env
+node_modules/
+/artifacts/
+*.sqlite
+*.sqlite3
+/yingxu-favorites-*.csv

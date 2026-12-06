@@ -1,0 +1,115 @@
+{
+  "catalog_sha256": "70c24f6941b79af3ad16154ed7f291ce83f40a23607d0d3503fa8deb5b90e7cb",
+  "source_zip_sha256": "fddc5b2215bfff49bcfa21e464441f1fc6dc30f8f4afe41d3f23bf3fc45f3542",
+  "definition": {
+    "label": "watched_pct >= 80",
+    "user_hash_namespace": "kion-movie-pilot-v1",
+    "user_hash_bands": {
+      "train": [
+        0,
+        69
+      ],
+      "validation": [
+        70,
+        84
+      ],
+      "test": [
+        85,
+        99
+      ]
+    },
+    "validation_start": "2021-07-23",
+    "test_start": "2021-08-07"
+  },
+  "all": {
+    "rows": 123544,
+    "users": 88210,
+    "movies": 23,
+    "watch_ge_80": 58346,
+    "watch_lt_80": 65198,
+    "first_date": "2021-03-13",
+    "last_date": "2021-08-22"
+  },
+  "invalid_rows_excluded": 0,
+  "splits": {
+    "train": {
+      "rows": 59837,
+      "users": 44356,
+      "movies": 23,
+      "watch_ge_80": 30520,
+      "watch_lt_80": 29317,
+      "first_date": "2021-03-13",
+      "last_date": "2021-07-22"
+    },
+    "validation": {
+      "rows": 2907,
+      "users": 2417,
+      "movies": 23,
+      "watch_ge_80": 1071,
+      "watch_lt_80": 1836,
+      "first_date": "2021-07-23",
+      "last_date": "2021-08-06"
+    },
+    "test": {
+      "rows": 2837,
+      "users": 2371,
+      "movies": 23,
+      "watch_ge_80": 1165,
+      "watch_lt_80": 1672,
+      "first_date": "2021-08-07",
+      "last_date": "2021-08-22"
+    }
+  },
+  "histories": {
+    "validation": {
+      "rows": 12638,
+      "users": 9410,
+      "movies": 23,
+      "watch_ge_80": 6394,
+      "watch_lt_80": 6244,
+      "first_date": "2021-03-13",
+      "last_date": "2021-07-22",
+      "scored_users_with_history": 467
+    },
+    "test": {
+      "rows": 15746,
+      "users": 11418,
+      "movies": 23,
+      "watch_ge_80": 7624,
+      "watch_lt_80": 8122,
+      "first_date": "2021-03-13",
+      "last_date": "2021-08-06",
+      "scored_users_with_history": 513
+    }
+  },
+  "user_group_counts_before_date_filter": {
+    "train": 61682,
+    "validation": 13252,
+    "test": 13276
+  },
+  "counts_by_user_group_and_date": {
+    "train": {
+      "train": 59837,
+      "validation": 13213,
+      "test": 13428
+    },
+    "validation": {
+      "train": 12638,
+      "validation": 2907,
+      "test": 2938
+    },
+    "test": {
+      "train": 12870,
+      "validation": 2876,
+      "test": 2837
+    }
+  },
+  "outside_supervised_splits": 57963,
+  "earlier_history_rows_within_outside_splits": 28384,
+  "other_rows_kept_in_watch_all_only": 29579,
+  "split_user_intersections": {
+    "train_validation": 0,
+    "train_test": 0,
+    "validation_test": 0
+  }
+}
