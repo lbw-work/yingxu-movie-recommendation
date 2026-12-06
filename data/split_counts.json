@@ -1,5 +1,5 @@
 {
-  "catalog_sha256": "70c24f6941b79af3ad16154ed7f291ce83f40a23607d0d3503fa8deb5b90e7cb",
+  "catalog_sha256": "1ac0931d1b868a9e7f7fb50303f2973d7b58768166c7ea0288d4d18bd0138f85",
   "source_zip_sha256": "fddc5b2215bfff49bcfa21e464441f1fc6dc30f8f4afe41d3f23bf3fc45f3542",
   "definition": {
     "label": "watched_pct >= 80",
@@ -22,91 +22,91 @@
     "test_start": "2021-08-07"
   },
   "all": {
-    "rows": 123544,
-    "users": 88210,
-    "movies": 23,
-    "watch_ge_80": 58346,
-    "watch_lt_80": 65198,
+    "rows": 172989,
+    "users": 113344,
+    "movies": 40,
+    "watch_ge_80": 79773,
+    "watch_lt_80": 93216,
     "first_date": "2021-03-13",
     "last_date": "2021-08-22"
   },
   "invalid_rows_excluded": 0,
   "splits": {
     "train": {
-      "rows": 59837,
-      "users": 44356,
-      "movies": 23,
-      "watch_ge_80": 30520,
-      "watch_lt_80": 29317,
+      "rows": 83622,
+      "users": 57338,
+      "movies": 40,
+      "watch_ge_80": 41915,
+      "watch_lt_80": 41707,
       "first_date": "2021-03-13",
       "last_date": "2021-07-22"
     },
     "validation": {
-      "rows": 2907,
-      "users": 2417,
-      "movies": 23,
-      "watch_ge_80": 1071,
-      "watch_lt_80": 1836,
+      "rows": 4271,
+      "users": 3331,
+      "movies": 40,
+      "watch_ge_80": 1455,
+      "watch_lt_80": 2816,
       "first_date": "2021-07-23",
       "last_date": "2021-08-06"
     },
     "test": {
-      "rows": 2837,
-      "users": 2371,
-      "movies": 23,
-      "watch_ge_80": 1165,
-      "watch_lt_80": 1672,
+      "rows": 3885,
+      "users": 3132,
+      "movies": 40,
+      "watch_ge_80": 1525,
+      "watch_lt_80": 2360,
       "first_date": "2021-08-07",
       "last_date": "2021-08-22"
     }
   },
   "histories": {
     "validation": {
-      "rows": 12638,
-      "users": 9410,
-      "movies": 23,
-      "watch_ge_80": 6394,
-      "watch_lt_80": 6244,
+      "rows": 17672,
+      "users": 12226,
+      "movies": 40,
+      "watch_ge_80": 8844,
+      "watch_lt_80": 8828,
       "first_date": "2021-03-13",
       "last_date": "2021-07-22",
-      "scored_users_with_history": 467
+      "scored_users_with_history": 789
     },
     "test": {
-      "rows": 15746,
-      "users": 11418,
-      "movies": 23,
-      "watch_ge_80": 7624,
-      "watch_lt_80": 8122,
+      "rows": 22067,
+      "users": 14713,
+      "movies": 40,
+      "watch_ge_80": 10403,
+      "watch_lt_80": 11664,
       "first_date": "2021-03-13",
       "last_date": "2021-08-06",
-      "scored_users_with_history": 513
+      "scored_users_with_history": 844
     }
   },
   "user_group_counts_before_date_filter": {
-    "train": 61682,
-    "validation": 13252,
-    "test": 13276
+    "train": 79225,
+    "validation": 17118,
+    "test": 17001
   },
   "counts_by_user_group_and_date": {
     "train": {
-      "train": 59837,
-      "validation": 13213,
-      "test": 13428
+      "train": 83622,
+      "validation": 19095,
+      "test": 18329
     },
     "validation": {
-      "train": 12638,
-      "validation": 2907,
-      "test": 2938
+      "train": 17672,
+      "validation": 4271,
+      "test": 4048
     },
     "test": {
-      "train": 12870,
-      "validation": 2876,
-      "test": 2837
+      "train": 17936,
+      "validation": 4131,
+      "test": 3885
     }
   },
-  "outside_supervised_splits": 57963,
-  "earlier_history_rows_within_outside_splits": 28384,
-  "other_rows_kept_in_watch_all_only": 29579,
+  "outside_supervised_splits": 81211,
+  "earlier_history_rows_within_outside_splits": 39739,
+  "other_rows_kept_in_watch_all_only": 41472,
   "split_user_intersections": {
     "train_validation": 0,
     "train_test": 0,

@@ -50,7 +50,15 @@ def summarize(rows):
 def write_table(path, rows):
     values = rows[SCHEMA.names].copy()
     values['last_watch_dt'] = values['last_watch_dt'].dt.date
-    pq.write_table(pa.Table.from_pandas(values, schema=SCHEMA, preserve_index=False), path, compression='zstd')
+    table = pa.Table.from_pandas(values, schema=SCHEMA, preserve_index=False)
+    pq.write_table(
+        table,
+        path,
+        compression='zstd',
+        compression_level=12,
+        use_dictionary=['item_id', 'watched_pct', 'watch_ge_80'],
+        column_encoding={'last_watch_dt': 'DELTA_BINARY_PACKED', 'user_id': 'DELTA_BINARY_PACKED'},
+    )
 
 
 def prepare(archive, output):
@@ -59,7 +67,8 @@ def prepare(archive, output):
     catalog_path = output / 'movies.json'
     catalog = json.loads(catalog_path.read_text())
     item_ids = {x['item_id'] for x in catalog}
-    assert len(catalog) == len(item_ids) == 23
+    if not catalog or len(catalog) != len(item_ids):
+        raise ValueError('Movie catalog must contain unique item IDs and cannot be empty.')
     dtypes = {'user_id': 'int32', 'item_id': 'int32', 'total_dur': 'int32', 'watched_pct': 'float64'}
     with ZipFile(archive) as source, source.open(MEMBER) as stream:
         chunks = pd.read_csv(stream, chunksize=350_000, dtype=dtypes)
@@ -92,7 +101,11 @@ def prepare(archive, output):
             assert not set(histories[g]['user_id']) & split_users['train']
 
     (output / 'splits').mkdir(exist_ok=True)
-    write_table(output / 'watch_all.parquet', rows)
+    full_dataset = output / 'watch_all.parquet'
+    full_dataset.mkdir(exist_ok=True)
+    midpoint = len(rows) // 2
+    write_table(full_dataset / 'part-01.parquet', rows.iloc[:midpoint])
+    write_table(full_dataset / 'part-02.parquet', rows.iloc[midpoint:])
     for g, part in partitions.items():
         write_table(output / 'splits' / f'{g}.parquet', part)
     for g, hist in histories.items():

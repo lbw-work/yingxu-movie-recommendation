@@ -1,5 +1,5 @@
 {
-  "catalog_version": "kion-movie-pilot-v1",
+  "catalog_version": "kion-movie-pilot-v2",
   "source_archives": [
     {
       "file": "kion_data_en.zip",
@@ -37,14 +37,15 @@
       }
     }
   ],
-  "source_release_notes": "KION data_en.zip is the full 5,476,251-row source. Only the 23 movie rows are included in the prepared viewing dataset.",
-  "poster_source": "Verified TMDB movie detail pages; canonical page and selected poster recorded per item.",
+  "source_release_notes": "KION data_en.zip is the full 5,476,251-row source. Only viewing records for the 40 catalog films are included in the prepared dataset.",
+  "poster_source": "TMDB CDN. The original entries use poster paths from TMDB movie detail pages. The 17 additions use poster paths from the TMDB metadata snapshot in source_docs, checked by TMDB ID, IMDb ID, and release year. MovieLens links independently cross-check the external IDs.",
   "synopsis_source": "Chinese display synopsis is a concise editorial paraphrase based on verified KION and TMDB descriptions. English modeling text is the upstream KION field.",
   "source_docs": {
     "kion": "https://github.com/irsafilo/KION_DATASET",
     "kion_paper": "https://arxiv.org/abs/2209.00325",
     "tmdb": "https://developer.themoviedb.org/docs/image-basics",
-    "movielens": "https://grouplens.org/datasets/movielens/latest/"
+    "movielens": "https://grouplens.org/datasets/movielens/latest/",
+    "tmdb_poster_snapshot": "https://huggingface.co/datasets/ada-datadruids/full_tmdb_movies_dataset"
   },
   "mapping_exclusions": [
     {
