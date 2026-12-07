@@ -2,6 +2,58 @@
 
 映序以 40 部电影为固定片单。用户可通过海报和简介发现电影、按题材筛选、管理收藏。「推荐实验」页分别展示完看倾向、相似影片和多步推荐策略。当前已完成数据准备和交互原型。克隆仓库后，用浏览器打开 [frontend/demo.html](frontend/demo.html) 即可离线体验。以下是正式模型的实现方案，训练指标将在实验完成后填写。
 
+## 界面预览
+
+以下截图来自当前的 40 部电影离线 Demo。收藏保存在浏览器中，推荐分数和仿真策略用于展示交互。
+
+### 发现
+
+从电影海报进入详情，也可以按关键词、题材和排序查找影片。
+
+![发现页的电影横幅、题材筛选和海报列表](docs/screenshots/discover.jpg)
+
+### 影片详情
+
+查看中文剧情简介、英文原简介及相似影片，也可以直接收藏。
+
+![降临的影片详情、收藏入口和相似推荐](docs/screenshots/movie-detail.jpg)
+
+### 我的片单
+
+按画像管理收藏、查看浏览历史，并导出自己的收藏反馈。
+
+![我的片单里的收藏海报和反馈导出入口](docs/screenshots/favorites.jpg)
+
+### 推荐实验
+
+可切换逻辑回归、KMeans 和 Q-learning。截图展示了五步仿真轨迹和热门基线的累计奖励。
+
+![推荐实验中 Q-learning 的五步仿真与热门基线](docs/screenshots/experiment.jpg)
+
+## 后端架构与 API
+
+正式版按单服务设计。FastAPI 在同一来源提供前端、海报和 `/api/v1`。SQLite 保存导入后的影片目录和访客状态。模型离线训练，查询和仿真通过服务层读取产物。
+
+```mermaid
+flowchart LR
+    Browser["浏览器 · 发现、详情、片单、实验"] --> API["FastAPI · JSON API 与静态资源"]
+    API --> Service["服务层 · 影片、收藏、推荐、仿真"]
+    Service --> DB[("SQLite · 影片、画像、收藏和浏览")]
+    Service --> Artifacts["模型产物与训练集统计"]
+    Catalog["movies.json · 固定片单"] --> DB
+    Offline["离线数据 · 影片文本与 KION 观看切分"] --> Training["离线训练与评估"]
+    Training --> Artifacts
+```
+
+| 页面 | 主要 API |
+| --- | --- |
+| 发现 | `GET /movies` 查询片单，`GET /genres` 加载题材，`GET /recommendations` 获取个性化顺序。 |
+| 详情 | `GET /movies/{item_id}` 读取简介，`GET /movies/{item_id}/similar` 查相似片，`POST /history` 记录浏览。 |
+| 我的片单 | `GET /favorites` 读收藏，`PUT` 和 `DELETE /favorites/{item_id}` 修改收藏，`GET /favorites/events.csv` 导出操作。 |
+| 推荐实验 | `GET /experiments/dataset` 读取样本统计，复用推荐和相似接口，`POST /experiments/q-learning` 返回带种子的仿真轨迹。 |
+
+匿名会话通过 `POST /session` 建立。用户偏好、收藏和浏览按「访客 + 画像」隔离，每次收藏状态变化与反馈事件在同一个事务写入。接口契约和建表脚本已加入仓库，后端服务和模型接入待实现。[后端设计](backend/README.md) · [OpenAPI 契约](backend/openapi.yaml) · [SQLite 表结构](backend/schema.sql)
+
 ## 数据集
 
 [KION](https://github.com/irsafilo/KION_DATASET) 是电影流媒体平台发布的匿名观看数据。本项目筛出与固定片单准确匹配的 **172,989 条记录**，覆盖 **113,344 名匿名用户**。每行是一名用户对一部影片的聚合观看记录，包含 `user_id`、`item_id`、最后观看日期、累计观看秒数 `total_dur` 和累计观看百分比 `watched_pct`。同一天的观看顺序未知。公开日志没有曝光、点赞或收藏字段。

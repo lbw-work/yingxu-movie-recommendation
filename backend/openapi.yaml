@@ -1,0 +1,481 @@
+openapi: 3.1.0
+info:
+  title: 映序电影推荐 API
+  version: 0.1.0
+  description: 待实现的接口契约。API 与正式前端部署在同一来源下。
+servers:
+  - url: /api/v1
+security:
+  - sessionCookie: []
+paths:
+  /session:
+    post:
+      operationId: openSession
+      summary: 创建或复用匿名访客会话
+      security: []
+      responses:
+        '200':
+          description: 返回会话可用的画像场景。首次访问通过 Set-Cookie 建立会话。
+          headers:
+            Set-Cookie:
+              schema: { type: string }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [profiles, default_profile]
+                properties:
+                  profiles:
+                    type: array
+                    items: { $ref: '#/components/schemas/Profile' }
+                  default_profile: { $ref: '#/components/schemas/Profile' }
+        default: { $ref: '#/components/responses/Error' }
+  /genres:
+    get:
+      operationId: listGenres
+      summary: 获取题材筛选与偏好选项
+      security: []
+      responses:
+        '200':
+          description: 影片目录中的题材
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/Genre' }
+        default: { $ref: '#/components/responses/Error' }
+  /movies:
+    get:
+      operationId: listMovies
+      summary: 搜索和筛选片单
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Query'
+        - $ref: '#/components/parameters/GenreFilter'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
+        - name: sort
+          in: query
+          schema: { type: string, enum: [hot, year], default: hot }
+      responses:
+        '200':
+          description: 排序后的影片列表
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Page'
+                  - type: object
+                    required: [items]
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/MovieCard' }
+        default: { $ref: '#/components/responses/Error' }
+  /movies/{item_id}:
+    parameters:
+      - $ref: '#/components/parameters/ItemId'
+    get:
+      operationId: getMovie
+      summary: 获取影片详情和中英文简介
+      security: []
+      responses:
+        '200':
+          description: 影片详情
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MovieDetail' }
+        '404': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
+  /movies/{item_id}/similar:
+    parameters:
+      - $ref: '#/components/parameters/ItemId'
+    get:
+      operationId: listSimilarMovies
+      summary: 为详情页和 KMeans 实验页获取相似影片
+      security: []
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 39, default: 6 }
+      responses:
+        '200':
+          description: 相似片单、共同题材和模型来源
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SimilarResult' }
+        '404': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
+  /recommendations:
+    get:
+      operationId: listRecommendations
+      summary: 获取当前画像下的电影推荐
+      parameters:
+        - $ref: '#/components/parameters/ProfileQuery'
+        - $ref: '#/components/parameters/Query'
+        - $ref: '#/components/parameters/GenreFilter'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
+      responses:
+        '200':
+          description: 含推荐来源和完看概率的列表
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RecommendationResult' }
+        default: { $ref: '#/components/responses/Error' }
+  /preferences:
+    parameters:
+      - $ref: '#/components/parameters/ProfileQuery'
+    get:
+      operationId: getPreferences
+      summary: 获取当前画像的显式题材偏好
+      responses:
+        '200':
+          description: 已保存的题材 ID，空列表表示未主动选择
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Preferences' }
+        default: { $ref: '#/components/responses/Error' }
+    put:
+      operationId: replacePreferences
+      summary: 替换显式偏好，传空列表清除
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Preferences' }
+      responses:
+        '204':
+          description: 偏好已保存
+        default: { $ref: '#/components/responses/Error' }
+  /favorites:
+    get:
+      operationId: listFavorites
+      summary: 读取当前画像的收藏
+      parameters:
+        - $ref: '#/components/parameters/ProfileQuery'
+      responses:
+        '200':
+          description: 按收藏时间倒序的影片列表
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [movie, created_at]
+                      properties:
+                        movie: { $ref: '#/components/schemas/MovieCard' }
+                        created_at: { type: string, format: date-time }
+        default: { $ref: '#/components/responses/Error' }
+  /favorites/{item_id}:
+    parameters:
+      - $ref: '#/components/parameters/ItemId'
+      - $ref: '#/components/parameters/ProfileQuery'
+    put:
+      operationId: addFavorite
+      summary: 收藏影片
+      responses:
+        '204':
+          description: 已处于收藏状态
+        '404': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
+    delete:
+      operationId: removeFavorite
+      summary: 取消收藏影片
+      responses:
+        '204':
+          description: 已处于未收藏状态
+        '404': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
+  /favorites/events.csv:
+    get:
+      operationId: exportFavoriteEvents
+      summary: 导出当前访客及画像的收藏事件
+      parameters:
+        - $ref: '#/components/parameters/ProfileQuery'
+      responses:
+        '200':
+          description: UTC 时间正序的 UTF-8 CSV
+          content:
+            text/csv:
+              schema: { type: string }
+        default: { $ref: '#/components/responses/Error' }
+  /history:
+    parameters:
+      - $ref: '#/components/parameters/ProfileQuery'
+    get:
+      operationId: listRecentViews
+      summary: 获取当前画像最近打开的影片
+      responses:
+        '200':
+          description: 按最近浏览时间倒序的影片列表
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [movie, last_viewed_at]
+                      properties:
+                        movie: { $ref: '#/components/schemas/MovieCard' }
+                        last_viewed_at: { type: string, format: date-time }
+        default: { $ref: '#/components/responses/Error' }
+    post:
+      operationId: recordMovieView
+      summary: 记录一次影片详情浏览
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [item_id]
+              properties:
+                item_id: { type: integer, minimum: 1 }
+      responses:
+        '204':
+          description: 已更新该影片最近浏览时间
+        '404': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
+  /experiments/dataset:
+    get:
+      operationId: getDatasetSummary
+      summary: 获取推荐实验页的 KION 样本数
+      security: []
+      responses:
+        '200':
+          description: 片单和三组的数据统计
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [movie_count, watch_rows, train, validation, test]
+                properties:
+                  movie_count: { type: integer, minimum: 0 }
+                  watch_rows: { type: integer, minimum: 0 }
+                  train: { $ref: '#/components/schemas/SplitStats' }
+                  validation: { $ref: '#/components/schemas/SplitStats' }
+                  test: { $ref: '#/components/schemas/SplitStats' }
+        default: { $ref: '#/components/responses/Error' }
+  /experiments/q-learning:
+    post:
+      operationId: simulateQPolicy
+      summary: 按种子运行 1–5 步仿真并返回各策略轨迹
+      parameters:
+        - $ref: '#/components/parameters/ProfileQuery'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [seed, steps]
+              properties:
+                seed: { type: integer, minimum: 0, maximum: 4294967295 }
+                steps: { type: integer, minimum: 1, maximum: 5 }
+            example:
+              seed: 42
+              steps: 5
+      responses:
+        '200':
+          description: 当前策略、热门基线与单步贪心基线的仿真反馈
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SimulationResult' }
+        default: { $ref: '#/components/responses/Error' }
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: yingxu_session
+  parameters:
+    ItemId:
+      name: item_id
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+    ProfileQuery:
+      name: profile
+      in: query
+      schema:
+        $ref: '#/components/schemas/Profile'
+        default: new
+    Query:
+      name: q
+      in: query
+      description: 匹配片名或中文简介
+      schema: { type: string, maxLength: 100 }
+    GenreFilter:
+      name: genre_id
+      in: query
+      description: 题材 ID，取自 GET /genres
+      schema: { type: string }
+    Limit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 40, default: 40 }
+    Offset:
+      name: offset
+      in: query
+      schema: { type: integer, minimum: 0, default: 0 }
+  responses:
+    Error:
+      description: 结构统一的错误响应
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+  schemas:
+    Profile:
+      type: string
+      enum: [new, history]
+      description: new 为空历史场景，history 使用固定的演示画像
+    Genre:
+      type: object
+      required: [genre_id, label_zh]
+      properties:
+        genre_id: { type: string }
+        label_zh: { type: string }
+    MovieCard:
+      type: object
+      required: [item_id, title_zh, title_en, release_year, poster_url, genres]
+      properties:
+        item_id: { type: integer, minimum: 1 }
+        title_zh: { type: string }
+        title_en: { type: string }
+        release_year: { type: integer }
+        poster_url: { type: string, format: uri-reference }
+        genres:
+          type: array
+          minItems: 1
+          description: 按标签顺序返回，第一项为主类型
+          items: { $ref: '#/components/schemas/Genre' }
+    MovieDetail:
+      allOf:
+        - $ref: '#/components/schemas/MovieCard'
+        - type: object
+          required: [synopsis_zh, synopsis_en, tmdb_url]
+          properties:
+            synopsis_zh: { type: string }
+            synopsis_en: { type: string }
+            tmdb_url: { type: string, format: uri }
+    Page:
+      type: object
+      required: [total, offset, limit]
+      properties:
+        total: { type: integer, minimum: 0 }
+        offset: { type: integer, minimum: 0 }
+        limit: { type: integer, minimum: 1, maximum: 40 }
+    Preferences:
+      type: object
+      required: [genre_ids]
+      properties:
+        genre_ids:
+          type: array
+          uniqueItems: true
+          items: { type: string }
+    RecommendationResult:
+      allOf:
+        - $ref: '#/components/schemas/Page'
+        - type: object
+          required: [source, model_version, items]
+          properties:
+            source: { type: string, enum: [logistic, popularity] }
+            model_version: { type: [string, 'null'] }
+            items:
+              type: array
+              items:
+                type: object
+                required: [movie, completion_probability, historical_completion_rate, watch_count]
+                properties:
+                  movie: { $ref: '#/components/schemas/MovieCard' }
+                  completion_probability: { type: [number, 'null'], minimum: 0, maximum: 1 }
+                  historical_completion_rate: { type: number, minimum: 0, maximum: 1 }
+                  watch_count: { type: integer, minimum: 0 }
+    SimilarResult:
+      type: object
+      required: [source, model_version, cluster_id, items]
+      properties:
+        source: { type: string, enum: [kmeans_cosine, genre_rule] }
+        model_version: { type: [string, 'null'] }
+        cluster_id: { type: [integer, 'null'], minimum: 0 }
+        items:
+          type: array
+          items:
+            type: object
+            required: [movie, similarity, shared_genre_ids]
+            properties:
+              movie: { $ref: '#/components/schemas/MovieCard' }
+              similarity: { type: [number, 'null'], minimum: 0, maximum: 1 }
+              shared_genre_ids:
+                type: array
+                items: { type: string }
+    SplitStats:
+      type: object
+      required: [rows, users]
+      properties:
+        rows: { type: integer, minimum: 0 }
+        users: { type: integer, minimum: 0 }
+    SimulationResult:
+      type: object
+      required: [seed, steps, source, model_version, environment_version, preferred_genre_ids, traces]
+      properties:
+        seed: { type: integer, minimum: 0, maximum: 4294967295 }
+        steps: { type: integer, minimum: 1, maximum: 5 }
+        source: { type: string, enum: [q_table, rule_preview] }
+        model_version: { type: [string, 'null'] }
+        environment_version: { type: string }
+        preferred_genre_ids:
+          type: array
+          items: { type: string }
+        traces:
+          type: array
+          minItems: 3
+          maxItems: 3
+          items: { $ref: '#/components/schemas/SimulationTrace' }
+    SimulationTrace:
+      type: object
+      required: [strategy, total_reward, rounds]
+      properties:
+        strategy: { type: string, enum: [q_policy, rule_preview, popularity, greedy] }
+        total_reward: { type: number, minimum: 0, maximum: 5 }
+        rounds:
+          type: array
+          minItems: 1
+          maxItems: 5
+          items: { $ref: '#/components/schemas/SimulationRound' }
+    SimulationRound:
+      type: object
+      required: [step, state, genre_id, item_id, watched_pct, reward]
+      properties:
+        step: { type: integer, minimum: 1, maximum: 5 }
+        state:
+          type: object
+          required: [preferred_genre_id, previous_genre_id, previous_feedback]
+          properties:
+            preferred_genre_id: { type: [string, 'null'] }
+            previous_genre_id: { type: [string, 'null'] }
+            previous_feedback: { type: string, enum: [start, low, medium, completed] }
+        genre_id: { type: string }
+        item_id: { type: integer, minimum: 1 }
+        watched_pct: { type: number, minimum: 0, maximum: 100 }
+        reward: { type: number, minimum: 0, maximum: 1 }
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string }
+        message: { type: string }
