@@ -85,6 +85,9 @@ select.control{border:1px solid var(--line);border-radius:8px;background:var(--p
 .pill:hover{border-color:#8e705e;color:var(--text)}
 .pill[aria-pressed=true]{border-color:#9d6c4d;background:var(--gold-dark);color:#ffd1a7}
 .result-count{color:var(--dim);margin-left:auto;font-size:12px}
+.pagination{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:24px}
+.pagination form{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pagination input{width:66px;min-height:36px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
 .grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:24px 16px}
 .movie{min-width:0;position:relative}
 .movie-link{display:block;outline-offset:4px}
@@ -98,6 +101,22 @@ select.control{border:1px solid var(--line);border-radius:8px;background:var(--p
 .movie-title{font-size:15px;font-weight:650;margin:9px 1px 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .movie-meta{color:var(--muted);font-size:12px;margin-left:1px;display:flex;gap:7px}
 .movie-meta span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.movie-synopsis{color:var(--muted);font-size:12px;line-height:1.65;margin:6px 1px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:3.3em}
+.movie-prediction{color:var(--gold);font-size:12px;margin-top:8px}
+.movie-stat{color:var(--muted);font-size:11px;margin-top:5px}
+.movie-stat summary{cursor:pointer}
+.movie-stat p{margin-top:5px}
+.lab-overview{margin-bottom:20px}
+.lab-overview .profile-tiles{margin:12px 0}
+.lab-overview .metric{padding:12px 16px}
+.lab-overview .metric strong{font-size:22px}
+.lab-page .page-top h1{font-size:36px}
+.lab-page .page-top{margin-bottom:16px}
+.genre-summary{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}
+.genre-summary span{background:var(--panel-2);padding:4px 9px;border-radius:6px;font-size:12px;color:var(--muted)}
+.lab-results{margin-top:20px}
+.lab-help{margin-top:24px}
+.lab-help>summary{cursor:pointer;font-size:16px;font-weight:650}
 .empty{border:1px dashed var(--line);background:#17191e;border-radius:var(--radius);padding:38px 20px;text-align:center;color:var(--muted)}
 .empty p{margin:6px 0 16px}
 .empty h3{color:var(--text)}
@@ -199,15 +218,32 @@ dialog .filters{margin:17px 0}
 <main id="app"></main>
 <footer class="site-footer"><div class="container footer-row"><span>映序 · 电影推荐演示</span><span>影片图像 <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>　观看数据 <a href="https://github.com/irsafilo/KION_DATASET" target="_blank" rel="noopener">KION</a></span></div></footer>
 <div id="toast" role="status" aria-live="polite"></div>
-<dialog id="preferences" aria-labelledby="pref-title"><div class="modal-top"><h2 id="pref-title">选一选你想看的题材</h2><button type="button" class="icon-btn" data-action="close-pref" aria-label="关闭" data-icon="close"></button></div><p class="caption">选择会调整推荐顺序。之后也可以随时更改。</p><div class="filters" id="pref-options"></div><div class="cta"><button type="button" class="primary" data-action="apply-pref">应用偏好</button><button type="button" class="secondary" data-action="clear-pref">清空选择</button></div></dialog>
+<dialog id="preferences" aria-labelledby="pref-title"><div class="modal-top"><h2 id="pref-title">选一选你想看的题材</h2><button type="button" class="icon-btn" data-action="close-pref" aria-label="关闭" data-icon="close"></button></div><p class="caption">选喜欢的题材，我们会多推荐一些，也留位置发现其他类型。想只看某类电影，可用发现页的题材筛选。可以跳过，之后随时更改。</p><div class="filters" id="pref-options"></div><div class="cta"><button type="button" class="primary" data-action="apply-pref">应用偏好</button><button type="button" class="secondary" data-action="clear-pref">清空选择</button><button type="button" class="secondary" data-action="close-pref">暂不修改，先逛逛</button></div></dialog>
+<script type="application/json" id="model-results">{"source":"precomputed_logistic","as_of":"2021-08-07","metadata":{"model_version":"logistic-20261207T071731091773Z-calibrated","catalog_sha256":"af0eeeb7a882a9ee8b57a28d09c5fd710aa28eb3b092d0e584a6be9d94cd110d","trained_through":"2021-07-22","trained_at":"2026-12-07T07:17:31.091773+00:00","label":"watched_pct >= 80","variant":"with_history","c":10.0,"features":["release_year","primary_genre","item_log_count","item_completion_rate","has_history","user_log_count","user_mean_ratio","genre_log_count","genre_mean_ratio","genre_completion_rate"],"input_rows":{"train":1975860,"validation":89226,"test":106518},"versions":{"python":"3.13.9","scikit-learn":"1.7.2","numpy":"2.3.5","pandas":"2.3.3","pyarrow":"21.0.0","joblib":"1.5.2"},"calibration":{"method":"sigmoid_logit","fitted_on":"validation","fit_rows":89226,"coefficient":0.808964557988065,"intercept":-0.6755369559009989,"source_model_version":"logistic-20261207T071731091773Z","note":"Validation is reused after model selection. Its calibrated scores are fitting diagnostics. Test labels are never used for calibration."},"calibrated_at":"2026-12-07T08:39:26.987731+00:00"},"training_rows":1975860,"catalog_size":11713,"candidate_count":40,"history_count":11,"history_item_ids":[4774,8011,13159,13243,7210,4718,12841,4475,5754,3095,7612],"profiles":{"new":{"model_version":"logistic-20261207T071731091773Z-calibrated","items":[{"item_id":5754,"completion_probability":0.3538085213085904,"historical_completion_rate":0.6172953081876725,"watch_count":2174},{"item_id":10761,"completion_probability":0.3534083085972559,"historical_completion_rate":0.5727121464226289,"watch_count":3005},{"item_id":2887,"completion_probability":0.35079248523770823,"historical_completion_rate":0.6228373702422145,"watch_count":867},{"item_id":11348,"completion_probability":0.3445556652071862,"historical_completion_rate":0.6086956521739131,"watch_count":1380},{"item_id":7210,"completion_probability":0.33370963088380345,"historical_completion_rate":0.5696804894629504,"watch_count":2942},{"item_id":8350,"completion_probability":0.3300005322608231,"historical_completion_rate":0.6065040650406504,"watch_count":1230},{"item_id":12841,"completion_probability":0.327079441016836,"historical_completion_rate":0.5795302013422818,"watch_count":2980},{"item_id":4260,"completion_probability":0.3250722782610461,"historical_completion_rate":0.5733452593917711,"watch_count":2236},{"item_id":13243,"completion_probability":0.32341668623033754,"historical_completion_rate":0.5565869332381292,"watch_count":2801},{"item_id":7612,"completion_probability":0.3119593311231064,"historical_completion_rate":0.5673133450911229,"watch_count":1701},{"item_id":2301,"completion_probability":0.3103598426321247,"historical_completion_rate":0.5392,"watch_count":2500},{"item_id":14215,"completion_probability":0.30881637104886006,"historical_completion_rate":0.559720457433291,"watch_count":1574},{"item_id":3587,"completion_probability":0.3071412880006367,"historical_completion_rate":0.562532981530343,"watch_count":1895},{"item_id":6317,"completion_probability":0.2962770791180296,"historical_completion_rate":0.5421166306695464,"watch_count":1389},{"item_id":16166,"completion_probability":0.29325510074282096,"historical_completion_rate":0.506079027355623,"watch_count":5922},{"item_id":9808,"completion_probability":0.29033953178599864,"historical_completion_rate":0.5328265376641327,"watch_count":1447},{"item_id":11778,"completion_probability":0.2894102299652651,"historical_completion_rate":0.507183908045977,"watch_count":6960},{"item_id":1811,"completion_probability":0.2847913332718473,"historical_completion_rate":0.5587583148558758,"watch_count":451},{"item_id":10696,"completion_probability":0.28013847843813866,"historical_completion_rate":0.5392156862745098,"watch_count":816},{"item_id":6561,"completion_probability":0.27977451440491363,"historical_completion_rate":0.5139049826187717,"watch_count":1726},{"item_id":4774,"completion_probability":0.27327693603276126,"historical_completion_rate":0.5074231177094379,"watch_count":1886},{"item_id":2722,"completion_probability":0.2729928869881667,"historical_completion_rate":0.5029888983774552,"watch_count":2342},{"item_id":2320,"completion_probability":0.27115587342977165,"historical_completion_rate":0.5,"watch_count":390},{"item_id":3095,"completion_probability":0.26778311739299515,"historical_completion_rate":0.49412628487518356,"watch_count":2724},{"item_id":13159,"completion_probability":0.26413599547782046,"historical_completion_rate":0.48007312614259595,"watch_count":2735},{"item_id":13071,"completion_probability":0.2607203609170737,"historical_completion_rate":0.4749547374773687,"watch_count":1657},{"item_id":12623,"completion_probability":0.25900406130572934,"historical_completion_rate":0.4937977099236641,"watch_count":2096},{"item_id":4475,"completion_probability":0.25524913200264543,"historical_completion_rate":0.4556682840758712,"watch_count":2267},{"item_id":8011,"completion_probability":0.2549220965387139,"historical_completion_rate":0.4857142857142857,"watch_count":980},{"item_id":8254,"completion_probability":0.2385561093987089,"historical_completion_rate":0.43597379392495533,"watch_count":1679},{"item_id":9937,"completion_probability":0.23754056918360647,"historical_completion_rate":0.434282253179891,"watch_count":1651},{"item_id":5023,"completion_probability":0.2373150743726114,"historical_completion_rate":0.44165170556552963,"watch_count":1671},{"item_id":9164,"completion_probability":0.2344721941119486,"historical_completion_rate":0.4300469483568075,"watch_count":2130},{"item_id":4685,"completion_probability":0.2298651967119669,"historical_completion_rate":0.4186046511627907,"watch_count":2752},{"item_id":11338,"completion_probability":0.22731502196785847,"historical_completion_rate":0.46634615384615385,"watch_count":208},{"item_id":4718,"completion_probability":0.22007830982517546,"historical_completion_rate":0.40333451578573964,"watch_count":2819},{"item_id":5803,"completion_probability":0.21788133006522506,"historical_completion_rate":0.3921698739216987,"watch_count":3014},{"item_id":10770,"completion_probability":0.20435825709973401,"historical_completion_rate":0.3724304715840387,"watch_count":1654},{"item_id":16447,"completion_probability":0.18104912304591755,"historical_completion_rate":0.3398203592814371,"watch_count":2672},{"item_id":3343,"completion_probability":0.12794082734043374,"historical_completion_rate":0.25752508361204013,"watch_count":299}]},"history":{"model_version":"logistic-20261207T071731091773Z-calibrated","items":[{"item_id":5754,"completion_probability":0.5791306986700576,"historical_completion_rate":0.6172953081876725,"watch_count":2174},{"item_id":2887,"completion_probability":0.5759057434986619,"historical_completion_rate":0.6228373702422145,"watch_count":867},{"item_id":11348,"completion_probability":0.5691755292474427,"historical_completion_rate":0.6086956521739131,"watch_count":1380},{"item_id":8350,"completion_probability":0.5531393593881551,"historical_completion_rate":0.6065040650406504,"watch_count":1230},{"item_id":12841,"completion_probability":0.5498641060875084,"historical_completion_rate":0.5795302013422818,"watch_count":2980},{"item_id":7210,"completion_probability":0.5405780920329388,"historical_completion_rate":0.5696804894629504,"watch_count":2942},{"item_id":7612,"completion_probability":0.5325963848341462,"historical_completion_rate":0.5673133450911229,"watch_count":1701},{"item_id":13243,"completion_probability":0.5289701156207038,"historical_completion_rate":0.5565869332381292,"watch_count":2801},{"item_id":3587,"completion_probability":0.5269806689969943,"historical_completion_rate":0.562532981530343,"watch_count":1895},{"item_id":6317,"completion_probability":0.514110312535325,"historical_completion_rate":0.5421166306695464,"watch_count":1389},{"item_id":2301,"completion_probability":0.5139181299295841,"historical_completion_rate":0.5392,"watch_count":2500},{"item_id":14215,"completion_probability":0.5121140660624811,"historical_completion_rate":0.559720457433291,"watch_count":1574},{"item_id":9808,"completion_probability":0.5069521124316775,"historical_completion_rate":0.5328265376641327,"watch_count":1447},{"item_id":10761,"completion_probability":0.5052377562688313,"historical_completion_rate":0.5727121464226289,"watch_count":3005},{"item_id":1811,"completion_probability":0.5001820632202584,"historical_completion_rate":0.5587583148558758,"watch_count":451},{"item_id":6561,"completion_probability":0.4939916597480138,"historical_completion_rate":0.5139049826187717,"watch_count":1726},{"item_id":16166,"completion_probability":0.4936247333226322,"historical_completion_rate":0.506079027355623,"watch_count":5922},{"item_id":4774,"completion_probability":0.4858752766501455,"historical_completion_rate":0.5074231177094379,"watch_count":1886},{"item_id":3095,"completion_probability":0.47892411519159744,"historical_completion_rate":0.49412628487518356,"watch_count":2724},{"item_id":10696,"completion_probability":0.47760240757020067,"historical_completion_rate":0.5392156862745098,"watch_count":816},{"item_id":12623,"completion_probability":0.4676438904867104,"historical_completion_rate":0.4937977099236641,"watch_count":2096},{"item_id":8011,"completion_probability":0.46232530856117426,"historical_completion_rate":0.4857142857142857,"watch_count":980},{"item_id":13159,"completion_probability":0.45748868977103363,"historical_completion_rate":0.48007312614259595,"watch_count":2735},{"item_id":4260,"completion_probability":0.4352253222987203,"historical_completion_rate":0.5733452593917711,"watch_count":2236},{"item_id":9164,"completion_probability":0.4184586294525829,"historical_completion_rate":0.4300469483568075,"watch_count":2130},{"item_id":2722,"completion_probability":0.41230426201625225,"historical_completion_rate":0.5029888983774552,"watch_count":2342},{"item_id":13071,"completion_probability":0.3971905278617395,"historical_completion_rate":0.4749547374773687,"watch_count":1657},{"item_id":11778,"completion_probability":0.39454308816773026,"historical_completion_rate":0.507183908045977,"watch_count":6960},{"item_id":2320,"completion_probability":0.3731396658156744,"historical_completion_rate":0.5,"watch_count":390},{"item_id":8254,"completion_probability":0.36921889810418557,"historical_completion_rate":0.43597379392495533,"watch_count":1679},{"item_id":5023,"completion_probability":0.3676263005147504,"historical_completion_rate":0.44165170556552963,"watch_count":1671},{"item_id":11338,"completion_probability":0.35468880371838607,"historical_completion_rate":0.46634615384615385,"watch_count":208},{"item_id":4475,"completion_probability":0.35414727926906153,"historical_completion_rate":0.4556682840758712,"watch_count":2267},{"item_id":9937,"completion_probability":0.3326517685924852,"historical_completion_rate":0.434282253179891,"watch_count":1651},{"item_id":4685,"completion_probability":0.3232059128246496,"historical_completion_rate":0.4186046511627907,"watch_count":2752},{"item_id":4718,"completion_probability":0.311050006428305,"historical_completion_rate":0.40333451578573964,"watch_count":2819},{"item_id":5803,"completion_probability":0.30830387246268376,"historical_completion_rate":0.3921698739216987,"watch_count":3014},{"item_id":10770,"completion_probability":0.291258573953321,"historical_completion_rate":0.3724304715840387,"watch_count":1654},{"item_id":16447,"completion_probability":0.2612926814176558,"historical_completion_rate":0.3398203592814371,"watch_count":2672},{"item_id":3343,"completion_probability":0.21513488481619178,"historical_completion_rate":0.25752508361204013,"watch_count":299}]}},"evaluation":{"original":{"rows":106518,"positive_rows":32516,"log_loss":0.6158373456798006,"roc_auc":0.6784282508960194,"accuracy":0.6516645074071988,"brier":0.21426053117625204,"mean_probability":0.4436367044070661,"majority_accuracy":0.6947370397491504},"selected":{"rows":106518,"positive_rows":32516,"log_loss":0.5717486898225214,"roc_auc":0.678428250480435,"accuracy":0.7067631761767964,"brier":0.19433938048491436,"mean_probability":0.30589875087048113,"majority_accuracy":0.6947370397491504},"historical_rate":{"rows":106518,"positive_rows":32516,"log_loss":0.716302529311917,"roc_auc":0.6164182774827606},"constant_validation_rate":{"rows":106518,"positive_rows":32516,"log_loss":0.6153137279691387,"roc_auc":0.5,"accuracy":0.6947370397491504,"brier":0.21210131990588155,"mean_probability":0.310145024992715,"majority_accuracy":0.6947370397491504}},"scope":"固定画像的离线预计算。新用户首页使用热门与显式题材规则；有历史画像使用模型排序。"}</script>
 <script type="application/json" id="dataset">{"movies":[{"id":1811,"title":"勇闯夺命岛","titleEn":"The Rock","year":1996,"synopsis":"一群军人占领恶魔岛，挟持游客并威胁旧金山。一支临时小队必须在最后期限前登岛解决危机。","synopsisEn":"Francis Hammel, the general of the elite US Special Forces, kidnaps rockets with lethal gas with his best men, and then takes tourists hostage in the former Alcatraz prison. Francis demands that the FBI director transfer $100 million to his account, or else he will launch a missile attack on San Francisco.","genre":"动作","tags":["动作","惊悚"],"poster":"../data/posters/1811.jpg","link":"https://www.themoviedb.org/movie/9802","count":451,"completed":252,"histogram":[27,15,6,7,6,5,6,1,2,5,7,11,4,1,0,3,1,0,2,3,1,4,5,0,1,1,1,1,2,3,2,2,2,0,1,1,1,2,2,2,2,1,1,0,1,5,2,2,1,1,2,0,1,0,1,0,2,0,0,0,2,2,1,2,0,2,2,4,1,1,1,2,1,2,0,2,0,1,2,3,1,0,2,0,0,0,1,4,0,3,5,0,1,4,2,4,13,12,6,5,189]},{"id":2301,"title":"火星救援","titleEn":"The Martian","year":2015,"synopsis":"一场沙尘暴过后，宇航员马克·沃特尼被独自留在火星。他利用有限的物资维持生存，并设法恢复与地球的联系。","synopsisEn":"Engineer and biologist Mark Watney damaged his spacesuit during a sandstorm. Mission personnel, believing him dead, evacuated the planet, leaving Mark alone. When he wakes up, Watney discovers that there is no contact with Earth, but the living module is fully functional.","genre":"科幻","tags":["科幻","冒险"],"poster":"../data/posters/2301.jpg","link":"https://www.themoviedb.org/movie/286217","count":2500,"completed":1348,"histogram":[280,111,45,22,37,18,10,16,22,21,19,15,11,10,6,8,3,3,13,5,9,6,8,5,5,7,7,10,12,6,3,15,13,10,3,7,6,12,6,8,10,13,6,6,6,9,7,13,4,11,6,7,13,7,7,6,9,12,8,4,7,5,5,8,8,6,12,8,9,5,8,11,8,11,11,8,6,8,6,5,6,5,5,6,7,9,3,10,7,5,12,10,13,9,16,16,34,29,13,21,1112]},{"id":2320,"title":"降临","titleEn":"Arrival","year":2016,"synopsis":"外星飞船降临各地，语言学家露易丝受命与来访者沟通，在全球局势恶化前弄清他们为何来到地球。","synopsisEn":"The aliens \"intentions are unclear - the world's armed forces are on full alert, and mankind's best minds are trying to figure out how to talk to uninvited guests. The government is turning to linguist Louise Banks and physicist Ian Donnelly for help in averting a global catastrophe and finding common ground with the aliens.","genre":"科幻","tags":["科幻","悬疑","惊悚","剧情"],"poster":"../data/posters/2320.jpg","link":"https://www.themoviedb.org/movie/329865","count":390,"completed":195,"histogram":[17,14,12,7,4,1,3,0,2,5,7,12,6,7,2,2,1,1,4,2,1,1,4,2,2,0,1,1,4,1,1,1,2,4,2,2,1,3,4,1,2,1,0,1,2,1,1,0,0,0,2,1,1,2,2,3,1,0,1,3,0,2,1,3,1,2,1,0,0,0,2,1,1,1,2,1,0,1,3,2,1,2,0,1,0,0,1,1,2,1,2,1,1,1,0,4,6,2,5,7,157]},{"id":2722,"title":"小鬼当家","titleEn":"Home Alone","year":1990,"synopsis":"圣诞出游时，一家人误把凯文留在家里。两名窃贼盯上了房子，凯文用自己的办法守住家门。","synopsisEn":"An American family sets off from Chicago to Europe, but in the rush to collect the foolhardy parents forget at home... one of their children. The young creature, however, is not lost and demonstrates the wonders of ingenuity.","genre":"喜剧","tags":["喜剧","家庭"],"poster":"../data/posters/2722.jpg","link":"https://www.themoviedb.org/movie/771-home-alone","count":2342,"completed":1178,"histogram":[161,134,75,52,32,28,20,22,16,14,18,15,14,20,13,20,18,11,8,7,10,8,5,5,12,8,8,7,10,14,8,11,5,4,14,12,9,4,11,10,14,6,12,7,7,4,12,6,7,9,6,2,7,4,6,14,7,6,13,5,5,9,6,8,3,13,5,6,5,11,7,6,9,7,6,11,6,3,5,6,9,8,5,5,5,8,5,4,10,8,10,10,15,12,17,6,11,58,29,30,913]},{"id":2887,"title":"新木乃伊","titleEn":"The Mummy","year":2017,"synopsis":"一位被秘密封葬的古埃及公主在现代苏醒。发现墓穴的探险者因此卷入一场超自然危机。","synopsisEn":"The daughter of an Egyptian pharaoh is buried in the middle of a ruthless desert in a majestic sarcophagus, but the day will come when she will appear in our world to reclaim what belongs to her. From now on, the world is ruled by gods and monsters.","genre":"动作","tags":["动作","奇幻","惊悚","冒险"],"poster":"../data/posters/2887.jpg","link":"https://www.themoviedb.org/movie/282035-the-mummy","count":867,"completed":540,"histogram":[30,17,8,7,7,9,5,4,4,6,11,23,16,14,4,4,5,2,2,2,1,1,3,1,3,2,2,3,4,2,2,1,2,2,2,1,7,2,1,4,2,2,2,5,1,6,2,6,3,4,2,2,0,0,4,1,3,5,1,2,1,1,2,2,5,3,1,2,1,1,4,1,5,5,4,3,1,2,2,2,1,3,4,1,4,5,3,2,1,3,7,29,20,14,11,5,8,14,7,10,388]},{"id":3095,"title":"雷神2：黑暗世界","titleEn":"Thor: The Dark World","year":2013,"synopsis":"黑暗精灵首领玛勒基斯卷土重来。面对连阿斯加德都难以抵挡的威胁，雷神必须踏上一段危险的旅程。","synopsisEn":"Mighty Thor will once again fight to restore order in the galaxy, coming face to face with an ancient alien race led by the villain Malecite, who yearns to establish the power of darkness in the nine worlds. Faced with an enemy more powerful than One and all of Asgard, Thor must muster the strength for a decisive battle.","genre":"动作","tags":["动作","奇幻","冒险"],"poster":"../data/posters/3095.jpg","link":"https://www.themoviedb.org/movie/76338-thor-the-dark-world","count":2724,"completed":1346,"histogram":[220,157,64,43,48,27,27,21,12,27,41,55,43,44,13,12,10,5,3,6,5,11,20,10,17,11,17,10,12,7,11,9,11,7,9,10,10,6,9,9,8,12,7,9,12,4,8,5,4,5,8,6,11,5,7,10,1,6,11,9,4,8,9,10,5,6,5,6,13,3,5,6,12,7,4,7,10,3,9,9,9,7,9,6,10,10,3,17,15,9,9,49,28,21,16,28,29,14,22,18,1017]},{"id":3343,"title":"爱乐之城","titleEn":"La La Land","year":2016,"synopsis":"在洛杉矶，想当演员的米娅和热爱爵士乐的塞巴斯蒂安相爱。随着事业迎来转机，两人也要面对各自的选择。","synopsisEn":"It's a love story between a starlet who serves coffee to established movie stars between auditions, and a fanatical jazz musician who is forced to work part-time in overcrowded bars.","genre":"剧情","tags":["剧情","爱情","歌舞","喜剧"],"poster":"../data/posters/3343.jpg","link":"https://www.themoviedb.org/movie/313369","count":299,"completed":77,"histogram":[30,38,33,11,9,6,3,7,5,4,8,16,7,2,0,1,0,1,0,2,0,2,4,2,2,1,3,1,1,0,0,0,1,0,0,0,0,1,1,0,1,0,1,0,0,0,0,1,0,0,2,0,1,0,2,1,1,1,1,2,0,0,1,1,0,0,0,1,0,0,2,0,0,0,0,0,0,0,1,0,0,0,1,1,0,1,0,1,0,1,0,3,2,1,1,0,1,1,2,0,61]},{"id":3587,"title":"钢铁侠","titleEn":"Iron Man","year":2008,"synopsis":"发明家托尼·斯塔克在阿富汗遭到绑架。他在被囚期间造出装甲脱身，也开始重新审视自己制造的武器。","synopsisEn":"Billionaire inventor Tony Stark is captured by Afghan terrorists trying to force him to build weapons of mass destruction.","genre":"动作","tags":["动作","科幻","冒险"],"poster":"../data/posters/3587.jpg","link":"https://www.themoviedb.org/movie/1726","count":1895,"completed":1066,"histogram":[133,65,25,15,21,12,12,12,15,24,25,25,25,11,5,16,6,4,7,14,8,14,6,3,9,10,6,6,5,8,8,6,6,4,7,6,4,8,4,4,6,4,4,7,3,12,3,5,3,5,1,8,7,11,4,6,3,3,4,10,4,6,6,5,4,7,4,4,9,6,7,5,7,8,6,5,6,4,6,7,6,6,5,7,4,8,3,13,11,13,8,9,11,46,34,23,26,17,17,20,779]},{"id":4260,"title":"穿普拉达的女王","titleEn":"The Devil Wears Prada","year":2006,"synopsis":"初入职场的安迪成了时尚杂志主编米兰达的助理。她要在繁重工作和严苛要求中找到自己的方向。","synopsisEn":"Andy's aspiring provincial girl becomes an assistant to the all-powerful Miranda Priestley, the despotic editor of one of New York's biggest fashion magazines, upon graduation.","genre":"喜剧","tags":["喜剧","剧情"],"poster":"../data/posters/4260.jpg","link":"https://www.themoviedb.org/movie/350-the-devil-wears-prada","count":2236,"completed":1282,"histogram":[134,79,42,21,34,23,19,9,20,21,18,21,21,20,22,10,11,9,10,8,6,8,2,14,8,8,11,8,6,11,5,9,4,5,8,8,9,4,7,13,3,7,6,6,7,1,4,9,8,4,2,5,6,4,6,4,4,5,2,8,3,11,7,9,6,4,8,4,11,8,11,11,5,10,8,6,8,8,5,4,7,2,8,5,6,9,7,7,8,11,5,11,7,11,10,10,20,73,30,30,1005]},{"id":4475,"title":"赛车总动员","titleEn":"Cars","year":2006,"synopsis":"一心夺冠的闪电麦昆误入偏僻小镇。与镇上居民相处的日子，让这辆年轻赛车重新思考胜利的意义。","synopsisEn":"Indomitable in his desire to always win the race car, \"Lightning,\" McQueen suddenly finds himself lost and stuck in the small backwater town of Radiator Springs, which is located somewhere on Route 66 in California. Participating in the Piston Cup races, where he faced two very experienced rivals, McQueen did not expect that from now on he would have to interact with characters of a very different kind. These are, for example, Sally, a posh 2002 Porsche, Doc Hudson, a 1951 model of the model \"Hudson Hornet,\" or Meter, a rusty recovery truck. And all of them help McQueen understand that there are some more important things in the world than fame, prizes and sponsors...","genre":"动画","tags":["动画","运动","喜剧"],"poster":"../data/posters/4475.jpg","link":"https://www.themoviedb.org/movie/920-cars","count":2267,"completed":1033,"histogram":[155,117,63,43,36,19,16,18,15,29,47,53,53,43,11,11,14,14,8,10,8,11,15,16,14,11,14,14,7,11,10,6,7,11,6,4,13,0,6,12,7,4,12,10,6,10,4,3,6,11,5,0,8,11,4,3,7,8,10,5,7,4,8,4,5,10,7,8,8,5,3,9,5,8,4,10,7,9,2,6,7,6,9,9,5,4,10,5,7,8,9,14,9,41,16,17,18,28,18,19,774]},{"id":4685,"title":"触不可及","titleEn":"The Intouchables","year":2011,"synopsis":"因事故瘫痪的富人菲利普请来年轻人德里斯做护工。两个生活经历迥异的人在相处中逐渐成为朋友。","synopsisEn":"Having suffered an accident, the wealthy aristocrat Philip hires the least suitable person for the job - a young man from the suburb of Driss who has just been released from prison. Despite being wheelchair-bound, Driss manages to inject an adventurous spirit into the aristocrat's measured life.","genre":"剧情","tags":["剧情","传记","喜剧"],"poster":"../data/posters/4685.jpg","link":"https://www.themoviedb.org/movie/77338-intouchables","count":2752,"completed":1152,"histogram":[298,134,58,32,25,24,25,15,17,24,32,34,21,25,14,17,18,15,19,16,11,13,15,12,26,21,18,9,20,19,23,15,13,28,19,11,11,15,20,11,10,9,14,6,8,12,11,13,7,8,18,16,11,13,10,15,11,11,5,12,19,11,12,7,5,8,10,7,12,7,9,4,11,7,12,11,4,14,5,12,7,9,11,4,15,11,8,5,11,3,11,10,6,3,2,6,8,33,28,12,949]},{"id":4718,"title":"飞屋环游记","titleEn":"Up","year":2009,"synopsis":"卡尔用气球带着自己的房子飞向远方，去兑现与妻子的约定。意外同行的小探险家罗素打乱了他的计划。","synopsisEn":"To keep the promise he made to his late wife, he decides to fulfill his dream of a great adventure by tying thousands of balloons to his home and flying to the wilds of South America. Without flying even a half-mile, the traveler discovers that he has inadvertently brought with him an extremely talkative and irredeemably cheerful 8-year-old boy named Russell...","genre":"动画","tags":["动画","剧情","冒险","喜剧"],"poster":"../data/posters/4718.jpg","link":"https://www.themoviedb.org/movie/14160-up","count":2819,"completed":1137,"histogram":[313,195,87,42,26,27,25,23,11,17,22,44,70,52,52,50,38,14,10,9,10,11,10,12,10,10,8,19,15,11,12,9,13,8,13,8,7,6,9,4,13,14,9,14,8,7,14,9,7,10,10,12,10,7,7,6,7,10,9,4,7,5,11,9,6,9,7,11,5,15,20,4,9,6,5,2,11,8,7,6,4,1,8,10,5,5,4,10,9,6,10,7,23,51,48,28,32,19,25,15,817],"hero":"assets/hero-4718.jpg"},{"id":4774,"title":"超级战舰","titleEn":"Battleship","year":2012,"synopsis":"人类向太空发出信号，却引来外星舰队。海军军官霍珀必须和同伴在海上迎战。","synopsisEn":"In 2006, NASA sends signals to one of the possibly habitable planets in the constellation Libra. The anthropomorphic population of the celestial body receives a message and sends 5 spacecraft to Earth, which reach their destination 6 years later. After landing in the Pacific, aliens cover the sea and nearby islands with a force field and send shredder drones to suppress possible resistance.","genre":"科幻","tags":["科幻","动作","惊悚","冒险"],"poster":"../data/posters/4774.jpg","link":"https://www.themoviedb.org/movie/44833-battleship","count":1886,"completed":957,"histogram":[155,86,46,33,9,23,20,18,45,36,42,50,10,13,9,5,5,8,5,8,13,6,7,7,6,8,1,3,5,6,6,8,5,7,5,3,4,6,3,6,1,6,6,3,3,3,9,7,2,4,3,4,9,6,1,6,6,8,7,8,5,5,3,3,5,7,4,2,6,5,5,3,3,3,5,4,7,4,3,4,3,7,7,7,6,4,8,5,3,11,7,14,49,27,22,12,21,18,18,25,683]},{"id":5023,"title":"101真狗","titleEn":"101 Dalmatians","year":1996,"synopsis":"设计师库伊拉想用斑点狗皮做皮草，便设法偷走一群小狗。大麦町犬父母一路追踪，试图找回自己的孩子。","synopsisEn":"This funny story happened in England on Christmas Day... Villain Cruella De Vil decides to steal exactly 101 Dalmatians to replenish her fur collection. However, she has no idea what awaits her, because the owners and parents of the little spotted puppies will not sit idly by...","genre":"喜剧","tags":["喜剧","家庭","儿童"],"poster":"../data/posters/5023.jpg","link":"https://www.themoviedb.org/movie/11674-101-dalmatians","count":1671,"completed":738,"histogram":[157,95,54,30,22,17,12,18,12,13,22,24,29,28,24,20,7,8,8,7,5,13,7,3,11,13,8,2,4,11,5,8,5,12,14,5,8,2,5,8,4,5,1,3,5,8,3,2,2,5,4,4,4,6,4,5,1,4,5,8,3,6,4,5,6,8,3,4,7,5,4,1,6,6,3,7,3,6,2,5,4,5,7,5,4,4,3,3,6,4,8,4,3,9,9,37,34,22,13,10,544]},{"id":5754,"title":"奇异博士","titleEn":"Doctor Strange","year":2016,"synopsis":"一场意外毁掉了斯特兰奇的外科生涯。求医途中，他遇到一位法师，从此开始学习操纵空间与时间。","synopsisEn":"Desperate, he embarks on a journey in search of healing and discovers an incredible ability to transform space and time. Now he is a bridge between parallel dimensions, and his mission is to protect the inhabitants of the Earth and counter Evil, whatever guise it takes.","genre":"奇幻","tags":["奇幻","动作","科幻","冒险"],"poster":"../data/posters/5754.jpg","link":"https://www.themoviedb.org/movie/284052-doctor-strange","count":2174,"completed":1342,"histogram":[107,77,30,25,20,9,7,9,6,18,23,31,33,38,16,4,3,8,4,6,7,10,10,7,6,3,6,6,7,6,7,5,6,0,5,9,7,3,5,3,6,3,6,4,4,6,7,5,5,5,3,6,2,8,7,4,7,5,2,3,11,10,3,5,9,6,7,3,8,8,4,8,7,6,11,4,10,7,5,10,8,10,6,8,2,7,9,15,11,12,5,34,51,34,26,20,17,21,11,12,1023]},{"id":5803,"title":"奋斗的乔伊","titleEn":"Joy","year":2015,"synopsis":"单亲母亲乔伊既要照顾家庭，也想把自己的发明做成生意。她在一次次碰壁中摸索出一条创业路。","synopsisEn":"The story of four generations of a family. Joy turns into a woman who becomes the founder and head of a business dynasty.","genre":"剧情","tags":["剧情","传记"],"poster":"../data/posters/5803.jpg","link":"https://www.themoviedb.org/movie/274479-joy","count":3014,"completed":1182,"histogram":[219,239,123,102,79,49,64,50,34,35,44,33,31,32,19,16,22,24,16,23,24,21,15,14,17,18,14,24,12,12,17,19,9,17,4,16,11,16,11,11,12,11,8,12,9,14,10,2,7,8,4,5,6,7,9,5,8,4,8,5,10,4,6,8,8,11,9,3,6,4,8,2,3,4,4,6,4,6,9,7,7,1,7,5,6,6,12,2,6,8,7,7,4,12,58,29,22,16,13,20,934]},{"id":6317,"title":"怒火保镖","titleEn":"Wild Card","year":2015,"synopsis":"拉斯维加斯保镖尼克本想攒钱离开赌城，却因帮助朋友而惹上当地黑帮。","synopsisEn":"The main character, former soldier Nick Wild, works as a security guard in Las Vegas, dreaming of saving up money and moving permanently to Corsica. But Nick agrees to help an old friend Holly, who is constantly abused by the son of a major gangster, which causes his departure to be delayed.","genre":"动作","tags":["动作","剧情","惊悚"],"poster":"../data/posters/6317.jpg","link":"https://www.themoviedb.org/movie/265208-wild-card","count":1389,"completed":753,"histogram":[49,54,39,27,26,15,16,36,13,8,14,10,19,16,17,12,9,5,7,5,2,6,10,8,3,2,3,6,4,3,3,5,3,4,5,4,4,1,5,2,5,0,5,5,0,2,3,5,3,4,1,4,1,3,6,5,3,0,3,3,2,3,3,4,4,5,2,3,6,6,4,7,6,10,4,3,7,4,3,9,4,5,2,3,3,4,0,3,3,3,6,3,9,64,16,13,13,12,11,7,569]},{"id":6561,"title":"魔兽","titleEn":"Warcraft","year":2016,"synopsis":"兽人的故乡正在衰亡，他们穿过传送门进入艾泽拉斯。两个世界的幸存者在冲突中各自寻找出路。","synopsisEn":"Screening of the cult video game. Azeroth's Kingdom of the People lives quietly until the Orcs attack the border villages. It soon turns out that the canine monsters come from a parallel, gradually dying world.","genre":"奇幻","tags":["奇幻","冒险","动作"],"poster":"../data/posters/6561.jpg","link":"https://www.themoviedb.org/movie/68735","count":1726,"completed":887,"histogram":[129,66,92,35,23,21,13,12,29,37,37,40,24,6,4,7,3,8,9,3,16,8,10,7,6,1,4,5,3,4,5,4,9,4,6,4,5,5,5,4,5,0,6,5,3,2,2,4,1,1,3,3,6,5,3,4,6,6,3,6,3,0,1,5,3,3,2,0,5,3,7,0,3,2,4,1,4,2,3,1,4,2,2,2,5,5,5,4,3,3,3,7,16,70,24,23,27,15,14,14,639]},{"id":7210,"title":"雷神3：诸神黄昏","titleEn":"Thor: Ragnarok","year":2017,"synopsis":"雷神被困在宇宙另一端。他必须赶回阿斯加德阻止海拉，拯救即将毁灭的故乡。","synopsisEn":"Returning to Asgard in search of a mysterious enemy hunting for the Infinity Stones, Thor discovers that the actions of his brother Loki, who has captured Asgard's throne, have brought about the most terrible event - Ragnarok. Legend has it that this will mark Asgard's last battle, leading to his total destruction.","genre":"动作","tags":["动作","冒险","科幻","奇幻","喜剧"],"poster":"../data/posters/7210.jpg","link":"https://www.themoviedb.org/movie/284053-thor-ragnarok","count":2942,"completed":1676,"histogram":[197,135,42,20,22,22,15,15,20,44,55,47,20,7,17,5,9,7,6,17,22,20,10,14,8,11,8,12,13,11,9,14,9,13,8,7,13,5,13,12,4,12,4,9,7,7,7,12,6,7,4,11,4,7,4,5,3,2,15,8,11,9,7,10,9,7,8,7,9,12,7,6,10,6,10,8,13,8,9,8,7,10,8,7,9,7,10,10,12,8,10,15,37,73,36,26,18,28,20,21,1304]},{"id":7612,"title":"雷神","titleEn":"Thor","year":2011,"synopsis":"傲慢的雷神托尔因擅自挑起争端而被放逐到地球。在人类世界里，他逐渐体会到责任与勇气的含义。","synopsisEn":"The epic adventure takes place both on our planet Earth and in the realm of the gods of Asgard. At the heart of the story is Mighty Thor, a powerful but arrogant warrior whose reckless actions revive an ancient war in Asgard.","genre":"奇幻","tags":["奇幻","动作","科幻","冒险"],"poster":"../data/posters/7612.jpg","link":"https://www.themoviedb.org/movie/10195-thor","count":1701,"completed":965,"histogram":[66,71,23,23,15,16,10,7,10,11,32,40,29,29,14,9,9,7,3,5,3,3,2,7,8,8,5,4,4,3,4,6,8,10,8,8,5,3,8,4,3,5,8,5,2,9,9,2,5,4,6,3,7,3,5,4,3,7,4,4,6,1,8,5,7,2,5,5,6,3,8,3,4,3,6,0,7,7,6,6,8,8,7,2,6,4,7,6,9,8,8,13,36,20,20,21,20,14,13,10,725]},{"id":8011,"title":"源代码","titleEn":"Source Code","year":2011,"synopsis":"士兵科尔特发现自己一再回到一趟即将爆炸的列车上。他得在反复经历的短暂时间里找出袭击者。","synopsisEn":"A soldier named Coulter mysteriously finds himself in the body of an unknown man killed in a train crash. Coulter is forced to endure someone else's death again and again until he realizes who is the mastermind of the crash.","genre":"科幻","tags":["科幻","动作","剧情","惊悚"],"poster":"../data/posters/8011.jpg","link":"https://www.themoviedb.org/movie/45612-source-code","count":980,"completed":476,"histogram":[64,39,46,36,15,6,7,11,16,14,6,7,16,12,12,10,16,11,4,7,3,6,0,1,3,4,5,1,6,3,2,4,3,5,4,7,3,2,4,6,2,3,1,4,4,3,3,1,3,1,2,3,4,3,0,2,2,1,1,1,3,0,2,2,2,2,2,1,3,1,2,2,1,2,1,2,2,2,1,0,3,4,2,2,2,1,4,1,2,1,6,2,4,20,13,10,7,6,4,8,374]},{"id":8254,"title":"海底总动员","titleEn":"Finding Nemo","year":2003,"synopsis":"小丑鱼尼莫被带离珊瑚礁。他的父亲马林和新伙伴多莉横越海洋，寻找儿子的下落。","synopsisEn":"Among the beautiful tropical marine elements, in the Great Barrier Reef, a clown fish named Marlin lives in seclusion. He raises his only son Nemo. The ocean and its dangers are very scary to Marlin, and he protects his son from them as much as he can, but young Nemo, suffering from excessive curiosity, is eager to learn more about the mysterious reef with which they live. When Nemo ironically finds himself far away from home, and also faces the threat of becoming a tank fish dinner, Marlin goes in search of his son. But Marlin, of course, understands that a heroic rescuer will not work out of him and asks for help in the search, Dori is a royal blue fish that, though suffering from having almost no recollection, is kinder not to be found in the whole barren ocean!","genre":"动画","tags":["动画","冒险","家庭","喜剧"],"poster":"../data/posters/8254.jpg","link":"https://www.themoviedb.org/movie/12","count":1679,"completed":732,"histogram":[107,69,42,21,17,14,8,12,10,12,18,38,47,42,38,38,13,7,7,5,10,10,14,11,13,8,14,7,5,7,5,3,12,8,12,11,7,7,7,5,8,3,7,6,7,3,7,7,4,5,6,6,6,6,2,4,3,2,3,4,6,7,4,4,4,4,6,8,4,5,5,4,10,8,10,6,3,2,5,2,2,4,7,3,5,5,5,6,2,5,6,10,23,40,18,13,9,19,14,13,523]},{"id":8350,"title":"非常人贩","titleEn":"The Transporter","year":2002,"synopsis":"职业运输人弗兰克接下一笔委托，却发现货物是一名被绑架的女子。他打破自己的规矩，把她从危险中救出来。","synopsisEn":"Former paratrooper Frank Martin has a good business - transporting any cargo across the French Mediterranean and doing his job quickly and efficiently. There is no shortage of customers, because he always strictly observes three rules: he does not change the terms of the deal, does not ask for any names, and never looks inside the luggage. But one day, while carrying the cargo of a client named Wall Street, Frank finds that the bag moves. For the first time ever, Martin breaks the rule, looks inside the package and finds a beautiful woman there, who turns out to be the daughter of a prominent Chinese mafia.","genre":"动作","tags":["动作","惊悚","犯罪"],"poster":"../data/posters/8350.jpg","link":"https://www.themoviedb.org/movie/4108","count":1230,"completed":746,"histogram":[61,45,19,14,6,3,11,5,9,5,9,3,5,6,13,7,9,9,2,1,2,8,4,6,5,6,4,5,5,2,0,5,4,4,3,2,5,6,2,5,4,2,3,6,4,7,3,1,8,3,2,3,2,5,1,6,6,3,5,1,4,2,4,4,5,10,3,5,3,3,6,2,9,1,3,5,7,3,3,2,2,5,2,6,5,4,4,7,8,3,6,2,5,8,8,40,35,22,15,14,545]},{"id":9164,"title":"机器人总动员","titleEn":"WALL·E","year":2008,"synopsis":"地球荒废后，清洁机器人瓦力仍每天独自工作。探测机器人伊娃从太空到来，打破了它一成不变的生活。","synopsisEn":"In the distant future, when the Earth has become an uninhabited wasteland, a lonely, single friend and then cockroach, a WALL-I garbage robot with living eyes (and a distinct physical resemblance to the director Woody Allen), collects artifacts of human life. On one of his typical workdays, he falls in love with an oval and literally extra-terrestrial mechanical creature named EVA.","genre":"动画","tags":["动画","科幻","冒险"],"poster":"../data/posters/9164.jpg","link":"https://www.themoviedb.org/movie/10681","count":2130,"completed":916,"histogram":[174,111,61,39,29,26,22,18,21,15,13,35,39,41,46,41,32,3,9,9,9,10,10,11,2,7,9,5,16,15,4,10,8,7,9,7,10,7,6,11,7,12,11,6,13,7,6,4,10,6,9,9,5,7,5,6,7,6,4,4,3,9,1,8,3,6,8,6,10,5,6,3,3,2,12,6,9,5,6,2,4,5,5,6,1,4,4,3,8,6,8,12,37,25,30,15,18,15,13,13,684]},{"id":9808,"title":"女间谍","titleEn":"Spy","year":2015,"synopsis":"一直在办公室支援外勤的中情局分析员苏珊主动接下卧底任务，设法打入一名军火商的圈子。","synopsisEn":"Susan Cooper has dreamed of becoming an undercover agent her whole life, and even got a job at the CIA. But she never made it further than the lowest-ranking officer.","genre":"喜剧","tags":["喜剧","动作","犯罪"],"poster":"../data/posters/9808.jpg","link":"https://www.themoviedb.org/movie/238713","count":1447,"completed":771,"histogram":[56,38,42,58,29,13,14,31,16,16,17,16,16,7,15,4,3,3,3,11,4,11,4,5,6,9,3,6,5,8,4,5,4,4,8,1,5,7,7,5,8,3,2,3,6,8,4,6,6,0,8,4,3,6,4,2,2,2,5,3,2,3,3,4,3,1,2,4,2,4,5,2,4,5,6,5,6,2,6,3,1,4,5,7,4,2,9,2,3,5,3,4,3,7,4,8,35,17,19,17,612]},{"id":9937,"title":"为奴十二年","titleEn":"12 Years a Slave","year":2013,"synopsis":"内战前的美国，自由黑人所罗门·诺瑟普被诱骗并卖为奴隶。他在漫长的囚禁中努力活下来，寻找重获自由的机会。","synopsisEn":"Solomon Northup was a married and educated man who lived and worked in New York State when two men once offered him an attractive job in Washington.","genre":"剧情","tags":["剧情","传记","历史"],"poster":"../data/posters/9937.jpg","link":"https://www.themoviedb.org/movie/76203","count":1651,"completed":717,"histogram":[130,79,53,44,34,65,30,30,27,38,30,37,14,14,9,10,4,9,10,7,11,12,8,9,8,4,6,11,7,4,6,4,5,6,4,4,4,3,3,4,5,6,3,3,1,7,3,5,6,3,7,7,5,4,1,6,5,6,3,6,3,2,3,1,2,1,1,1,3,5,3,0,3,2,1,2,2,3,3,4,5,5,2,6,1,1,2,4,3,3,4,6,6,8,8,7,28,22,15,13,568]},{"id":10696,"title":"回到未来","titleEn":"Back to the Future","year":1985,"synopsis":"少年马蒂意外回到 1955 年，打乱了父母相识的过程。他必须在布朗博士的帮助下补救，并找到回家的办法。","synopsisEn":"Seventeen-year-old schoolboy Marty McFly lives in Hill Valley and is friends with a \"mad scientist,\" Dr. Emmett Brown.","genre":"科幻","tags":["科幻","冒险","喜剧"],"poster":"../data/posters/10696.jpg","link":"https://www.themoviedb.org/movie/105","count":816,"completed":440,"histogram":[48,51,14,11,8,10,5,7,4,14,14,12,11,12,6,7,3,2,4,3,2,6,2,5,2,2,1,5,3,0,1,1,3,1,1,4,2,1,2,1,4,1,2,2,0,2,2,2,4,1,2,0,4,2,3,2,2,2,3,2,4,1,2,2,1,1,2,1,1,2,0,1,0,1,4,5,4,3,5,3,2,2,0,0,0,3,1,2,5,1,2,1,2,1,2,4,9,35,16,11,341]},{"id":10761,"title":"海洋奇缘","titleEn":"Moana","year":2016,"synopsis":"岛屿遭遇危机，酋长的女儿莫阿娜扬帆出海寻找半神毛伊，试图解除威胁家园的诅咒。","synopsisEn":"Fearless Moana, the daughter of a small tribe leader on an island in the Pacific, dreams of adventure and decides to embark on a perilous sea journey. Together with the once-powerful demigod Maui, they will cross the ocean, fight terrible monsters, and break the ancient spell.","genre":"动画","tags":["动画","奇幻","歌舞"],"poster":"../data/posters/10761.jpg","link":"https://www.themoviedb.org/movie/277834-moana","count":3005,"completed":1721,"histogram":[144,106,60,26,16,20,15,17,16,14,46,55,55,46,48,23,17,13,10,6,8,12,17,12,19,17,15,5,11,12,8,12,13,11,13,15,9,6,9,6,4,4,9,6,3,8,12,4,7,7,15,4,9,2,7,8,7,5,5,14,5,6,11,3,4,4,6,10,14,13,11,9,10,7,7,7,12,5,10,7,4,9,7,5,14,13,9,14,16,35,93,37,50,40,30,27,17,21,24,27,1229]},{"id":10770,"title":"铁拳","titleEn":"Southpaw","year":2015,"synopsis":"拳王比利·霍普在家庭遭遇变故后跌入谷底。他重新开始训练，希望重返拳台并找回女儿的信任。","synopsisEn":"The boxer Billy Hope was fine: the title of champion, the beautiful wife and the beloved daughter. But fortune turns away from him: in tragic circumstances, the beloved wife dies, disqualification in the ring, zero income, the court deprives him of parental rights... Hope must defend the title of champion and return his daughter. Does Hope have a chance to win?","genre":"剧情","tags":["剧情","运动"],"poster":"../data/posters/10770.jpg","link":"https://www.themoviedb.org/movie/307081","count":1654,"completed":616,"histogram":[113,119,62,55,16,21,32,20,29,25,39,32,23,21,19,3,11,9,11,17,10,10,10,11,10,14,13,8,10,5,10,9,5,7,5,8,6,13,9,2,8,8,5,5,4,5,6,3,3,7,6,5,6,7,8,6,4,6,1,4,3,3,3,2,5,5,2,9,2,4,4,1,4,5,6,2,9,3,4,3,3,8,3,1,3,2,4,4,3,3,1,1,4,4,6,9,9,28,17,10,493]},{"id":11338,"title":"土拨鼠之日","titleEn":"Groundhog Day","year":1993,"synopsis":"气象播报员菲尔到小镇报道土拨鼠节，醒来却发现自己又回到了同一天。他开始尝试用不同方式度过这一天。","synopsisEn":"Television commentator Phil Connors visits a small town in Pennsylvania every year to celebrate Groundhog Day, but this time the fun risks going too far.","genre":"喜剧","tags":["喜剧","奇幻","爱情"],"poster":"../data/posters/11338.jpg","link":"https://www.themoviedb.org/movie/137","count":208,"completed":97,"histogram":[6,7,10,4,4,2,2,0,2,0,2,5,7,5,6,1,1,0,2,0,0,0,1,1,0,0,0,2,0,3,0,1,2,0,2,3,0,2,0,2,0,1,1,0,0,1,0,1,2,0,1,0,0,0,1,0,0,0,3,0,0,3,2,1,0,0,2,2,0,0,0,0,0,1,0,2,0,1,1,0,0,1,0,0,1,1,0,0,1,1,0,0,1,0,1,0,0,2,5,2,81]},{"id":11348,"title":"加勒比海盗5：死无对证","titleEn":"Pirates of the Caribbean: Dead Men Tell No Tales","year":2017,"synopsis":"亡灵船长萨拉查逃出魔鬼三角并追杀杰克。为了生存，杰克和同伴踏上寻找海神三叉戟的旅程。","synopsisEn":"The exhausted Captain Jack Sparrow discovers that he is being hunted by his old adversary, the terrible Captain Salazar and his dead. They have just escaped from the Devil's Triangle and are determined to destroy all the pirates, including Jack. Only a powerful artifact - the Poseidon trident, which gives its owner full control of the seas - will save him.","genre":"奇幻","tags":["奇幻","冒险","动作"],"poster":"../data/posters/11348.jpg","link":"https://www.themoviedb.org/movie/166426","count":1380,"completed":840,"histogram":[81,40,19,14,8,3,5,3,11,16,27,26,16,5,2,5,2,2,5,4,9,10,3,5,8,6,4,2,3,7,1,8,2,3,5,5,3,3,3,3,3,3,3,4,6,6,5,2,8,5,4,3,2,3,1,2,3,4,5,4,4,3,4,5,1,5,2,1,8,0,5,4,3,6,2,5,3,5,9,2,3,4,0,2,7,4,4,4,6,6,8,9,13,40,18,24,14,18,15,8,633]},{"id":11778,"title":"爱很复杂","titleEn":"It's Complicated","year":2009,"synopsis":"离婚多年的简与杰克在家庭聚会上再度走近。前夫已有伴侣，简也开始了一段新恋情，几个人的生活因此变得难以收拾。","synopsisEn":"The situation is complicated by a love triangle: at the same time, the heroine is pursuing an affair with a new man and does not plan to return to her ex-husband for a permanent relationship. Starring Meryl Streep, Alec Baldwin, Steve Martin, and John Krasinski, the two-hour timeline insists that there is sex after 50.","genre":"剧情","tags":["剧情","爱情","喜剧"],"poster":"../data/posters/11778.jpg","link":"https://www.themoviedb.org/movie/22897-it-s-complicated","count":6960,"completed":3530,"histogram":[458,315,175,87,83,80,64,85,87,125,134,152,132,44,35,26,19,36,26,16,27,47,39,37,42,28,29,26,36,26,20,31,38,21,27,19,24,24,23,16,21,15,26,22,25,29,19,19,16,15,22,28,15,11,12,22,21,17,17,14,12,12,12,16,15,18,13,16,21,12,11,11,10,14,13,19,16,9,13,22,19,16,11,19,17,15,14,11,15,17,16,20,16,21,19,35,173,59,50,51,2916]},{"id":12623,"title":"加勒比海盗：黑珍珠号的诅咒","titleEn":"Pirates of the Caribbean: The Curse of the Black Pearl","year":2003,"synopsis":"巴博萨夺走黑珍珠号，又掳走总督的女儿。铁匠威尔与海盗杰克·斯派罗联手追上这艘被诅咒的船。","synopsisEn":"The life of a charismatic adventurer, Captain Jack \"Sparrow,\" full of exciting adventures, changes dramatically when his sworn enemy, Captain Barbossa, hijacks Jack's ship, the \"Black Pearl,\" and then attacks Port Royal and steals the governor's beautiful daughter, Elizabeth Swann. Elizabeth's childhood friend, Will Turner, together with Jack, leads a rescue expedition on Britain's fastest ship, in an attempt to rescue the girl from captivity and at the same time steal the Black Pearl from the villain.","genre":"奇幻","tags":["奇幻","动作","冒险"],"poster":"../data/posters/12623.jpg","link":"https://www.themoviedb.org/movie/22-pirates-of-the-caribbean-the-curse-of-the-black-pearl","count":2096,"completed":1035,"histogram":[181,98,39,21,28,20,15,20,27,63,40,34,8,10,6,11,8,10,12,11,10,2,12,6,14,7,11,5,7,10,1,10,1,6,2,7,5,4,8,3,8,8,5,5,8,6,6,6,10,9,9,4,5,6,6,8,10,9,8,8,3,15,6,4,5,6,6,7,5,8,6,7,1,5,5,6,7,8,7,7,7,6,5,6,5,3,7,9,7,6,8,11,10,44,34,37,28,25,14,16,747]},{"id":12841,"title":"银河护卫队","titleEn":"Guardians of the Galaxy","year":2014,"synopsis":"彼得·奎尔得到一件神秘物品，成了各方势力追捕的目标。他只好与几名性格迥异的伙伴联手，一起阻止罗南。","synopsisEn":"Peter finds himself at the center of an intergalactic hunt, where the victim is himself. The only way to save his life is to team up with a quartet of rogue villains: a militant raccoon named Rocket, a human-like Groot, a deadly Gamora, and a revenge-obsessed Drax, also known as the Destroyer.","genre":"科幻","tags":["科幻","动作","冒险","喜剧"],"poster":"../data/posters/12841.jpg","link":"https://www.themoviedb.org/movie/118340-guardians-of-the-galaxy","count":2980,"completed":1727,"histogram":[161,116,37,27,31,20,22,14,17,31,46,46,37,35,6,11,14,7,8,19,12,16,24,14,12,13,7,8,6,9,16,9,5,9,14,5,6,8,10,9,3,11,14,8,9,8,4,7,8,6,15,8,5,7,6,15,4,9,8,7,9,5,9,16,7,7,3,7,8,9,4,7,8,10,18,7,10,9,11,10,11,9,12,6,4,17,8,6,13,6,16,18,19,14,53,58,37,39,21,28,1332],"hero":"assets/hero-12841.jpg"},{"id":13071,"title":"猎凶风河谷","titleEn":"Wind River","year":2017,"synopsis":"一名追踪猎人发现少女死在风河谷保留地。他与一名联邦探员合作，在严冬中追查真相。","synopsisEn":"In the desert on the Windy River Indian Reservation, ranger Cory Lambert finds the mutilated body of a young girl.","genre":"悬疑","tags":["悬疑","惊悚","犯罪","剧情"],"poster":"../data/posters/13071.jpg","link":"https://www.themoviedb.org/movie/395834","count":1657,"completed":787,"histogram":[102,105,67,50,42,21,18,20,10,18,27,36,27,21,33,14,4,4,4,2,4,4,8,11,5,10,4,4,6,3,8,4,2,8,12,4,4,4,8,4,3,6,4,3,6,5,5,4,6,3,3,1,5,2,1,4,6,3,5,5,2,2,1,3,8,3,2,3,1,1,2,3,1,2,4,2,1,2,3,2,2,3,6,5,6,1,4,3,5,6,5,4,3,9,37,15,14,5,8,14,632]},{"id":13159,"title":"美食总动员","titleEn":"Ratatouille","year":2007,"synopsis":"小老鼠雷米梦想成为厨师。它与餐厅学徒林奎尼搭档，在巴黎的一家餐厅试着把梦想变成现实。","synopsisEn":"Rat Remy has a unique taste. He is willing to risk his life to watch his favorite cooking show and get some condiment or just a fresh product. Rat Remy lives with his relatives, who do not understand him and do not accept his passion for cooking. When Remy accidentally enters the kitchen of a posh restaurant, he decides to take the chance to test his skills.","genre":"动画","tags":["动画","冒险","剧情","奇幻","喜剧"],"poster":"../data/posters/13159.jpg","link":"https://www.themoviedb.org/movie/2062-ratatouille","count":2735,"completed":1313,"histogram":[169,154,46,44,34,20,23,18,19,31,55,70,54,69,39,14,7,9,14,8,12,9,9,10,14,14,7,14,12,9,19,8,7,14,4,17,8,8,10,8,9,3,8,4,13,5,3,6,8,9,8,12,13,8,7,6,4,13,8,11,7,11,4,8,7,6,4,6,5,6,5,11,9,7,9,11,11,12,8,7,7,8,8,8,8,6,8,8,9,12,19,14,42,61,28,37,27,24,19,18,942]},{"id":13243,"title":"头脑特工队","titleEn":"Inside Out","year":2015,"synopsis":"莱莉搬到陌生城市后，脑海里的五种情绪忙着帮她适应。快乐和忧忧意外走失，必须设法回到控制中心。","synopsisEn":"Growing up is not easy, and there are five main emotions: Joy, Sadness, Fear, Anger, and Respect, which live in her head, endlessly arguing and quarrelling over whatever happens at school or at the dinner table. At one point, two of them are lost in the depths of Riley's consciousness. Another Pixar masterpiece that won an Oscar in the Best Animated Film category.","genre":"动画","tags":["动画","科幻","喜剧"],"poster":"../data/posters/13243.jpg","link":"https://www.themoviedb.org/movie/150540-inside-out","count":2801,"completed":1559,"histogram":[165,61,47,34,18,18,15,18,27,18,14,27,34,42,39,51,49,9,6,10,14,12,12,12,13,8,17,13,18,17,14,9,12,10,20,14,12,7,6,14,12,14,8,15,12,6,12,6,11,4,11,6,8,8,6,6,6,7,4,4,7,6,5,8,4,2,7,4,6,10,5,9,5,11,3,1,10,4,7,6,5,5,8,5,9,10,4,5,7,3,12,64,40,41,60,44,37,26,24,22,1128]},{"id":14215,"title":"怪物史瑞克","titleEn":"Shrek","year":2001,"synopsis":"原本独居在沼泽的怪物史瑞克和一头话痨驴结伴出发，去营救被喷火龙看守的公主。","synopsisEn":"There was a great green giant named Shreck, who lived in a fairy-tale state. He lived in proud solitude in a forest, in a swamp that he considered his own. But one day an evil little man, Lord Farquad, ruler of the magic kingdom, ruthlessly drove all the fairy-tale inhabitants to the Shreck swamp. And the green giant's carefree life came to an end. But Lord Farquad promised to return the swamp to Shreck if the giant gave him the beautiful Princess Fiona, who languishes in an impregnable tower guarded by a fire-breathing dragon...","genre":"动画","tags":["动画","奇幻","冒险","喜剧"],"poster":"../data/posters/14215.jpg","link":"https://www.themoviedb.org/movie/808-shrek","count":1574,"completed":881,"histogram":[68,59,21,23,11,14,13,10,4,5,16,19,20,28,28,26,22,8,7,5,6,3,4,5,6,9,14,5,7,3,6,3,7,7,7,5,9,2,6,6,6,3,1,5,8,4,3,4,5,4,6,3,6,6,3,3,2,6,2,7,6,6,2,4,3,3,5,3,4,1,2,4,8,7,2,2,4,5,4,4,3,4,6,8,3,0,2,5,6,5,8,17,26,35,18,26,16,9,15,11,658]},{"id":16166,"title":"疯狂动物城","titleEn":"Zootopia","year":2016,"synopsis":"兔子警官朱迪终于接到第一起案件。为了查清真相，她找上了狡猾的狐狸尼克，两人一起追查动物城里的失踪事件。","synopsisEn":"Welcome to Animal Town, a modern city populated by animals ranging from huge elephants to tiny mice.","genre":"动画","tags":["动画","冒险","悬疑","喜剧"],"poster":"../data/posters/16166.jpg","link":"https://www.themoviedb.org/movie/269149-zootopia","count":5922,"completed":2997,"histogram":[472,235,109,96,66,43,39,46,40,31,108,117,123,101,91,17,22,28,21,15,18,17,24,23,35,36,34,30,26,28,13,23,13,17,19,15,14,9,20,16,16,20,12,17,20,17,18,21,21,24,13,17,15,12,10,21,11,17,22,24,22,16,15,13,17,13,25,28,16,17,11,16,8,14,16,13,15,17,20,15,19,19,16,19,22,22,23,37,43,131,84,67,78,62,67,55,45,47,39,64,2038],"hero":"assets/hero-16166.jpg"},{"id":16447,"title":"搏击俱乐部","titleEn":"Fight Club","year":1999,"synopsis":"一名长期失眠的职员遇见卖肥皂的泰勒。两人组织地下搏击活动，原本用来排解苦闷的聚会逐渐失控。","synopsisEn":"An insurance company employee suffers from chronic insomnia and desperately tries to escape from an excruciatingly boring life. One day on another business trip, he meets a certain Tyler Durden, a charismatic soap merchant with a perverse philosophy. Tyler believes that self-improvement is the lot of the weak, and the only thing to live for is self-destruction.","genre":"惊悚","tags":["惊悚","剧情","犯罪"],"poster":"../data/posters/16447.jpg","link":"https://www.themoviedb.org/movie/550","count":2672,"completed":908,"histogram":[227,154,125,128,81,78,53,40,47,38,38,25,26,18,23,14,18,20,10,15,17,17,27,16,15,21,12,22,10,14,19,13,17,8,15,7,6,6,14,13,7,10,10,9,6,8,10,15,13,12,10,9,6,7,6,11,6,7,5,14,8,6,7,6,2,2,9,9,7,5,5,4,5,4,9,6,5,4,3,10,4,4,4,4,4,5,4,2,6,9,4,5,9,6,10,7,8,13,39,25,736]}],"profileHistory":[{"id":4774,"day":"2021-07-09","pct":100.0,"seconds":8619},{"id":8011,"day":"2021-05-20","pct":100.0,"seconds":33582},{"id":13159,"day":"2021-04-26","pct":100.0,"seconds":6618},{"id":13243,"day":"2021-04-16","pct":100.0,"seconds":20374},{"id":7210,"day":"2021-04-15","pct":100.0,"seconds":9608},{"id":4718,"day":"2021-04-12","pct":3.0,"seconds":172},{"id":12841,"day":"2021-04-09","pct":95.0,"seconds":6613},{"id":4475,"day":"2021-04-05","pct":1.0,"seconds":74},{"id":5754,"day":"2021-04-02","pct":100.0,"seconds":21922},{"id":3095,"day":"2021-03-28","pct":100.0,"seconds":6855},{"id":7612,"day":"2021-03-28","pct":100.0,"seconds":7218}],"dataset":{"all":{"rows":172989,"users":113344,"movies":40,"watch_ge_80":79773,"watch_lt_80":93216,"first_date":"2021-03-13","last_date":"2021-08-22"},"splits":{"train":{"rows":83622,"users":57338,"movies":40,"watch_ge_80":41915,"watch_lt_80":41707,"first_date":"2021-03-13","last_date":"2021-07-22"},"validation":{"rows":4271,"users":3331,"movies":40,"watch_ge_80":1455,"watch_lt_80":2816,"first_date":"2021-07-23","last_date":"2021-08-06"},"test":{"rows":3885,"users":3132,"movies":40,"watch_ge_80":1525,"watch_lt_80":2360,"first_date":"2021-08-07","last_date":"2021-08-22"}}}}</script>
+<script id="full-catalog" src="../artifacts/kion_all_films/web_catalog.js?v=zh-20261208-3"></script>
 <script>
 'use strict';
 
 const data = JSON.parse(document.getElementById('dataset').textContent);
-const movies = data.movies;
+const fullCatalog = window.yingxuFullCatalog;
+const profileOptions = new Map([
+  {id:'new', label:'新用户', history:[]},
+  ...(fullCatalog?.demoProfiles || [{id:'history', label:'历史画像账号', history:data.profileHistory}]),
+].map(viewer => [viewer.id, viewer]));
+const modelData = fullCatalog?.model || JSON.parse(document.getElementById('model-results').textContent);
+const modelScores = Object.fromEntries(Object.entries(modelData.profiles).map(([name, result]) =>
+  [name, new Map(result.items.map(row => [row.item_id, row.completion_probability]))]));
+const pilotMovies = new Map(data.movies.map(movie => [movie.id, movie]));
+const movies = fullCatalog ? fullCatalog.movies.map(movie => ({
+  ...movie,
+  poster: new URL(movie.poster, document.getElementById('full-catalog').src).href,
+  hero: pilotMovies.get(movie.id)?.hero,
+})) : data.movies;
 const films = new Map(movies.map(movie => [movie.id, movie]));
 const genres = ['动作', '科幻', '动画', '奇幻', '喜剧', '剧情', '悬疑', '惊悚'];
+const catalogGenres = ['全部', ...(fullCatalog?.genres || [...genres, '冒险', '家庭', '犯罪', '爱情'])];
+const pageSize = 24;
 const featured = [12841, 4718, 16166];
 const app = document.querySelector('#app');
 const profileSelect = document.querySelector('#profile');
@@ -233,6 +269,7 @@ const esc = value => String(value).replace(/[&<>"']/g, match => ({'&':'&amp;','<
 const icon = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]}</svg>`;
 const filmLink = id => `#film/${id}`;
 const trainingRate = movie => movie.completed / movie.count;
+const historicalRateLabel = movie => movie.count ? percent(movie.historicalRate ?? trainingRate(movie)) : '暂无训练记录';
 let storageOK = true;
 let noticeTimer;
 let profile = 'new';
@@ -240,8 +277,11 @@ let slide = 0;
 let filter = '全部';
 let search = '';
 let order = 'recommended';
+let catalogPage = 1;
 let shelfTab = 'favorites';
 let labTab = 'logistic';
+let labOrder = 'recommended';
+let labPage = 1;
 let clusterMovie = 12841;
 let prefDraft = [];
 let previousSection = 'discover';
@@ -252,20 +292,21 @@ let localState = load();
 
 function blankAccount() {
   const visitor = [...crypto.getRandomValues(new Uint32Array(3))].map(part => part.toString(16).padStart(8, '0')).join('');
-  return {visitor, favorites: [], history: [], preferences: [], events: []};
+  return {visitor, favorites: [], history: [], preferences: [], preferencesSeen: false, events: []};
 }
 
 function load() {
-  const state = {new: blankAccount(), history: blankAccount()};
+  const state = Object.fromEntries([...new Set(['history', ...profileOptions.keys()])].map(key => [key, blankAccount()]));
   try {
     const stored = JSON.parse(window.localStorage.getItem(storageKey) || '{}');
-    for (const key of ['new', 'history']) {
+    for (const key of Object.keys(state)) {
       const entry = stored?.[key];
       if (!entry) continue;
       if (/^[a-f0-9]{24}$/.test(entry.visitor)) state[key].visitor = entry.visitor;
       state[key].favorites = Array.isArray(entry.favorites) ? [...new Set(entry.favorites)].filter(id => films.has(id)) : [];
       state[key].history = Array.isArray(entry.history) ? entry.history.filter(row => films.has(row?.id) && typeof row.at === 'string') : [];
       state[key].preferences = Array.isArray(entry.preferences) ? entry.preferences.filter(tag => genres.includes(tag)) : [];
+      state[key].preferencesSeen = entry.preferencesSeen === true || state[key].preferences.length > 0;
       state[key].events = Array.isArray(entry.events) ? entry.events.filter(row =>
         films.has(row?.id) && ['favorite_add', 'favorite_remove'].includes(row.type) && /^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(row.at)) : [];
     }
@@ -285,12 +326,13 @@ function store() {
 }
 
 const account = () => localState[profile];
+const viewer = () => profileOptions.get(profile);
 const saved = id => account().favorites.includes(id);
 const related = movie => movies.filter(other => other.id !== movie.id)
   .map(other => ({movie: other, score: (other.genre === movie.genre ? 2 : 0) + other.tags.filter(tag => movie.tags.includes(tag)).length / other.tags.length}))
   .sort((a, b) => b.score - a.score || b.movie.count - a.movie.count).slice(0, 6).map(row => row.movie);
 
-const historicalFocus = (() => {
+const legacyFocus = (() => {
   const tallies = new Map();
   for (const row of data.profileHistory) {
     if (row.pct < 80) continue;
@@ -300,9 +342,11 @@ const historicalFocus = (() => {
   return [...tallies].sort((a, b) => b[1] - a[1]).slice(0, 2).map(pair => pair[0]);
 })();
 
+const historicalFocus = () => viewer().genre ? [viewer().genre] : legacyFocus;
+
 function activePreferences() {
   const choices = account().preferences;
-  return choices.length || profile === 'new' ? choices : historicalFocus;
+  return choices.length || profile === 'new' ? choices : historicalFocus();
 }
 
 function relevance(movie) {
@@ -313,10 +357,69 @@ function relevance(movie) {
 }
 
 function score(movie) {
-  // shortcut: a preview score, to be replaced with a trained logistic model at implementation.
+  return modelScores[profile].get(movie.id);
+}
+
+function previewScore(movie) {
+  // shortcut: Q-learning remains a rule preview until a trained Q table is available.
   const preview = trainingRate(movie) + .13 * relevance(movie);
-  const seen = profile === 'history' && data.profileHistory.some(row => row.id === movie.id);
+  const seen = viewer().history.some(row => row.id === movie.id);
   return Math.max(0, Math.min(.99, preview - (seen ? .09 : 0)));
+}
+
+function eligibleMovies(candidates, excludeFinished = true) {
+  const finished = excludeFinished ? new Set(viewer().history.filter(row => row.pct >= 80).map(row => row.id)) : new Set();
+  return candidates.filter(movie => !finished.has(movie.id));
+}
+
+function coldStartScore(movie) {
+  return Math.log1p(movie.count);
+}
+
+function rankRecommendations(candidates, excludeFinished = true) {
+  // Preferences are soft interests. Explicit genre filters have already narrowed candidates.
+  const preferred = activePreferences();
+  const matches = movie => movie.tags.some(tag => preferred.includes(tag));
+  const rankingScores = new Map(candidates.map(movie => [movie.id, profile === 'new' ? coldStartScore(movie) : score(movie)]));
+  const ranked = eligibleMovies(candidates, excludeFinished).sort((a, b) =>
+    rankingScores.get(b.id) - rankingScores.get(a.id) || b.count - a.count || a.id - b.id);
+  const buckets = new Map();
+  ranked.forEach((movie, index) => {
+    const match = matches(movie);
+    const key = `${match}:${movie.genre}`;
+    if (!buckets.has(key)) buckets.set(key, {genre:movie.genre, match, items:[], next:0});
+    buckets.get(key).items.push({movie, index});
+  });
+  const result = [];
+  const uncovered = new Set(preferred);
+  let rowCounts = new Map();
+  while (result.length < ranked.length) {
+    const position = result.length;
+    if (position % 6 === 0) rowCounts = new Map();
+    const available = [...buckets.values()].filter(bucket => bucket.next < bucket.items.length);
+    // Four interest slots and two discovery slots per six, when supply permits.
+    const wantMatch = preferred.length > 0 && position % 3 !== 2;
+    const matching = available.filter(bucket => bucket.match === wantMatch);
+    let choices = matching.length ? matching : available;
+    const bestScore = Math.max(...choices.map(bucket => rankingScores.get(bucket.items[bucket.next].movie.id)));
+    // Diversify among similarly ranked items; these are ordering rules, not new probabilities.
+    choices = choices.filter(bucket => bestScore - rankingScores.get(bucket.items[bucket.next].movie.id) <= (profile === 'new' ? .7 : .03));
+    const diverse = choices.filter(bucket => (rowCounts.get(bucket.genre) || 0) < (preferred.length ? (wantMatch ? 3 : 1) : 2));
+    if (diverse.length) choices = diverse;
+    if (wantMatch && position < pageSize && uncovered.size) {
+      const fresh = choices.filter(bucket => bucket.items[bucket.next].movie.tags.some(tag => uncovered.has(tag)));
+      if (fresh.length) choices = fresh;
+    }
+    const nonAdjacent = choices.filter(bucket => bucket.genre !== result.at(-1)?.genre);
+    if (nonAdjacent.length) choices = nonAdjacent;
+    const chosen = choices.reduce((best, bucket) =>
+      bucket.items[bucket.next].index < best.items[best.next].index ? bucket : best);
+    const movie = chosen.items[chosen.next++].movie;
+    result.push(movie);
+    rowCounts.set(movie.genre, (rowCounts.get(movie.genre) || 0) + 1);
+    movie.tags.forEach(tag => uncovered.delete(tag));
+  }
+  return result;
 }
 
 function favoriteButton(movie, placement) {
@@ -327,15 +430,18 @@ function favoriteButton(movie, placement) {
     aria-pressed="${active}" aria-label="${verb}《${esc(movie.title)}》" title="${verb}">${icon('save')}${placement === 'card' ? '' : active ? '已收藏' : '收藏'}</button>`;
 }
 
-function cards(items) {
+function cards(items, predictions = false) {
   return `<div class="grid">${items.map(movie => `
     <article class="movie">
       <a class="movie-link" href="${filmLink(movie.id)}">
-        <div class="poster-frame"><img alt="" width="420" height="630" loading="lazy" src="${movie.poster}"></div>
+        <div class="poster-frame"><img alt="" width="420" height="630" loading="lazy" src="${esc(movie.poster)}"></div>
         <h3 class="movie-title" title="${esc(movie.title)}">${esc(movie.title)}</h3>
-        <p class="movie-meta"><span>${movie.year}</span><span aria-hidden="true">·</span><span>${esc(movie.genre)}</span></p>
+        <p class="movie-meta"><span>${movie.year ?? '年份未知'}</span><span aria-hidden="true">·</span><span>${esc(movie.tags.slice(0, 2).join(' / '))}</span></p>
+        <p class="movie-synopsis">${esc(movie.synopsis?.trim() || '暂无剧情简介，点击查看影片资料。')}</p>
       </a>
       ${favoriteButton(movie, 'card')}
+      ${predictions ? `<p class="movie-prediction">看至 80% 的概率：${percent(score(movie))}</p>
+        <details class="movie-stat"><summary>查看历史观看统计</summary><p>${movie.count ? `训练数据中，${count(movie.count)} 条用户与影片的累计观看记录里，看到 80% 的占比为 ${historicalRateLabel(movie)}。` : '该片没有训练期观看记录，暂无历史占比。'}</p></details>` : ''}
     </article>`).join('')}</div>`;
 }
 
@@ -349,7 +455,7 @@ function hero() {
     <img class="hero-image" alt="" src="${movie.hero}" fetchpriority="high">
     <div class="hero-shade"></div>
     <div class="hero-inner"><div class="container"><div class="hero-copy">
-      <p class="featured">今日推荐</p>
+      <p class="featured">精选影片</p>
       <h1>${esc(movie.title)}</h1><p class="hero-subtitle">${esc(movie.titleEn)}</p>
       <p class="hero-meta">${movie.year} <span class="dot"></span> ${esc(movie.tags.slice(0, 3).join(' / '))}</p>
       <p class="hero-summary">${esc(movie.synopsis)}</p>
@@ -364,18 +470,21 @@ function hero() {
 }
 
 function filterLabel() {
-  const preferences = activePreferences();
-  if (preferences.length) return `已参考${profile === 'history' && !account().preferences.length ? '历史画像' : '你的偏好'} · ${preferences.join('、')}`;
-  return '从热门电影出发，选好题材后再调整推荐。';
+  if (order !== 'recommended') return '浏览全部影片，包括历史画像已看过的影片。';
+  const preferences = account().preferences;
+  if (filter !== '全部') return `当前只看${filter}类影片；点击「全部」恢复多题材推荐。`;
+  if (preferences.length) return `偏好${preferences.join('、')}，也穿插其他题材。偏好可随时调整；下方标签用于只看某一类。`;
+  if (profile !== 'new') return `${viewer().label} · 参考 ${viewer().history.length} 部影片的历史观看，也留一些位置发现其他题材。`;
+  return '先从多种题材的热门电影逛起，也可以选一选自己的偏好。';
 }
 
 function discover() {
   return `<div id="hero-slot">${hero()}</div>
     <section class="container catalog" aria-labelledby="catalog-title">
-      <div class="section-top"><div><h2 id="catalog-title">${search ? '发现影片' : '为你推荐'}</h2><p>${filterLabel()}</p></div>
+      <div class="section-top"><div><h2 id="catalog-title" tabindex="-1">为你推荐</h2><p id="catalog-summary"></p>${fullCatalog ? '' : '<p>全片库资源未加载，当前显示 40 部预览。</p>'}</div>
         <div class="catalog-tools">
           <label class="search">${icon('search')}<input id="search" type="search" autocomplete="off" aria-label="搜索影片" placeholder="搜索片名或简介" value="${esc(search)}"></label>
-          <select class="control" id="order" aria-label="排序"><option value="recommended">推荐顺序</option><option value="popular">观看热度</option><option value="recent">上映年份</option></select>
+          <select class="control" id="order" aria-label="排序"><option value="recommended">推荐顺序</option><option value="popular">全部影片 · 观看热度</option><option value="recent">全部影片 · 上映年份</option></select>
           <button type="button" class="secondary" data-action="open-pref">${icon('filter')} 选偏好</button>
         </div>
       </div>
@@ -383,26 +492,38 @@ function discover() {
     </section>`;
 }
 
-function renderCatalog() {
+function renderCatalog({focusTitle = false} = {}) {
   const query = search.trim().toLowerCase();
-  const selected = movies.filter(movie => (filter === '全部' || movie.tags.includes(filter)) &&
-    (!query || [movie.title, movie.titleEn, movie.synopsis, ...movie.tags].some(text => text.toLowerCase().includes(query))));
-  const personalized = activePreferences().length || profile === 'history';
-  const rank = (a,b) => personalized ? score(b) - score(a) || b.count - a.count : b.count - a.count;
-  const sorters = {recommended: rank, popular: (a,b) => b.count - a.count, recent: (a,b) => b.year - a.year || b.count - a.count};
-  selected.sort(sorters[order]);
-  document.querySelector('#catalog-title').textContent = query ? '搜索结果' : '为你推荐';
+  let selected = movies.filter(movie => (filter === '全部' || movie.tags.includes(filter)) &&
+    (!query || query === String(movie.id) || [movie.title, movie.titleEn, movie.titleOriginal, movie.synopsis, movie.synopsisEn, ...movie.tags]
+      .some(text => text?.toLowerCase().includes(query))));
+  const sorters = {popular: (a,b) => b.count - a.count || a.id - b.id, recent: (a,b) => (b.year ?? 0) - (a.year ?? 0) || b.count - a.count || a.id - b.id};
+  if (order === 'recommended') selected = rankRecommendations(selected, !query);
+  else selected.sort(sorters[order]);
+  const title = document.querySelector('#catalog-title');
+  title.textContent = query ? '搜索结果' : order === 'recommended' ? '为你推荐' : '全部影片';
+  document.querySelector('#catalog-summary').textContent = filterLabel();
   const filterSlot = document.querySelector('#catalog-filters');
-  const availableGenres = ['全部', ...genres, '冒险', '家庭', '犯罪', '爱情'];
   if (!filterSlot.firstElementChild) {
-    filterSlot.innerHTML = `<div class="filters" aria-label="题材筛选">${availableGenres.map(genre =>
-      `<button type="button" class="pill" data-action="genre" data-genre="${genre}">${genre}</button>`).join('')}
+    filterSlot.innerHTML = `<div class="filters" aria-label="题材筛选">${catalogGenres.map(genre =>
+      `<button type="button" class="pill" data-action="genre" data-genre="${esc(genre)}">${esc(genre)}</button>`).join('')}
       <span class="result-count" aria-live="polite"></span></div>`;
   }
   filterSlot.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.genre === filter)));
-  filterSlot.querySelector('.result-count').textContent = `${selected.length} 部影片`;
-  document.querySelector('#catalog-results').innerHTML = selected.length ? cards(selected) :
+  filterSlot.querySelector('.result-count').textContent = `${count(selected.length)} 部影片`;
+  const pages = Math.max(1, Math.ceil(selected.length / pageSize));
+  catalogPage = Math.max(1, Math.min(catalogPage, pages));
+  const start = (catalogPage - 1) * pageSize;
+  const end = Math.min(start + pageSize, selected.length);
+  const pagination = pages > 1 ? `<nav class="pagination" aria-label="影片分页">
+    <span class="caption" aria-live="polite">第 ${count(start + 1)}–${count(end)} 部，共 ${count(selected.length)} 部</span>
+    <form id="catalog-page-form"><button type="button" class="secondary" data-action="previous-page" ${catalogPage === 1 ? 'disabled' : ''}>上一页</button>
+      <label for="catalog-page">页码</label><input type="number" id="catalog-page" name="page" min="1" max="${pages}" value="${catalogPage}" required>
+      <span class="caption">/ ${count(pages)}</span><button type="submit" class="secondary">跳转</button>
+      <button type="button" class="secondary" data-action="next-page" ${catalogPage === pages ? 'disabled' : ''}>下一页</button></form></nav>` : '';
+  document.querySelector('#catalog-results').innerHTML = selected.length ? cards(selected.slice(start, end)) + pagination :
     empty('没有找到影片', '试试片名的一部分，或清除当前筛选。', '<button type="button" class="secondary" data-action="clear-filter">清除筛选</button>');
+  if (focusTitle) title.focus();
 }
 
 function detail(movie) {
@@ -410,12 +531,11 @@ function detail(movie) {
   return `<div class="container page">
     <a class="back-link" href="#${previousSection}">${icon('back')} ${back}</a>
     <article class="detail-card">
-      <div class="poster-frame"><img alt="《${esc(movie.title)}》海报" width="420" height="630" src="${movie.poster}"></div>
+      <div class="poster-frame"><img alt="${movie.hasPoster === false ? '暂无海报' : `《${esc(movie.title)}》海报`}" width="420" height="630" src="${esc(movie.poster)}"></div>
       <div><p class="kicker">影片详情</p><h1>${esc(movie.title)}</h1><p class="foreign">${esc(movie.titleEn)}</p>
-        <p class="detail-meta">${movie.year} <span class="dot"></span> ${esc(movie.tags.join(' / '))}</p>
+        <p class="detail-meta">${movie.year ?? '年份未知'} <span class="dot"></span> ${esc(movie.tags.join(' / '))}</p>
         <p class="detail-summary">${esc(movie.synopsis)}</p>
-        <div class="cta">${favoriteButton(movie)} <a class="secondary" href="${esc(movie.link)}" target="_blank" rel="noopener">TMDB 条目 ${icon('arrow')}</a></div>
-        <details><summary>KION 英文简介</summary><p>${esc(movie.synopsisEn)}</p></details>
+        <div class="cta">${favoriteButton(movie)} ${movie.link ? `<a class="secondary" href="${esc(movie.link)}" target="_blank" rel="noopener">TMDB 条目 ${icon('arrow')}</a>` : ''}</div>
       </div>
     </article>
     <section class="cluster-group" aria-labelledby="similar-title">
@@ -437,7 +557,7 @@ function shelf() {
     content = items.length ? cards(items) : empty('还没有浏览记录', '打开一部电影的详情后，这里会记下它。', '<a href="#discover" class="primary">浏览电影</a>');
   }
   return `<div class="container page"><div class="page-top">
-      <p class="kicker">${profile === 'new' ? '新用户' : '历史画像账号'}</p>
+      <p class="kicker">${esc(viewer().label)}</p>
       <h1>我的片单</h1><p>收藏想看的电影，或回到最近浏览过的影片。</p>
     </div>
     <div class="shelf-tabs" aria-label="片单视图">
@@ -453,42 +573,79 @@ function shelf() {
 }
 
 function metrics() {
-  const labels = {train:'训练集', validation:'验证集', test:'测试集'};
-  return `<div class="profile-tiles">${Object.entries(data.dataset.splits).map(([key, split]) =>
-    `<div class="metric"><span>${labels[key]} · KION</span><strong>${count(split.rows)}</strong><small>${count(split.users)} 位匿名用户</small></div>`).join('')}</div>`;
+  const labels = {train:['训练集','用来学习用户与影片的关系'], validation:['验证集','用来选参数、校准概率'], test:['测试集','用来检查预测与真实观看的差距']};
+  return `<div class="profile-tiles">${Object.entries(fullCatalog?.splits || data.dataset.splits).map(([key, split]) =>
+    `<div class="metric"><span>${labels[key][0]} · KION</span><strong>${count(split.rows)}</strong><small>条观看记录 · ${count(split.users)} 位匿名用户</small><p class="caption">${labels[key][1]}<br>${esc(split.first_date)} 至 ${esc(split.last_date)}</p></div>`).join('')}</div>
+    <p class="caption">一条记录是一位用户对一部影片的累计观看信息，不等于一次播放。数据按时间划分，训练、验证、测试的作用不同。</p>`;
 }
 
 function sample(movie, right, secondary) {
-  return `<li><a class="lab-item" href="${filmLink(movie.id)}"><img alt="" width="36" height="52" src="${movie.poster}">
+  return `<li><a class="lab-item" href="${filmLink(movie.id)}"><img alt="" width="36" height="52" src="${esc(movie.poster)}">
     <div><b>${esc(movie.title)}</b><small>${secondary}</small></div><strong>${right}</strong></a></li>`;
 }
 
 function logistic() {
-  const ranked = [...movies].sort((a, b) => score(b) - score(a)).slice(0, 5);
-  const first = ranked[0];
-  const active = activePreferences();
-  return `<div class="lab-grid">
-    <section class="panel"><div class="panel-heading"><h2>完看倾向排行</h2>
-      <button type="button" class="secondary" data-action="open-pref">${icon('filter')} 调整偏好</button></div>
-      <p class="caption">示意分以真实历史达标率为起点，叠加题材匹配。当前偏好 · ${active.join('、') || '未选择'}</p>
-      <ol class="lab-list">${ranked.map(movie => sample(movie, `${Math.round(score(movie) * 100)} 分`,
-        `真实达标率 ${percent(trainingRate(movie))} · ${count(movie.count)} 条`)).join('')}</ol>
-    </section>
-    <section class="panel"><h2>怎么读这个分数</h2><p class="caption">示意分只是交互预览。正式模型训练后将输出观看比例达到 80% 的概率。</p>
-      <dl class="metric-legend">
-        <div><dt>训练标签</dt><dd>KION 实际累计观看比例达到 80%。用户与影片历史特征使用预测时点以前的数据。</dd></div>
-        <div><dt>当前首位 · ${esc(first.title)}</dt><dd>训练集达标率 ${percent(trainingRate(first))}，当前题材${relevance(first) ? '匹配' : '未命中偏好'}。</dd></div>
-        <div><dt>正式评估</dt><dd>验证集选参数，测试集报告 ROC-AUC、Log Loss 和校准曲线，比较热门或达标率基线。指标待训练。</dd></div>
-      </dl>
-    </section></div>`;
+  const candidates = eligibleMovies(movies);
+  const ranked = labOrder === 'recommended' ? rankRecommendations(movies) : candidates.sort(labOrder === 'model'
+    ? (a,b) => score(b) - score(a) || b.count - a.count || a.id - b.id
+    : (a,b) => b.count - a.count || a.id - b.id);
+  const pages = Math.max(1, Math.ceil(ranked.length / pageSize));
+  labPage = Math.max(1, Math.min(labPage, pages));
+  const start = (labPage - 1) * pageSize;
+  const visible = ranked.slice(start, start + pageSize);
+  const preferred = activePreferences();
+  const matching = visible.filter(movie => movie.tags.some(tag => preferred.includes(tag))).length;
+  const types = new Map();
+  visible.forEach(movie => types.set(movie.genre, (types.get(movie.genre) || 0) + 1));
+  const methods = {recommended:'首页最终推荐', model:'只按模型概率', popular:'只按观看热度'};
+  const descriptions = {
+    recommended:'与发现页「全部题材、推荐顺序」一致：先考虑兴趣，再穿插其他题材。有兴趣偏好且候选充足时，每 6 部约 4 部匹配兴趣、2 部用于探索。',
+    model:'把预计累计观看达到 80% 的概率较高的电影排在前面，不额外平衡题材。可与「首页最终推荐」比较重复类型是否减少。',
+    popular:'按训练数据中的观看记录数排序，不考虑个人兴趣。可与「首页最终推荐」比较不同用户的片单差异。',
+  };
+  const {original, selected, historical_rate: baseline, constant_validation_rate: constant} = modelData.evaluation;
+  return `<section class="panel lab-overview" aria-labelledby="lab-results-title">
+    <div class="panel-heading"><div><p class="kicker">当前示例用户 · ${esc(viewer().label)}</p><h2 id="lab-results-title" tabindex="-1">看看不同策略会推荐什么</h2></div>
+      <button type="button" class="secondary" data-action="open-pref">调整兴趣偏好</button></div>
+    <p class="caption">${profile === 'new' ? '新用户还没有观看历史' : `参考 ${viewer().history.length} 部影片的真实历史观看`} · ${preferred.length ? `当前兴趣：${esc(preferred.join('、'))}` : '尚未选择兴趣，以热门影片开始'}。切换右上角用户，可直接比较片单和类型分布。</p>
+    <div class="panel-row lab-actions"><label for="lab-order">对比推荐方式</label><select class="control" id="lab-order">${Object.entries(methods).map(([key,label]) => `<option value="${key}" ${labOrder === key ? 'selected' : ''}>${label}</option>`).join('')}</select></div>
+    <p class="caption">${descriptions[labOrder]}三种方式均从完整片库选择，并排除该用户历史中已看到 80% 的影片。</p>
+    <div class="profile-tiles"><div class="metric"><span>本页影片</span><strong>${visible.length} 部</strong><small>共有 ${count(ranked.length)} 部可推荐影片</small></div>
+      <div class="metric"><span>本页题材</span><strong>${types.size} 种</strong><small>按每部影片的主题材计数</small></div>
+      <div class="metric"><span>匹配当前兴趣</span><strong>${preferred.length ? `${matching} / ${visible.length}` : '未选择'}</strong><small>${preferred.length ? '至少一个标签符合兴趣的影片数' : '选择题材后可查看匹配数量'}</small></div></div>
+    <div class="genre-summary" aria-label="本页主题材分布">${[...types].sort((a,b) => b[1]-a[1]).map(([genre,n]) => `<span>${esc(genre)} ${n} 部</span>`).join('')}</div>
+    <p class="caption">影片下方的百分比是模型预计“发生观看后，累计看到至少 80%”的概率；不是电影评分、点击率或推荐准确率。历史占比是其他观看记录的统计，两者不同。</p>
+  </section>
+  <section class="lab-results" aria-label="推荐影片对比">${cards(visible, true)}
+    <nav class="pagination" aria-label="实验影片分页"><span class="caption" aria-live="polite">第 ${count(start + 1)}–${count(start + visible.length)} 部，共 ${count(ranked.length)} 部 · 第 ${labPage} / ${pages} 页</span>
+      <div class="panel-row"><button type="button" class="secondary" data-action="lab-prev" ${labPage === 1 ? 'disabled' : ''}>上一页</button><button type="button" class="secondary" data-action="lab-next" ${labPage === pages ? 'disabled' : ''}>下一页</button></div></nav>
+  </section>
+  <details class="panel lab-help"><summary>模型表现如何？查看测试结果与指标解释</summary>
+    <p class="caption">当前页面使用校准后的逻辑回归。下表来自 ${count(selected.rows)} 条测试集观看记录，是离线预测评估，不是网站上线后的用户反馈。</p>
+    <div class="table-wrap"><table><thead><tr><th>方法</th><th>区分能力 AUC ↑</th><th>概率误差 Log Loss ↓</th></tr></thead><tbody>
+      ${constant ? `<tr><td>所有影片都预测同一概率</td><td>${constant.roc_auc.toFixed(4)}</td><td>${constant.log_loss.toFixed(4)}</td></tr>` : ''}
+      <tr><td>只看影片历史统计</td><td>${baseline.roc_auc.toFixed(4)}</td><td>${baseline.log_loss.toFixed(4)}</td></tr>
+      <tr><td>逻辑回归</td><td>${original.roc_auc.toFixed(4)}</td><td>${original.log_loss.toFixed(4)}</td></tr>
+      <tr><td>逻辑回归 + 概率校准</td><td>${selected.roc_auc.toFixed(4)}</td><td>${selected.log_loss.toFixed(4)}</td></tr>
+    </tbody></table></div>
+    <dl class="metric-legend">
+      <div><dt>AUC：能否把更可能看到 80% 的记录排在前面？</dt><dd>越高越好，0.5 接近随机，1 表示完全区分。它不是准确率。</dd></div>
+      <div><dt>Log Loss：给出的概率离实际结果有多远？</dt><dd>越低越好；预测错误而且过度自信时，扣分更多。概率校准会调整数值，通常不改变先后顺序。</dd></div>
+      <div><dt>历史占比与模型预计有什么区别？</dt><dd>历史占比只统计这部影片过去的观看结果；模型还参考当前用户的历史。没有历史统计的影片不会伪造占比。</dd></div>
+      <div><dt>首页多样性调整是否代表准确率提高？</dt><dd>不代表。这里调整了影片的展示顺序，没有改写模型概率；是否更受用户喜欢，还需要另做推荐评估。</dd></div>
+    </dl>
+  </details>
+  <details class="panel lab-help"><summary>数据从哪里来？训练、验证和测试分别做什么？</summary>${metrics()}
+    <p class="caption">${count(modelData.catalog_size)} 部候选影片 · 历史截点 ${esc(modelData.as_of)} · 模型版本 ${esc(modelData.metadata.model_version)}。当前为固定用户画像的预计算结果；浏览和收藏不会即时重训模型。</p>
+  </details>`;
 }
 
 function clusters() {
   const selected = films.get(clusterMovie);
-  const similar = related(selected).slice(0, 5);
+  const similar = related(selected);
   return `<div class="lab-grid">
     <section class="panel"><h2>从一部电影找相似片</h2><div class="panel-row lab-actions">
-      <label for="cluster-movie">参照影片</label><select class="control" id="cluster-movie">${movies.map(movie =>
+      <label for="cluster-movie">参照影片</label><select class="control" id="cluster-movie">${data.movies.map(movie =>
       `<option value="${movie.id}" ${movie.id === selected.id ? 'selected' : ''}>${esc(movie.title)}</option>`).join('')}</select>
       </div><p class="caption">${esc(selected.tags.join(' · '))} · 当前列表按题材与标签重叠排序。</p>
       <ol class="lab-list">${similar.map(movie => {
@@ -498,9 +655,9 @@ function clusters() {
     </section>
     <section class="panel"><h2>聚类会用在哪里</h2>
       <dl class="metric-legend">
-        <div><dt>输入</dt><dd>KION 英文简介和题材标签，转为 TF-IDF 文本向量。</dd></div>
-        <div><dt>正式接入</dt><dd>KMeans 学习内容簇。在同簇内按相似度召回，提供详情页的相似影片。</dd></div>
-        <div><dt>正式评估</dt><dd>查看轮廓系数、簇大小与同簇样例，检查每簇是否有可解释主题。指标待训练。</dd></div>
+        <div><dt>输入</dt><dd>计划把简介和题材标签转成数值特征（TF-IDF：突出一部影片中较有辨识度的词）。当前示例只比较标签。</dd></div>
+        <div><dt>正式接入</dt><dd>KMeans 是把内容相近的电影自动分组的方法，当前尚未训练。详情页现用共同标签寻找相似影片。</dd></div>
+        <div><dt>正式评估</dt><dd>训练后再检查每组有多少电影、组内内容是否相近、不同组是否有区别。目前没有聚类效果指标。</dd></div>
       </dl>
     </section></div>`;
 }
@@ -525,7 +682,7 @@ function sampledPct(movie, quantile) {
 function simulate(strategy) {
   const random = seededRandom(simulationSeed);
   const trajectory = [];
-  let candidates = [...movies];
+  let candidates = [...data.movies];
   for (let step = 0; step < simulationTurns; step++) {
     const recent = trajectory.at(-1);
     const actionScore = movie => {
@@ -536,10 +693,10 @@ function simulate(strategy) {
       (a, b) => b.count - a.count);
     const chosen = candidates[0];
     const sameGenre = candidates.filter(movie => movie.genre === chosen.genre);
-    const movie = strategy ? sameGenre.reduce((best, other) => score(other) > score(best) ? other : best, chosen) : chosen;
+    const movie = strategy ? sameGenre.reduce((best, other) => previewScore(other) > previewScore(best) ? other : best, chosen) : chosen;
     const roll = random();
     const pct = sampledPct(movie, roll);
-    trajectory.push({movie, pct, state: recent ? `${recent.movie.genre} · ${recent.pct >= 80 ? '达标' : '未达标'}` : '会话开始'});
+    trajectory.push({movie, pct, state: recent ? `${recent.movie.genre} · ${recent.pct >= 80 ? '看到80%' : '不足80%'}` : '会话开始'});
     candidates = candidates.filter(candidate => candidate !== movie);
   }
   return trajectory;
@@ -551,13 +708,13 @@ function qLearning() {
   const strategyReward = strategy.reduce((total, row) => total + row.pct / 100, 0);
   const baselineReward = baseline.reduce((total, row) => total + row.pct / 100, 0);
   return `<div class="lab-grid">
-    <section class="panel"><div class="panel-heading"><h2>多步推荐仿真</h2><span class="kicker">种子 ${simulationSeed}</span></div>
-      <p class="caption">两个策略使用相同的随机数。每步从对应影片的 KION 训练集观看比例分布抽样，奖励为观看比例 ÷ 100。</p>
+    <section class="panel"><div class="panel-heading"><h2>多步推荐仿真</h2><span class="kicker">随机序列编号 ${simulationSeed}</span></div>
+      <p class="caption">仿真使用 40 部样例。两个策略使用相同的随机数。每步从对应影片的 KION 训练集观看比例分布抽样，奖励为观看比例 ÷ 100，例如累计看了 80% 就记 0.8 分。这是抽样演示，不是当前用户的实际观看。相同随机序列编号可复现相同过程。</p>
       <div class="panel-row lab-actions">
         <button type="button" class="primary" data-action="sim-step" ${simulationTurns >= 5 ? 'disabled' : ''}>推进一步 ${icon('arrow')}</button>
         <button type="button" class="secondary" data-action="sim-run" ${simulationTurns >= 5 ? 'disabled' : ''}>跑完 5 步</button>
         <button type="button" class="secondary" data-action="sim-reset">重置</button>
-        <button type="button" class="secondary" data-action="sim-seed">换种子</button>
+        <button type="button" class="secondary" data-action="sim-seed">换一组随机过程</button>
       </div>
       ${strategy.length ? `<div class="table-wrap"><table><thead><tr><th scope="col">步</th><th scope="col">当前状态</th><th scope="col">示意策略推荐</th><th scope="col">单步奖励</th><th scope="col">热门基线</th></tr></thead><tbody>
       ${strategy.map((row, i) => `<tr><td>${i + 1}</td><td>${row.state}</td><td>${row.movie.genre} · ${esc(row.movie.title)}</td><td class="sim-reward">${(row.pct / 100).toFixed(2)}</td><td>${esc(baseline[i].movie.title)} · ${(baseline[i].pct / 100).toFixed(2)}</td></tr>`).join('')}</tbody></table></div>` :
@@ -571,28 +728,29 @@ function qLearning() {
           <div class="bar alt"><i style="width:${simulationTurns ? baselineReward / simulationTurns * 100 : 0}%"></i></div></div>
       </div>
       <div class="flow"><div><strong>状态</strong>偏好、上一步反馈、已推荐影片</div><div><strong>动作</strong>选题材，再选一部未推荐影片</div><div><strong>奖励</strong>仿真观看比例 · 0 至 1</div></div>
-      <p class="caption">当前由规则生成动作。正式版训练 Q 表后，在独立仿真回合比较平均累计奖励，报告不同种子的波动。</p>
+      <p class="caption">当前按规则选择影片，尚未训练 Q-learning。Q-learning 的目标是学会连续推荐，让多步累计奖励更高；这段仿真不能作为真实用户效果证明。</p>
     </section></div>`;
 }
 
 function historicalPanel() {
-  if (profile !== 'history') return '';
+  if (profile === 'new') return '';
+  const current = viewer();
+  const evidence = current.genre ? `累计看到至少 80% 的 ${current.completedCount} 部影片中，有 ${current.genreCompletedCount} 部以${current.genre}为主题材，因此用这个名字标记示例用户。` : '';
   return `<section class="panel shelf-section">
-    <h3>历史画像账号</h3><p class="caption">匿名训练用户的真实观看记录，用于演示初始化。偏好题材 · ${historicalFocus.join('、')}</p>
-    <details class="lab-actions"><summary>查看历史记录（${data.profileHistory.length} 条）</summary><ol class="lab-list">
-      ${data.profileHistory.map(row => sample(films.get(row.id), `${row.pct}%`, `${esc(row.day)} · 累计观看 ${count(row.seconds)} 秒`)).join('')}
+    <h3>${esc(current.label)}的观看历史</h3><p class="caption">KION 匿名用户在截点前的真实记录。${esc(evidence || `偏好题材 · ${historicalFocus().join('、')}`)}</p>
+    <details class="lab-actions"><summary>查看历史观看（${current.history.length} 部影片）</summary><ol class="lab-list">
+      ${current.history.map(row => sample(films.get(row.id), `累计看了 ${row.pct}%`, `${esc(row.day)} · 累计观看 ${count(row.seconds)} 秒`)).join('')}
     </ol></details>
   </section>`;
 }
 
 function lab() {
-  const tabs = {logistic:'逻辑回归', clusters:'KMeans', q:'Q-learning'};
+  const tabs = {logistic:'推荐效果对比', clusters:'相似影片 · 标签规则', q:'多步推荐 · 仿真示例'};
   const panels = {logistic, clusters, q:qLearning};
-  return `<div class="container page"><div class="page-top">
+  return `<div class="container page lab-page"><div class="page-top">
     <p class="kicker">KION · 离线原型</p><h1>推荐实验</h1>
-    <p>在同一份 ${movies.length} 部电影片单上，查看完看倾向、相似影片和多步推荐的交互效果。样本数和达标率来自 KION，模型指标将在训练后补齐。</p>
+    <p>在 ${count(movies.length)} 部影片中，比较不同用户和推荐方式的片单。先看电影，再展开查看概率、观看历史和测试结果的含义。</p>
   </div>
-  ${metrics()}
   <div class="lab-tabs" aria-label="推荐方法">${Object.entries(tabs).map(([key,label]) =>
     `<button type="button" class="pill" data-action="lab" data-tab="${key}" aria-pressed="${labTab === key}">${label}</button>`).join('')}</div>
   <div id="lab-panel">${panels[labTab]()}</div>${historicalPanel()}</div>`;
@@ -708,14 +866,27 @@ document.addEventListener('click', event => {
       break;
     case 'genre':
       filter = genre;
+      catalogPage = 1;
       renderCatalog();
       break;
     case 'clear-filter':
       filter = '全部';
       search = '';
+      catalogPage = 1;
       document.querySelector('#search').value = '';
       renderCatalog();
       document.querySelector('#search').focus({preventScroll:true});
+      break;
+    case 'lab-prev':
+    case 'lab-next':
+      labPage += action === 'lab-next' ? 1 : -1;
+      document.querySelector('#lab-panel').innerHTML = logistic();
+      document.querySelector('#lab-results-title').focus();
+      break;
+    case 'previous-page':
+    case 'next-page':
+      catalogPage += action === 'next-page' ? 1 : -1;
+      renderCatalog({focusTitle:true});
       break;
     case 'open-pref':
       prefDraft = [...activePreferences()];
@@ -723,6 +894,8 @@ document.addEventListener('click', event => {
       preferences.showModal();
       break;
     case 'close-pref':
+      account().preferencesSeen = true;
+      store();
       preferences.close();
       break;
     case 'choose-pref':
@@ -735,12 +908,15 @@ document.addEventListener('click', event => {
       break;
     case 'apply-pref':
       account().preferences = [...prefDraft];
+      account().preferencesSeen = true;
       store();
       simulationTurns = 0;
+      labPage = 1;
+      catalogPage = 1;
       preferences.close();
       render();
       app.querySelector('[data-action="open-pref"]')?.focus({preventScroll:true});
-      showToast(prefDraft.length ? '推荐已按偏好调整' : profile === 'history' ? '已恢复历史画像偏好' : '已清空偏好');
+      showToast(!storageOK ? '本次选择已生效，但浏览器未能保存' : prefDraft.length ? '推荐已按偏好调整' : profile !== 'new' ? '已恢复历史画像推荐' : '已清空偏好');
       break;
     case 'shelf':
       shelfTab = tab;
@@ -767,16 +943,33 @@ document.addEventListener('click', event => {
 document.addEventListener('input', event => {
   if (event.target.id !== 'search') return;
   search = event.target.value;
+  catalogPage = 1;
   renderCatalog();
+});
+document.addEventListener('submit', event => {
+  if (event.target.id !== 'catalog-page-form') return;
+  event.preventDefault();
+  const page = Number(document.querySelector('#catalog-page').value);
+  if (!Number.isSafeInteger(page)) return;
+  catalogPage = page;
+  renderCatalog({focusTitle:true});
 });
 document.addEventListener('change', event => {
   if (event.target === profileSelect) {
     profile = profileSelect.value;
     simulationTurns = 0;
+    labPage = 1;
+    catalogPage = 1;
     render();
-    showToast(profile === 'history' ? '已切换到历史画像账号' : '已切换到新用户');
+    showToast(`已切换到${viewer().label}`);
+  } else if (event.target.id === 'lab-order') {
+    labOrder = event.target.value;
+    labPage = 1;
+    document.querySelector('#lab-panel').innerHTML = logistic();
+    document.querySelector('#lab-order').focus();
   } else if (event.target.id === 'order') {
     order = event.target.value;
+    catalogPage = 1;
     renderCatalog();
   } else if (event.target.id === 'cluster-movie') {
     clusterMovie = Number(event.target.value);
@@ -790,8 +983,19 @@ window.addEventListener('storage', event => {
   localState = load();
   render();
 });
+profileSelect.innerHTML = [...profileOptions.values()].map(option =>
+  `<option value="${esc(option.id)}">${esc(option.label)}</option>`).join('');
 profileSelect.value = profile;
 render({recordView:true});
+preferences.addEventListener('cancel', () => {
+  account().preferencesSeen = true;
+  store();
+});
+if (currentSection === 'discover' && !account().preferencesSeen) {
+  prefDraft = [...account().preferences];
+  prefOptions();
+  preferences.showModal();
+}
 
 
 </script>

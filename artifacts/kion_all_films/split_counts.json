@@ -1,0 +1,123 @@
+{
+  "catalog_sha256": "af0eeeb7a882a9ee8b57a28d09c5fd710aa28eb3b092d0e584a6be9d94cd110d",
+  "source_zip_sha256": "fddc5b2215bfff49bcfa21e464441f1fc6dc30f8f4afe41d3f23bf3fc45f3542",
+  "definition": {
+    "label": "watched_pct >= 80",
+    "user_hash_namespace": "kion-movie-pilot-v1",
+    "user_hash_bands": {
+      "train": [
+        0,
+        69
+      ],
+      "validation": [
+        70,
+        84
+      ],
+      "test": [
+        85,
+        99
+      ]
+    },
+    "validation_start": "2021-07-23",
+    "test_start": "2021-08-07"
+  },
+  "all": {
+    "rows": 4136700,
+    "users": 759538,
+    "movies": 11713,
+    "watch_ge_80": 1682702,
+    "watch_lt_80": 2453998,
+    "first_date": "2021-03-13",
+    "last_date": "2021-08-22"
+  },
+  "invalid_rows_excluded": 434,
+  "splits": {
+    "train": {
+      "rows": 1975860,
+      "users": 398205,
+      "movies": 10614,
+      "watch_ge_80": 892272,
+      "watch_lt_80": 1083588,
+      "first_date": "2021-03-13",
+      "last_date": "2021-07-22"
+    },
+    "validation": {
+      "rows": 89226,
+      "users": 28788,
+      "movies": 4326,
+      "watch_ge_80": 27673,
+      "watch_lt_80": 61553,
+      "first_date": "2021-07-23",
+      "last_date": "2021-08-06"
+    },
+    "test": {
+      "rows": 106518,
+      "users": 33812,
+      "movies": 4358,
+      "watch_ge_80": 32516,
+      "watch_lt_80": 74002,
+      "first_date": "2021-08-07",
+      "last_date": "2021-08-22"
+    }
+  },
+  "histories": {
+    "validation": {
+      "rows": 427136,
+      "users": 85746,
+      "movies": 7941,
+      "watch_ge_80": 192673,
+      "watch_lt_80": 234463,
+      "first_date": "2021-03-13",
+      "last_date": "2021-07-22",
+      "scored_users_with_history": 15681
+    },
+    "test": {
+      "rows": 514481,
+      "users": 98551,
+      "movies": 8064,
+      "watch_ge_80": 221937,
+      "watch_lt_80": 292544,
+      "first_date": "2021-03-13",
+      "last_date": "2021-08-06",
+      "scored_users_with_history": 18547
+    }
+  },
+  "user_group_counts_before_date_filter": {
+    "train": 531284,
+    "validation": 114438,
+    "test": 113816
+  },
+  "counts_by_user_group_and_date": {
+    "train": {
+      "train": 1975860,
+      "validation": 411713,
+      "test": 502759
+    },
+    "validation": {
+      "train": 427136,
+      "validation": 89226,
+      "test": 109007
+    },
+    "test": {
+      "train": 424926,
+      "validation": 89555,
+      "test": 106518
+    }
+  },
+  "outside_supervised_splits": 1965096,
+  "earlier_history_rows_within_outside_splits": 941617,
+  "other_rows_kept_in_watch_all_only": 1023479,
+  "split_user_intersections": {
+    "train_validation": 0,
+    "train_test": 0,
+    "validation_test": 0
+  },
+  "coverage": {
+    "mode": "all_observed_kion_films",
+    "metadata_films": 12002,
+    "source_rows_by_content_type": {
+      "film": 4137134,
+      "series": 1339117
+    }
+  }
+}

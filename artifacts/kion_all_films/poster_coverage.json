@@ -1,0 +1,26 @@
+{
+  "kion_catalog_sha256": "af0eeeb7a882a9ee8b57a28d09c5fd710aa28eb3b092d0e584a6be9d94cd110d",
+  "movie_count": 11713,
+  "poster_status_counts": {
+    "local_poster": 8456,
+    "no_title_year_match": 2820,
+    "matched_movie_without_poster": 156,
+    "missing_title_or_year": 24,
+    "ambiguous_match": 256,
+    "cdn_http_404": 1
+  },
+  "real_local_posters": 8456,
+  "watch_rows_with_real_poster": 3887013,
+  "total_watch_rows": 4136700,
+  "pilot_match_check": {
+    "agree": 37,
+    "unmatched": 3
+  },
+  "sources": {
+    "kion": "https://github.com/irsafilo/KION_DATASET",
+    "tmdb_snapshot": "https://huggingface.co/datasets/ada-datadruids/full_tmdb_movies_dataset",
+    "tmdb_secondary_snapshot": "https://huggingface.co/datasets/DataForGood/observatoire_des_imaginaires_movies",
+    "imdb_aliases": "https://developer.imdb.com/non-commercial-datasets/",
+    "cdn": "https://developer.themoviedb.org/docs/image-basics"
+  }
+}

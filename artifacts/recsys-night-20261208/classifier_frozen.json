@@ -1,0 +1,8 @@
+{
+  "model": "hgb_deep",
+  "mix_baseline": 0.0,
+  "threshold": 0.46,
+  "baseline_sha256": "212700094bf3ef8a6f1e74f52d0857f990fb4c924c9b1e9d8ccc3f31ba66789b",
+  "catalog_sha256": "af0eeeb7a882a9ee8b57a28d09c5fd710aa28eb3b092d0e584a6be9d94cd110d",
+  "protocol": "Train prior 14-day snapshots. Validation users band 0 for sigmoid calibration; bands 1/2 choose model, mixture and decision threshold. Original dated test is continuity only; late unused validation-user outcomes are a new temporal check, not newly held-out users. Neither is used for selection."
+}

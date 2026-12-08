@@ -1,0 +1,445 @@
+{
+  "full_ui_eight_tags": {
+    "config": [
+      1.0,
+      0.8,
+      0.0
+    ],
+    "k": 6,
+    "n_validation_users": 2500,
+    "validation": {
+      "(0.0, 0.0, 0.0)": {
+        "metrics": {
+          "recall": 0.08216167721167722,
+          "hit": 0.1392,
+          "ndcg": 0.06214616263932483,
+          "tag_match": 1.0,
+          "tag_coverage": 1.0,
+          "catalog_coverage": 0.004012635533168275,
+          "positive_recall": 0.05874840357598978
+        },
+        "gains": {
+          "recall": 0.0,
+          "hit": 0.0,
+          "ndcg": 0.0,
+          "tag_match": 0.0,
+          "tag_coverage": 0.0
+        }
+      },
+      "(0.0, 0.0, 0.2)": {
+        "metrics": {
+          "recall": 0.08278404373404374,
+          "hit": 0.1404,
+          "ndcg": 0.06275989345144209,
+          "tag_match": 1.0,
+          "tag_coverage": 1.0,
+          "catalog_coverage": 0.004012635533168275,
+          "positive_recall": 0.05922733077905492
+        },
+        "gains": {
+          "recall": 0.0006223665223665224,
+          "hit": 0.0012,
+          "ndcg": 0.0006137308121172887,
+          "tag_match": 0.0,
+          "tag_coverage": 0.0
+        }
+      },
+      "(0.0, 0.35, 0.0)": {
+        "metrics": {
+          "recall": 0.0824313741813742,
+          "hit": 0.1396,
+          "ndcg": 0.06233601249186953,
+          "tag_match": 1.0,
+          "tag_coverage": 1.0,
+          "catalog_coverage": 0.003841885084948348,
+          "positive_recall": 0.05890804597701149
+        },
+        "gains": {
+          "recall": 0.00026969696969696974,
+          "hit": 0.0004,
+          "ndcg": 0.00018984985254472028,
+          "tag_match": 0.0,
+          "tag_coverage": 0.0
+        }
+      },
+      "(0.0, 0.35, 0.2)": {
+        "metrics": {
+          "recall": 0.08305374070374072,
+          "hit": 0.1408,
+          "ndcg": 0.06294974330398681,
+          "tag_match": 1.0,
+          "tag_coverage": 1.0,
+          "catalog_coverage": 0.003841885084948348,
+          "positive_recall": 0.05938697318007663
+        },
+        "gains": {
+          "recall": 0.0008920634920634921,
+          "hit": 0.0016,
+          "ndcg": 0.0008035806646620088,
+          "tag_match": 0.0,
+          "tag_coverage": 0.0
+        }
+      },
+      "(0.0, 0.8, 0.0)": {
+        "metrics": {
+          "recall": 0.08237774780774783,
+          "hit": 0.1396,
+          "ndcg": 0.0626575962495022,
+          "tag_match": 1.0,
+          "tag_coverage": 1.0,
+          "catalog_coverage": 0.003841885084948348,
+          "positive_recall": 0.05874840357598978
+        },
+        "gains": {
+          "recall": 0.00021607059607059602,
+          "hit": 0.0004,
+          "ndcg": 0.0005114336101774041,
+          "tag_match": 0.0,
+          "tag_coverage": 0.0
+        }
+      },
+      "(0.0, 0.8, 0.2)": {
+        "metrics": {
+          "recall": 0.08328963813963818,
+          "hit": 0.1416,
+          "ndcg": 0.0630983240362324,
+          "tag_match": 1.0,
+          "tag_coverage": 1.0,
+          "catalog_coverage": 0.004012635533168275,
+          "positive_recall": 0.05970625798212005
+        },
+        "gains": {
+          "recall": 0.001127960927960928,
+          "hit": 0.0024,
+          "ndcg": 0.0009521613969076073,
+          "tag_match": 0.0,
+          "tag_coverage": 0.0
+        }
+      },
+      "(0.3, 0.0, 0.0)": {
+        "metrics": {
+          "recall": 0.08226121101121102,
+          "hit": 0.1396,
+          "ndcg": 0.0626982829215366,
+          "tag_match": 1.0,
+          "tag_coverage": 1.0,
+          "catalog_coverage": 0.004012635533168275,
+          "positive_recall": 0.05874840357598978
+        },
+        "gains": {
+          "recall": 9.95337995337995e-05,
+          "hit": 0.0004,
+          "ndcg": 0.0005521202822118054,
+          "tag_match": 0.0,
+          "tag_coverage": 0.0
+        }
+      },
+      "(0.3, 0.0, 0.2)": {
+        "metrics": {
+          "recall": 0.08369994116994117,
+          "hit": 0.1424,
+          "ndcg": 0.0633798628858713,
+          "tag_match": 1.0,
+          "tag_coverage": 1.0,
+          "catalog_coverage": 0.004183385981388201,
+          "positive_recall": 0.06018518518518518
+        },
+        "gains": {
+          "recall": 0.0015382639582639582,
+          "hit": 0.0032,
+          "ndcg": 0.0012337002465465127,
+          "tag_match": 0.0,
+          "tag_coverage": 0.0
+        }
+      },
+      "(0.3, 0.35, 0.0)": {
+        "metrics": {
+          "recall": 0.0831078776778777,
+          "hit": 0.1408,
+          "ndcg": 0.0630502218418599,
+          "tag_match": 1.0,
+          "tag_coverage": 1.0,
+          "catalog_coverage": 0.004012635533168275,
+          "positive_recall": 0.05922733077905492
+        },
+        "gains": {
+          "recall": 0.0009462004662004662,
+          "hit": 0.0016,
+          "ndcg": 0.0009040592025351068,
+          "tag_match": 0.0,
+          "tag_coverage": 0.0
+        }
+      },
+      "(0.3, 0.35, 0.2)": {
+        "metrics": {
+          "recall": 0.08437024420024421,
+          "hit": 0.1428,
+          "ndcg": 0.06375891667448888,
+          "tag_match": 1.0,
+          "tag_coverage": 1.0,
+          "catalog_coverage": 0.0040980107572782375,
+          "positive_recall": 0.06050446998722861
+        },
+        "gains": {
+          "recall": 0.0022085669885669886,
+          "hit": 0.0036,
+          "ndcg": 0.0016127540351641052,
+          "tag_match": 0.0,
+          "tag_coverage": 0.0
+        }
+      },
+      "(0.3, 0.8, 0.0)": {
+        "metrics": {
+          "recall": 0.08369613164613166,
+          "hit": 0.1428,
+          "ndcg": 0.06343469091578711,
+          "tag_match": 1.0,
+          "tag_coverage": 1.0,
+          "catalog_coverage": 0.0040980107572782375,
+          "positive_recall": 0.06002554278416347
+        },
+        "gains": {
+          "recall": 0.0015344544344544344,
+          "hit": 0.0036,
+          "ndcg": 0.0012885282764623469,
+          "tag_match": 0.0,
+          "tag_coverage": 0.0
+        }
+      },
+      "(0.3, 0.8, 0.2)": {
+        "metrics": {
+          "recall": 0.0846702442002442,
+          "hit": 0.1436,
+          "ndcg": 0.0639944584969532,
+          "tag_match": 1.0,
+          "tag_coverage": 1.0,
+          "catalog_coverage": 0.004183385981388201,
+          "positive_recall": 0.06082375478927203
+        },
+        "gains": {
+          "recall": 0.0025085669885669885,
+          "hit": 0.0044,
+          "ndcg": 0.0018482958576284474,
+          "tag_match": 0.0,
+          "tag_coverage": 0.0
+        }
+      },
+      "(0.65, 0.0, 0.0)": {
+        "metrics": {
+          "recall": 0.08467232212232212,
+          "hit": 0.1452,
+          "ndcg": 0.06405487061363242,
+          "tag_match": 1.0,
+          "tag_coverage": 1.0,
+          "catalog_coverage": 0.0043541364296081275,
+          "positive_recall": 0.06146232439335888
+        },
+        "gains": {
+          "recall": 0.0025106449106449104,
+          "hit": 0.006,
+          "ndcg": 0.0019087079743076575,
+          "tag_match": 0.0,
+          "tag_coverage": 0.0
+        }
+      },
+      "(0.65, 0.0, 0.2)": {
+        "metrics": {
+          "recall": 0.08577964812964814,
+          "hit": 0.1472,
+          "ndcg": 0.06499805172927228,
+          "tag_match": 1.0,
+          "tag_coverage": 1.0,
+          "catalog_coverage": 0.004524886877828055,
+          "positive_recall": 0.06242017879948914
+        },
+        "gains": {
+          "recall": 0.003617970917970919,
+          "hit": 0.008,
+          "ndcg": 0.0028518890899474976,
+          "tag_match": 0.0,
+          "tag_coverage": 0.0
+        }
+      },
+      "(0.65, 0.35, 0.0)": {
+        "metrics": {
+          "recall": 0.085149758019758,
+          "hit": 0.146,
+          "ndcg": 0.06427045070138895,
+          "tag_match": 1.0,
+          "tag_coverage": 1.0,
+          "catalog_coverage": 0.0043541364296081275,
+          "positive_recall": 0.0617816091954023
+        },
+        "gains": {
+          "recall": 0.002988080808080808,
+          "hit": 0.0068,
+          "ndcg": 0.0021242880620641704,
+          "tag_match": 0.0,
+          "tag_coverage": 0.0
+        }
+      },
+      "(0.65, 0.35, 0.2)": {
+        "metrics": {
+          "recall": 0.08575964812964812,
+          "hit": 0.1468,
+          "ndcg": 0.0653842920775849,
+          "tag_match": 1.0,
+          "tag_coverage": 1.0,
+          "catalog_coverage": 0.004524886877828055,
+          "positive_recall": 0.06226053639846743
+        },
+        "gains": {
+          "recall": 0.0035979709179709183,
+          "hit": 0.0076,
+          "ndcg": 0.0032381294382601063,
+          "tag_match": 0.0,
+          "tag_coverage": 0.0
+        }
+      },
+      "(0.65, 0.8, 0.0)": {
+        "metrics": {
+          "recall": 0.08696374070374069,
+          "hit": 0.1492,
+          "ndcg": 0.0661056954753705,
+          "tag_match": 1.0,
+          "tag_coverage": 1.0,
+          "catalog_coverage": 0.004183385981388201,
+          "positive_recall": 0.06337803320561941
+        },
+        "gains": {
+          "recall": 0.004802063492063492,
+          "hit": 0.01,
+          "ndcg": 0.0039595328360457205,
+          "tag_match": 0.0,
+          "tag_coverage": 0.0
+        }
+      },
+      "(0.65, 0.8, 0.2)": {
+        "metrics": {
+          "recall": 0.08725601176601178,
+          "hit": 0.1496,
+          "ndcg": 0.06629135472014294,
+          "tag_match": 1.0,
+          "tag_coverage": 1.0,
+          "catalog_coverage": 0.004268761205498165,
+          "positive_recall": 0.06369731800766283
+        },
+        "gains": {
+          "recall": 0.0050943345543345555,
+          "hit": 0.0104,
+          "ndcg": 0.00414519208081816,
+          "tag_match": 0.0,
+          "tag_coverage": 0.0
+        }
+      },
+      "(1.0, 0.0, 0.0)": {
+        "metrics": {
+          "recall": 0.08600535242535245,
+          "hit": 0.1496,
+          "ndcg": 0.06537497539830196,
+          "tag_match": 1.0,
+          "tag_coverage": 1.0,
+          "catalog_coverage": 0.004781012550157944,
+          "positive_recall": 0.06369731800766283
+        },
+        "gains": {
+          "recall": 0.003843675213675214,
+          "hit": 0.0104,
+          "ndcg": 0.0032288127589771734,
+          "tag_match": 0.0,
+          "tag_coverage": 0.0
+        }
+      },
+      "(1.0, 0.0, 0.2)": {
+        "metrics": {
+          "recall": 0.08584647796647799,
+          "hit": 0.1492,
+          "ndcg": 0.06585645162519128,
+          "tag_match": 1.0,
+          "tag_coverage": 1.0,
+          "catalog_coverage": 0.005037138222487834,
+          "positive_recall": 0.06369731800766283
+        },
+        "gains": {
+          "recall": 0.003684800754800755,
+          "hit": 0.01,
+          "ndcg": 0.003710288985866513,
+          "tag_match": 0.0,
+          "tag_coverage": 0.0
+        }
+      },
+      "(1.0, 0.35, 0.0)": {
+        "metrics": {
+          "recall": 0.08638791652791654,
+          "hit": 0.1488,
+          "ndcg": 0.06606143133763882,
+          "tag_match": 1.0,
+          "tag_coverage": 1.0,
+          "catalog_coverage": 0.004866387774267907,
+          "positive_recall": 0.06353767560664113
+        },
+        "gains": {
+          "recall": 0.0042262393162393165,
+          "hit": 0.0096,
+          "ndcg": 0.003915268698314054,
+          "tag_match": 0.0,
+          "tag_coverage": 0.0
+        }
+      },
+      "(1.0, 0.35, 0.2)": {
+        "metrics": {
+          "recall": 0.08601267843267844,
+          "hit": 0.1492,
+          "ndcg": 0.06611311863135579,
+          "tag_match": 1.0,
+          "tag_coverage": 1.0,
+          "catalog_coverage": 0.005207888670707761,
+          "positive_recall": 0.06353767560664113
+        },
+        "gains": {
+          "recall": 0.0038510012210012223,
+          "hit": 0.01,
+          "ndcg": 0.003966955992031006,
+          "tag_match": 0.0,
+          "tag_coverage": 0.0
+        }
+      },
+      "(1.0, 0.8, 0.0)": {
+        "metrics": {
+          "recall": 0.08790124986124986,
+          "hit": 0.1516,
+          "ndcg": 0.06692490014077196,
+          "tag_match": 1.0,
+          "tag_coverage": 1.0,
+          "catalog_coverage": 0.004866387774267907,
+          "positive_recall": 0.06481481481481481
+        },
+        "gains": {
+          "recall": 0.00573957264957265,
+          "hit": 0.0124,
+          "ndcg": 0.0047787375014472075,
+          "tag_match": 0.0,
+          "tag_coverage": 0.0
+        }
+      },
+      "(1.0, 0.8, 0.2)": {
+        "metrics": {
+          "recall": 0.08759267843267843,
+          "hit": 0.152,
+          "ndcg": 0.06695083472321746,
+          "tag_match": 1.0,
+          "tag_coverage": 1.0,
+          "catalog_coverage": 0.004866387774267907,
+          "positive_recall": 0.06481481481481481
+        },
+        "gains": {
+          "recall": 0.005431001221001222,
+          "hit": 0.0128,
+          "ndcg": 0.004804672083892692,
+          "tag_match": 0.0,
+          "tag_coverage": 0.0
+        }
+      }
+    }
+  }
+}

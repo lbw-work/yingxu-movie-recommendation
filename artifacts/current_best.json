@@ -1,0 +1,64 @@
+{
+  "selected_on": "2026-12-08",
+  "version": "recsys-night-20261208-guarded-eight-tags",
+  "description": "当前选定最佳组合：有历史且训练见过影片使用增强模型；否则回退校准逻辑回归。新用户选标签使用八标签全库排序。",
+  "components": {
+    "completion_challenger": {
+      "path": "artifacts/recsys-night-20261208/classifier.joblib",
+      "sha256": "0fb7086e136ec6c831a181b8dde84e99ac946dc18265227aa668dc7cf0c9bdf4"
+    },
+    "completion_fallback": {
+      "path": "artifacts/logistic-all-films-calibrated/model.joblib",
+      "sha256": "212700094bf3ef8a6f1e74f52d0857f990fb4c924c9b1e9d8ccc3f31ba66789b"
+    },
+    "full_catalog_eight_tag_ranker": {
+      "path": "artifacts/recsys-night-20261208/production-proxy/full_ui_eight_tags_tag_model.npz",
+      "sha256": "42237d13940ac0a1d9a772a8e12ddce35465e6a7dafc45388d6c24a7a3e3bc3a"
+    },
+    "demo_fallback_ranker": {
+      "path": "artifacts/recsys-night-20261208/demo40_tag_model.npz",
+      "sha256": "82c3c61f3e568cd0e6ebdd897ccd5ab1e0430b4572806f44a76307a251b87fd0"
+    }
+  },
+  "demo_fallback_reason": "当前预览缺少完整片库资源时使用的40片回退组件；build_preview.py与对应回归测试仍需它，不是旧40片逻辑回归。",
+  "prediction_entrypoint": "artifacts/recsys-night-20261208/predict_guarded.py",
+  "demo": "artifacts/recsys-night-20261208/demo.html",
+  "completion_evaluation": "artifacts/recsys-night-20261208/guardrail_metrics.json",
+  "ranking_evaluation": "artifacts/recsys-night-20261208/production-proxy/ranking_metrics.json",
+  "retained_evidence": "保留最终方案的冻结参数、评估预测、比较指标、训练和推理代码；历史比较指标不代表旧模型权重仍被保留。",
+  "cleanup": {
+    "removed": [
+      {
+        "path": "artifacts/logistic",
+        "files": 3,
+        "bytes": 17203
+      },
+      {
+        "path": "artifacts/logistic-all-films",
+        "files": 3,
+        "bytes": 535414
+      },
+      {
+        "path": "artifacts/recsys-night-20261208/full-ui",
+        "files": 5,
+        "bytes": 1735160
+      },
+      {
+        "path": "artifacts/recsys-night-20261208/full_catalog_tag_model.npz",
+        "files": 1,
+        "bytes": 837838
+      },
+      {
+        "path": "artifacts/recsys-night-20261208/ranking.log",
+        "files": 1,
+        "bytes": 1767
+      }
+    ],
+    "removed_result_fields": [
+      "ranking_metrics.json:cases.full_catalog",
+      "ranking_frozen.json:full_catalog"
+    ],
+    "trash": "/Users/eternity/.Trash/映序_淘汰训练结果_20261208_2a91c6",
+    "preserved": "原始数据、海报、网页、用户已有未提交工作和审计备份"
+  }
+}
