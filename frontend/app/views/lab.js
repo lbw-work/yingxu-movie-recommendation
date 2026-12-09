@@ -1,0 +1,328 @@
+// Recommendation Lab page: Logistic/Cold-start comparison, KMeans similarity, and Q-learning simulation.
+import { api } from '../api.js';
+import { cardsGrid, countFmt, emptyState, esc, icon, loadingState, percentFmt, sampleRow } from '../components.js';
+import { activePreferredGenreIds, currentProfileOption, genreLabel, state } from '../state.js';
+
+function renderDatasetSplits() {
+  const ds = state.dataset;
+  if (!ds) return '';
+  const items = [
+    ['训练集', '用来学习用户与影片的关系', ds.train],
+    ['验证集', '用来选参数、校准概率', ds.validation],
+    ['测试集', '用来检查预测与真实观看的差距', ds.test],
+  ];
+  return `<div class="profile-tiles">
+    ${items.map(([title, desc, sp]) => `
+      <div class="metric">
+        <span>${title} · KION</span>
+        <strong>${countFmt(sp.rows)}</strong>
+        <small>条观看记录 · ${countFmt(sp.users)} 位匿名用户</small>
+        <p class="caption">${desc}<br>${esc(sp.first_date || '')} 至 ${esc(sp.last_date || '')}</p>
+      </div>`).join('')}
+  </div>
+  <p class="caption">全量片库 ${countFmt(ds.movie_count)} 部电影、${countFmt(ds.watch_rows)} 条累计观看记录。按用户哈希分桶与时间窗口切分，避免数据穿越。</p>`;
+}
+
+function renderEvalTable() {
+  const ev = state.dataset?.evaluation;
+  if (!ev || !ev.selected) return '';
+  const { original, selected, historical_rate: baseline, constant_validation_rate: constant } = ev;
+  return `<details class="panel lab-help">
+    <summary>模型表现如何？查看测试结果与指标解释</summary>
+    <p class="caption">完看概率来自全片库校准逻辑回归（${esc(state.dataset.model_version || '')}）。下表基于 ${countFmt(selected.rows)} 条测试集观看记录。</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>方法</th><th>区分能力 AUC ↑</th><th>概率误差 Log Loss ↓</th></tr></thead>
+        <tbody>
+          ${constant ? `<tr><td>常量基准（全片同一概率）</td><td>${Number(constant.roc_auc).toFixed(4)}</td><td>${Number(constant.log_loss).toFixed(4)}</td></tr>` : ''}
+          ${baseline ? `<tr><td>只看影片历史统计</td><td>${Number(baseline.roc_auc).toFixed(4)}</td><td>${Number(baseline.log_loss).toFixed(4)}</td></tr>` : ''}
+          ${original ? `<tr><td>逻辑回归</td><td>${Number(original.roc_auc).toFixed(4)}</td><td>${Number(original.log_loss).toFixed(4)}</td></tr>` : ''}
+          <tr><td>逻辑回归 + 概率校准</td><td>${Number(selected.roc_auc).toFixed(4)}</td><td>${Number(selected.log_loss).toFixed(4)}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <dl class="metric-legend">
+      <div><dt>AUC（越高越好）</dt><dd>衡量模型把“更可能看到 80%”的观看记录排在前面的能力，0.5 接近随机，1.0 表示完全区分。</dd></div>
+      <div><dt>Log Loss（越低越好）</dt><dd>衡量预测概率与真实 0/1 完看标签的校准误差，过度自信的错误惩罚更重。</dd></div>
+      <div><dt>新用户八标签排序器</dt><dd>${state.dataset.cold_start_ranker_available ? '已加载 recsys-night-20261208 八标签全库排序产物，新用户选择兴趣标签后可在上方切换「已训练八标签 / 纯热度基线」对比。' : '当前未加载八标签排序产物，新用户默认按热度排序。'}</dd></div>
+    </dl>
+  </details>`;
+}
+
+async function renderHistorySection() {
+  if (state.profile === 'new') return '';
+  try {
+    const res = await api.getProfileWatchHistory(state.profile);
+    const prof = res.profile;
+    if (!res.items.length) return '';
+    const evidence = prof.genre_label_zh
+      ? `累计看到至少 80% 的 ${prof.completed_count} 部影片中，有 ${prof.genre_completed_count} 部以「${prof.genre_label_zh}」为主题材。`
+      : '';
+    return `<section class="panel shelf-section">
+      <h3>${esc(prof.label)}的 KION 真实观看历史</h3>
+      <p class="caption">2021-08-07 截点前的匿名观看记录。${esc(evidence)}</p>
+      <details class="lab-actions">
+        <summary>查看历史观看（${res.items.length} 部影片）</summary>
+        <ol class="lab-list">
+          ${res.items.map(row => sampleRow(row.movie, `累计看了 ${Math.round(row.watched_pct)}%`, `${esc(row.last_watch_dt)} · 累计观看 ${countFmt(row.total_dur)} 秒`)).join('')}
+        </ol>
+      </details>
+    </section>`;
+  } catch {
+    return '';
+  }
+}
+
+async function renderLogisticPanel(panelEl, seq) {
+  panelEl.innerHTML = loadingState('正在请求后端推荐结果…');
+  const offset = (state.labPage - 1) * state.pageSize;
+  const data = await api.listRecommendations({
+    profile: state.profile,
+    mode: state.labOrder,
+    ranker: state.labRanker,
+    excludeWatched: true,
+    limit: state.pageSize,
+    offset,
+  });
+  if (seq !== state.renderSeq) return;
+
+  const prof = currentProfileOption();
+  const preferredIds = data.active_preferred_genre_ids || activePreferredGenreIds();
+  const preferredNames = preferredIds.map(genreLabel);
+  const pages = Math.max(1, Math.ceil(data.total / state.pageSize));
+  const methods = { recommended: '首页最终推荐（多样性混排）', model: '只按模型完看概率', popular: '只按训练集观看热度' };
+  const descriptions = {
+    recommended: '与发现页「全部题材、推荐顺序」一致：有兴趣偏好且候选充足时，每 6 部安排约 4 部兴趣匹配、2 部跨题材探索。',
+    model: '完全按逻辑回归预计“看到 80%”的概率从高到低排序，不做题材均衡。',
+    popular: '仅按训练集观看记录数排序，不考虑当前用户的个人历史与兴趣。',
+  };
+
+  panelEl.innerHTML = `
+    <section class="panel lab-overview" aria-labelledby="lab-results-title">
+      <div class="panel-heading">
+        <div>
+          <p class="kicker">当前示例用户 · ${esc(prof.label)}</p>
+          <h2 id="lab-results-title" tabindex="-1">不同推荐策略的实时对照</h2>
+        </div>
+        <div class="panel-row">
+          <span class="badge ${data.source === 'logistic' ? 'accent' : ''}">source=${esc(data.source)}</span>
+          <button type="button" class="secondary" data-action="open-pref">调整兴趣偏好</button>
+        </div>
+      </div>
+      <p class="caption">${state.profile === 'new' ? '新用户暂无观看历史' : `参考 ${prof.history_count} 部影片的真实历史观看`} · ${preferredNames.length ? `当前兴趣：${esc(preferredNames.join('、'))}` : '尚未选择兴趣，以热门影片起步'}。</p>
+      <div class="panel-row lab-actions">
+        <label for="lab-order">对比策略</label>
+        <select class="control" id="lab-order">
+          ${Object.entries(methods).map(([k, v]) => `<option value="${k}" ${state.labOrder === k ? 'selected' : ''}>${v}</option>`).join('')}
+        </select>
+        ${state.profile === 'new' && state.dataset?.cold_start_ranker_available ? `
+          <label for="lab-ranker">新用户冷启动打分</label>
+          <select class="control" id="lab-ranker">
+            <option value="optimized" ${state.labRanker === 'optimized' ? 'selected' : ''}>已训练八标签排序</option>
+            <option value="baseline" ${state.labRanker === 'baseline' ? 'selected' : ''}>观看热度基线</option>
+          </select>
+        ` : ''}
+      </div>
+      <p class="caption">${descriptions[state.labOrder]} 模型版本：${esc(data.model_version || 'popularity_baseline')}。</p>
+      <div class="profile-tiles">
+        <div class="metric"><span>本页影片</span><strong>${data.items.length} 部</strong><small>共 ${countFmt(data.total)} 部可推荐候选</small></div>
+        <div class="metric"><span>本页题材</span><strong>${data.page_genre_distribution.length} 种</strong><small>按每部影片的主题材统计</small></div>
+        <div class="metric"><span>匹配当前兴趣</span><strong>${preferredIds.length ? `${data.page_interest_matches} / ${data.items.length}` : '未选择'}</strong><small>${preferredIds.length ? '至少一个标签符合当前兴趣' : '选择偏好后统计匹配数'}</small></div>
+      </div>
+      <div class="genre-summary" aria-label="本页主题材分布">
+        ${data.page_genre_distribution.map(g => `<span>${esc(g.label_zh)} ${g.count} 部</span>`).join('')}
+      </div>
+    </section>
+    <section class="lab-results" aria-label="推荐影片对比">
+      ${cardsGrid(data.items, { showPrediction: true })}
+      <nav class="pagination" aria-label="实验影片分页">
+        <span class="caption" aria-live="polite">第 ${countFmt(offset + 1)}–${countFmt(offset + data.items.length)} 部，共 ${countFmt(data.total)} 部 · 第 ${state.labPage} / ${pages} 页</span>
+        <div class="panel-row">
+          <button type="button" class="secondary" data-action="lab-prev" ${state.labPage <= 1 ? 'disabled' : ''}>上一页</button>
+          <button type="button" class="secondary" data-action="lab-next" ${state.labPage >= pages ? 'disabled' : ''}>下一页</button>
+        </div>
+      </nav>
+    </section>
+    ${renderEvalTable()}
+    <details class="panel lab-help">
+      <summary>数据从哪里来？训练、验证和测试切分统计</summary>
+      ${renderDatasetSplits()}
+    </details>`;
+}
+
+async function renderClustersPanel(panelEl, seq) {
+  panelEl.innerHTML = loadingState('正在查询相似影片…');
+  const pilot = state.dataset?.pilot_movies || [];
+  if (pilot.length && !pilot.some(m => m.item_id === state.clusterMovieId)) {
+    state.clusterMovieId = pilot[0].item_id;
+  }
+  const [selected, similar] = await Promise.all([
+    api.getMovie(state.clusterMovieId),
+    api.listSimilar(state.clusterMovieId, 6),
+  ]);
+  if (seq !== state.renderSeq) return;
+
+  const isKmeans = similar.source === 'kmeans_cosine';
+  panelEl.innerHTML = `<div class="lab-grid">
+    <section class="panel">
+      <div class="panel-heading">
+        <h2>从一部电影找相似片</h2>
+        <span class="badge ${isKmeans ? 'accent' : ''}">${esc(similar.source)}</span>
+      </div>
+      <div class="panel-row lab-actions">
+        <label for="cluster-movie">参照影片</label>
+        <select class="control" id="cluster-movie">
+          ${pilot.map(m => `<option value="${m.item_id}" ${m.item_id === selected.item_id ? 'selected' : ''}>${esc(m.title_zh)} (${m.release_year ?? ''})</option>`).join('')}
+        </select>
+      </div>
+      <p class="caption">
+        ${esc((selected.genres || []).map(g => g.label_zh).join(' · '))} ·
+        ${isKmeans ? `簇 #${similar.cluster_id}${similar.cluster_size ? `（簇内共 ${similar.cluster_size} 部）` : ''}，同簇优先按 TF-IDF 余弦相似度排序` : '后端暂未挂载 KMeans 聚类产物，当前自动回退全片库共同题材规则'}。
+      </p>
+      <ol class="lab-list">
+        ${similar.items.map(item => {
+          const shared = (item.shared_genre_ids || []).map(genreLabel).join('、');
+          const right = item.similarity !== null && item.similarity !== undefined
+            ? `相似度 ${Number(item.similarity).toFixed(3)}`
+            : esc(item.movie.genres?.[0]?.label_zh || '其他');
+          return sampleRow(item.movie, right, shared ? `共同题材：${esc(shared)}` : '无共同题材（同簇文本召回）');
+        }).join('')}
+      </ol>
+    </section>
+    <section class="panel">
+      <h2>${isKmeans ? '聚类结果（TF-IDF + KMeans）' : '接口与降级说明'}</h2>
+      <dl class="metric-legend">
+        ${isKmeans ? `
+          <div><dt>代表影片</dt><dd>${esc((similar.representative_titles || []).join('、') || '暂无')}</dd></div>
+          <div><dt>模型配置</dt><dd>TF-IDF + KMeans · ${similar.k ?? '-'} 个簇 · 版本 ${esc(similar.model_version || '')}</dd></div>
+          <div><dt>余弦轮廓系数</dt><dd>${similar.silhouette != null ? Number(similar.silhouette).toFixed(4) : '暂无'}</dd></div>
+          <div><dt>排序规则</dt><dd>右侧数值为内容向量的余弦相似度，同簇影片优先召回，候选不足时从其余簇补齐；11,713 全片库中未覆盖的长尾影片自动回退 <code>genre_rule</code>。</dd></div>
+        ` : `
+          <div><dt>统一接口</dt><dd>详情页与本实验页共用 <code>GET /api/v1/movies/{item_id}/similar</code>。</dd></div>
+          <div><dt>降级状态</dt><dd>未检测到 <code>models/clustering/results.json</code>，自动回退全片库共同题材召回。</dd></div>
+        `}
+      </dl>
+    </section>
+  </div>`;
+}
+
+async function renderQLearningPanel(panelEl, seq) {
+  let sim = state.simulationResult;
+  if (state.simulationTurns > 0 && (!sim || sim.seed !== state.simulationSeed || sim.steps !== state.simulationTurns)) {
+    panelEl.innerHTML = loadingState('正在后端运行多步仿真…');
+    sim = await api.simulateQ(state.profile, state.simulationSeed, state.simulationTurns);
+    if (seq !== state.renderSeq) return;
+    state.simulationResult = sim;
+  }
+
+  const primaryTrace = sim?.traces?.[0];
+  const popTrace = sim?.traces?.[1];
+  const greedyTrace = sim?.traces?.[2];
+  const turns = state.simulationTurns;
+  const feedbackMap = { start: '会话开始', low: '观看<20%', medium: '20%–79%', completed: '看到≥80%' };
+  const primaryLabel = primaryTrace?.strategy === 'q_policy' ? 'Q-learning 策略' : '多步规则预览 (rule_preview)';
+
+  panelEl.innerHTML = `<div class="lab-grid">
+    <section class="panel">
+      <div class="panel-heading">
+        <h2>多步推荐仿真（服务端可复现种子）</h2>
+        <span class="kicker">随机种子 ${state.simulationSeed}</span>
+      </div>
+      <p class="caption">调用 <code>POST /api/v1/experiments/q-learning</code>，基于 KION 训练集真实观看比例分布抽样，三条策略共用同一随机序列，较短步数为较长步数的严格前缀。</p>
+      <div class="panel-row lab-actions">
+        <button type="button" class="primary" data-action="sim-step" ${turns >= 5 ? 'disabled' : ''}>推进一步 ${icon('arrow')}</button>
+        <button type="button" class="secondary" data-action="sim-run" ${turns >= 5 ? 'disabled' : ''}>跑完 5 步</button>
+        <button type="button" class="secondary" data-action="sim-reset">重置</button>
+        <button type="button" class="secondary" data-action="sim-seed">换一组随机种子</button>
+      </div>
+      ${primaryTrace ? `<div class="table-wrap"><table>
+        <thead><tr><th>步</th><th>上一步状态</th><th>${esc(primaryLabel)}</th><th>单步奖励</th><th>热门基线</th><th>单步贪心基线</th></tr></thead>
+        <tbody>
+          ${primaryTrace.rounds.map((r, i) => {
+            const p = popTrace.rounds[i];
+            const g = greedyTrace.rounds[i];
+            const st = r.state.previous_genre_id
+              ? `${genreLabel(r.state.previous_genre_id)} · ${feedbackMap[r.state.previous_feedback] || r.state.previous_feedback}`
+              : '会话开始';
+            return `<tr>
+              <td>${r.step}</td>
+              <td>${esc(st)}</td>
+              <td>${esc(r.genre_label_zh)} · ${esc(r.title_zh)}</td>
+              <td class="sim-reward">${r.reward.toFixed(2)}</td>
+              <td>${esc(p.title_zh)} · ${p.reward.toFixed(2)}</td>
+              <td>${esc(g.title_zh)} · ${g.reward.toFixed(2)}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table></div>` : '<div class="lab-actions empty">点击「推进一步」或「跑完 5 步」，实时查看服务端三条策略的仿真轨迹与累计奖励。</div>'}
+    </section>
+    <section class="panel">
+      <div class="panel-heading">
+        <h2>累计仿真奖励</h2>
+        <span class="badge ${sim?.source === 'q_table' ? 'accent' : ''}">${esc(sim?.source || (state.dataset?.q_table_available ? 'q_table' : 'rule_preview'))}</span>
+      </div>
+      <p class="caption">第 ${turns} / 5 步 · 累计奖励上限为已走步数</p>
+      <div class="bars">
+        <div>
+          <div class="bar-label"><span>${esc(primaryLabel)}</span><strong>${(primaryTrace?.total_reward || 0).toFixed(2)}</strong></div>
+          <div class="bar"><i style="width:${turns ? (primaryTrace.total_reward / turns) * 100 : 0}%"></i></div>
+        </div>
+        <div>
+          <div class="bar-label"><span>热门基线 (popularity)</span><strong>${(popTrace?.total_reward || 0).toFixed(2)}</strong></div>
+          <div class="bar alt"><i style="width:${turns ? (popTrace.total_reward / turns) * 100 : 0}%"></i></div>
+        </div>
+        <div>
+          <div class="bar-label"><span>单步贪心基线 (greedy)</span><strong>${(greedyTrace?.total_reward || 0).toFixed(2)}</strong></div>
+          <div class="bar alt2"><i style="width:${turns ? (greedyTrace.total_reward / turns) * 100 : 0}%"></i></div>
+        </div>
+      </div>
+      <div class="flow">
+        <div><strong>状态</strong>偏好、上一步题材与反馈档位</div>
+        <div><strong>动作</strong>选择主类型并挑选未推荐影片</div>
+        <div><strong>奖励</strong>仿真观看比例 ÷ 100</div>
+      </div>
+      <p class="caption">仿真环境版本：${esc(sim?.environment_version || 'kion-pilot40-train-hist-v1')}。待强化学习 Q 表产物落盘后，后端自动切换为 <code>source=q_table</code>。</p>
+    </section>
+  </div>`;
+}
+
+export async function renderLab(container) {
+  const seq = state.renderSeq;
+  const totalMovies = state.dataset?.movie_count || 11713;
+  const clusterTabLabel = state.dataset?.clustering_available ? '相似影片 · KMeans 聚类' : '相似影片 · 题材规则';
+  const qTabLabel = state.dataset?.q_table_available ? '多步推荐 · Q-learning' : '多步推荐 · 仿真预览';
+
+  container.innerHTML = `<div class="container page lab-page">
+    <div class="page-top">
+      <p class="kicker">KION · 前后端联调实验台</p>
+      <h1>推荐实验</h1>
+      <p>在 ${countFmt(totalMovies)} 部全片库中实时调用后端 API，对照不同画像与推荐策略的片单、完看概率、相似召回与多步仿真结果。</p>
+    </div>
+    <div class="lab-tabs" aria-label="推荐方法">
+      <button type="button" class="pill" data-action="lab" data-tab="logistic" aria-pressed="${state.labTab === 'logistic'}">推荐效果对比</button>
+      <button type="button" class="pill" data-action="lab" data-tab="clusters" aria-pressed="${state.labTab === 'clusters'}">${clusterTabLabel}</button>
+      <button type="button" class="pill" data-action="lab" data-tab="q" aria-pressed="${state.labTab === 'q'}">${qTabLabel}</button>
+    </div>
+    <div id="lab-panel"></div>
+    <div id="lab-history"></div>
+  </div>`;
+
+  const panelEl = document.getElementById('lab-panel');
+  const historyEl = document.getElementById('lab-history');
+  try {
+    const tasks = [];
+    if (state.labTab === 'logistic') tasks.push(renderLogisticPanel(panelEl, seq));
+    else if (state.labTab === 'clusters') tasks.push(renderClustersPanel(panelEl, seq));
+    else tasks.push(renderQLearningPanel(panelEl, seq));
+
+    tasks.push(
+      renderHistorySection().then(html => {
+        if (seq === state.renderSeq && historyEl) historyEl.innerHTML = html;
+      })
+    );
+    await Promise.all(tasks);
+  } catch (err) {
+    if (seq !== state.renderSeq) return;
+    panelEl.innerHTML = emptyState('实验数据加载失败', err.message || '请稍后重试');
+  }
+}

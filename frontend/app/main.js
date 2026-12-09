@@ -1,0 +1,326 @@
+// Main entry point: session bootstrap, routing, profile switching, and event delegation.
+import { api } from './api.js';
+import { esc, heroBanner, icon, showToast } from './components.js';
+import { activePreferredGenreIds, currentProfileOption, isSaved, state } from './state.js';
+import { renderCollection } from './views/collection.js';
+import { renderDetail } from './views/detail.js';
+import { refreshDiscoverCatalog, renderDiscoverShell } from './views/discover.js';
+import { renderLab } from './views/lab.js';
+
+const appEl = document.getElementById('app');
+const profileSelect = document.getElementById('profile');
+const prefDialog = document.getElementById('preferences');
+
+function hydrateStaticIcons() {
+  document.querySelectorAll('[data-icon]').forEach(el => {
+    el.innerHTML = icon(el.dataset.icon);
+  });
+}
+
+function updateHeader(section) {
+  for (const name of ['discover', 'collection', 'lab']) {
+    const link = document.getElementById(`nav-${name}`);
+    if (!link) continue;
+    if (name === section) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+  const navCount = document.getElementById('nav-count');
+  if (navCount) {
+    navCount.textContent = String(state.favoriteIds.size);
+    navCount.hidden = state.favoriteIds.size === 0;
+  }
+}
+
+async function syncProfileUserState() {
+  const [prefsRes, favRes] = await Promise.all([
+    api.getPreferences(state.profile),
+    api.listFavorites(state.profile),
+  ]);
+  state.preferences = prefsRes.genre_ids || [];
+  state.favoriteIds = new Set(favRes.items.map(r => r.movie.item_id));
+  state.favoritesEventCount = favRes.event_count || 0;
+  updateHeader(state.currentSection === 'detail' ? state.previousSection : state.currentSection);
+}
+
+async function renderRoute({ recordView = false, scroll = false } = {}) {
+  const seq = ++state.renderSeq;
+  const route = window.location.hash.slice(1) || 'discover';
+  const match = route.match(/^film\/(\d+)$/);
+  const filmId = match ? Number(match[1]) : null;
+  const section = filmId ? 'detail' : ['collection', 'lab'].includes(route) ? route : 'discover';
+
+  if (section === 'detail' && state.currentSection !== 'detail') {
+    state.previousSection = state.currentSection;
+  }
+  state.currentSection = section;
+  updateHeader(filmId ? state.previousSection : section);
+
+  if (filmId) {
+    await renderDetail(appEl, filmId, { recordView });
+  } else if (section === 'collection') {
+    document.title = '映序 · 我的片单';
+    await renderCollection(appEl);
+  } else if (section === 'lab') {
+    document.title = '映序 · 推荐实验';
+    await renderLab(appEl);
+  } else {
+    document.title = '映序 · 电影发现';
+    renderDiscoverShell(appEl);
+    await refreshDiscoverCatalog();
+  }
+
+  if (seq === state.renderSeq && scroll) {
+    window.scrollTo(0, 0);
+  }
+}
+
+function renderPrefOptions() {
+  const host = document.getElementById('pref-options');
+  if (!host) return;
+  host.innerHTML = state.preferenceGenres.map(g => `
+    <button type="button" class="pill" data-action="choose-pref" data-genre="${esc(g.genre_id)}"
+      aria-pressed="${state.prefDraft.includes(g.genre_id)}">${esc(g.label_zh)}</button>
+  `).join('');
+}
+
+async function toggleFavorite(button) {
+  const itemId = Number(button.dataset.id);
+  const title = button.dataset.title || '';
+  const adding = !isSaved(itemId);
+  const targetProfile = state.profile;
+
+  // Optimistic UI update
+  if (adding) state.favoriteIds.add(itemId);
+  else state.favoriteIds.delete(itemId);
+
+  for (const btn of appEl.querySelectorAll(`[data-action="save"][data-id="${itemId}"]`)) {
+    const verb = adding ? '移出片单' : '收藏';
+    btn.classList.toggle('is-saved', adding);
+    btn.setAttribute('aria-pressed', String(adding));
+    btn.setAttribute('aria-label', `${verb}《${title}》`);
+    btn.title = verb;
+    if (!btn.classList.contains('save-float')) {
+      btn.innerHTML = icon('save') + (adding ? '已收藏' : '收藏');
+    }
+  }
+  updateHeader(state.currentSection === 'detail' ? state.previousSection : state.currentSection);
+
+  try {
+    await api.setFavorite(targetProfile, itemId, adding);
+    showToast(adding ? '已加入我的片单（已同步 SQLite）' : '已移出我的片单');
+    if (state.currentSection === 'collection' && state.profile === targetProfile) {
+      await renderCollection(appEl);
+    }
+  } catch (err) {
+    // Revert on error
+    if (state.profile === targetProfile) {
+      if (adding) state.favoriteIds.delete(itemId);
+      else state.favoriteIds.add(itemId);
+      await renderRoute();
+    }
+    showToast(err.message || '保存收藏失败');
+  }
+}
+
+let searchDebounceTimer;
+
+function bindEvents() {
+  document.addEventListener('click', async event => {
+    const button = event.target.closest('button[data-action]');
+    if (!button || button.disabled) return;
+    const { action, genre, tab } = button.dataset;
+
+    switch (action) {
+      case 'save':
+        await toggleFavorite(button);
+        break;
+      case 'hero-prev':
+      case 'hero-next':
+        if (state.featuredMovies.length) {
+          state.slide = (state.slide + (action === 'hero-next' ? 1 : state.featuredMovies.length - 1)) % state.featuredMovies.length;
+          const slot = document.getElementById('hero-slot');
+          if (slot) slot.innerHTML = heroBanner();
+          document.querySelector(`[data-action="${action}"]`)?.focus({ preventScroll: true });
+        }
+        break;
+      case 'genre':
+        state.filterGenreId = genre || '';
+        state.catalogPage = 1;
+        await refreshDiscoverCatalog();
+        break;
+      case 'clear-filter':
+        state.filterGenreId = '';
+        state.search = '';
+        state.catalogPage = 1;
+        const input = document.getElementById('search');
+        if (input) input.value = '';
+        await refreshDiscoverCatalog();
+        input?.focus({ preventScroll: true });
+        break;
+      case 'previous-page':
+      case 'next-page':
+        state.catalogPage += action === 'next-page' ? 1 : -1;
+        await refreshDiscoverCatalog({ focusTitle: true });
+        break;
+      case 'lab-prev':
+      case 'lab-next':
+        state.labPage += action === 'lab-next' ? 1 : -1;
+        await renderLab(appEl);
+        document.getElementById('lab-results-title')?.focus();
+        break;
+      case 'open-pref':
+        state.prefDraft = [...activePreferredGenreIds()];
+        renderPrefOptions();
+        prefDialog.showModal();
+        break;
+      case 'close-pref':
+        prefDialog.close();
+        break;
+      case 'choose-pref': {
+        const gid = genre;
+        if (state.prefDraft.includes(gid)) {
+          state.prefDraft = state.prefDraft.filter(x => x !== gid);
+        } else {
+          state.prefDraft = [...state.prefDraft, gid];
+        }
+        button.setAttribute('aria-pressed', String(state.prefDraft.includes(gid)));
+        break;
+      }
+      case 'clear-pref':
+        state.prefDraft = [];
+        renderPrefOptions();
+        break;
+      case 'apply-pref':
+        try {
+          await api.replacePreferences(state.profile, state.prefDraft);
+          state.preferences = [...state.prefDraft];
+          state.catalogPage = 1;
+          state.labPage = 1;
+          state.simulationTurns = 0;
+          state.simulationResult = null;
+          prefDialog.close();
+          await renderRoute();
+          showToast(state.preferences.length ? '偏好已保存到服务端并更新推荐' : state.profile !== 'new' ? '已恢复历史画像默认偏好' : '已清空偏好');
+        } catch (err) {
+          showToast(err.message || '保存偏好失败');
+        }
+        break;
+      case 'shelf':
+        state.shelfTab = tab;
+        await renderCollection(appEl);
+        break;
+      case 'lab':
+        state.labTab = tab;
+        await renderLab(appEl);
+        break;
+      case 'sim-step':
+      case 'sim-run':
+      case 'sim-reset':
+      case 'sim-seed':
+        if (action === 'sim-seed') {
+          state.simulationSeed += 1;
+          state.simulationTurns = 0;
+          state.simulationResult = null;
+        } else if (action === 'sim-reset') {
+          state.simulationTurns = 0;
+          state.simulationResult = null;
+        } else if (action === 'sim-step') {
+          state.simulationTurns = Math.min(5, state.simulationTurns + 1);
+        } else if (action === 'sim-run') {
+          state.simulationTurns = 5;
+        }
+        await renderLab(appEl);
+        break;
+    }
+  });
+
+  document.addEventListener('input', event => {
+    if (event.target.id !== 'search') return;
+    state.search = event.target.value;
+    state.catalogPage = 1;
+    window.clearTimeout(searchDebounceTimer);
+    searchDebounceTimer = window.setTimeout(() => {
+      refreshDiscoverCatalog();
+    }, 200);
+  });
+
+  document.addEventListener('submit', async event => {
+    if (event.target.id !== 'catalog-page-form') return;
+    event.preventDefault();
+    const page = Number(document.getElementById('catalog-page')?.value);
+    if (!Number.isSafeInteger(page) || page < 1) return;
+    state.catalogPage = page;
+    await refreshDiscoverCatalog({ focusTitle: true });
+  });
+
+  document.addEventListener('change', async event => {
+    const target = event.target;
+    if (target === profileSelect) {
+      state.profile = profileSelect.value;
+      state.catalogPage = 1;
+      state.labPage = 1;
+      state.simulationTurns = 0;
+      state.simulationResult = null;
+      try {
+        await syncProfileUserState();
+        await renderRoute();
+        showToast(`已切换到「${currentProfileOption().label}」`);
+      } catch (err) {
+        showToast(err.message || '切换画像失败');
+      }
+    } else if (target.id === 'order') {
+      state.order = target.value;
+      state.catalogPage = 1;
+      await refreshDiscoverCatalog();
+    } else if (target.id === 'lab-order') {
+      state.labOrder = target.value;
+      state.labPage = 1;
+      await renderLab(appEl);
+    } else if (target.id === 'lab-ranker') {
+      state.labRanker = target.value;
+      state.labPage = 1;
+      await renderLab(appEl);
+    } else if (target.id === 'cluster-movie') {
+      state.clusterMovieId = Number(target.value);
+      await renderLab(appEl);
+    }
+  });
+
+  window.addEventListener('hashchange', () => {
+    renderRoute({ recordView: true, scroll: true });
+  });
+}
+
+async function bootstrap() {
+  hydrateStaticIcons();
+  bindEvents();
+  try {
+    const [session, genresRes, dataset] = await Promise.all([
+      api.openSession(),
+      api.listGenres(),
+      api.getDatasetSummary(),
+    ]);
+    state.visitorId = session.visitor_id;
+    state.profiles = session.profiles || [];
+    state.profilesById = new Map(state.profiles.map(p => [p.id, p]));
+    state.profile = session.default_profile || 'new';
+    state.featuredMovies = session.featured_movies || [];
+
+    state.genres = genresRes.items || [];
+    state.genresById = new Map(state.genres.map(g => [g.genre_id, g]));
+    state.preferenceGenres = state.genres.filter(g => g.is_preference_option);
+    state.dataset = dataset;
+
+    profileSelect.innerHTML = state.profiles.map(p =>
+      `<option value="${esc(p.id)}">${esc(p.label)}</option>`
+    ).join('');
+    profileSelect.value = state.profile;
+
+    await syncProfileUserState();
+    await renderRoute({ recordView: true });
+  } catch (err) {
+    appEl.innerHTML = `<div class="container page"><div class="empty"><h3>初始化失败</h3><p>${esc(err.message || '无法连接后端服务')}</p></div></div>`;
+  }
+}
+
+bootstrap();

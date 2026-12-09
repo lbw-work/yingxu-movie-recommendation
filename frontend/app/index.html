@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>映序 · 电影发现</title>
+  <link rel="stylesheet" href="/app/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-row">
+      <a class="brand" href="#discover" aria-label="映序电影发现首页">
+        <span class="logo" data-icon="film"></span>
+        <span class="brand-text">
+          <strong>映序</strong>
+          <small>YINGXU CINEMA</small>
+        </span>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        <a href="#discover" id="nav-discover">发现</a>
+        <a href="#collection" id="nav-collection">我的片单 <span class="nav-count" id="nav-count" hidden></span></a>
+        <a href="#lab" id="nav-lab">推荐实验</a>
+      </nav>
+      <div class="header-actions">
+        <label class="scenario">
+          <span data-icon="user"></span>
+          <select id="profile" aria-label="演示用户"></select>
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <main id="app" aria-live="polite"></main>
+
+  <footer class="site-footer">
+    <div class="container footer-row">
+      <span>映序 · 全片库电影推荐系统（FastAPI + SQLite）</span>
+      <span>
+        <a href="/docs" target="_blank" rel="noopener">OpenAPI 文档</a>
+        &nbsp;·&nbsp;
+        影片图像 <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a>
+        &nbsp;·&nbsp;
+        观看数据 <a href="https://github.com/irsafilo/KION_DATASET" target="_blank" rel="noopener">KION</a>
+      </span>
+    </div>
+  </footer>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="preferences" aria-labelledby="pref-title">
+    <div class="modal-top">
+      <h2 id="pref-title">选一选你想看的题材</h2>
+      <button type="button" class="icon-btn" data-action="close-pref" aria-label="关闭" data-icon="close"></button>
+    </div>
+    <p class="caption">选喜欢的题材，我们会多推荐一些，也留位置发现其他类型。想只看某类电影，可用发现页的题材筛选。偏好会按当前画像保存在服务端 SQLite 数据库中。</p>
+    <div class="filters" id="pref-options"></div>
+    <div class="cta">
+      <button type="button" class="primary" data-action="apply-pref">应用偏好</button>
+      <button type="button" class="secondary" data-action="clear-pref">清空选择</button>
+      <button type="button" class="secondary" data-action="close-pref">暂不修改，先逛逛</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="/app/main.js"></script>
+</body>
+</html>
