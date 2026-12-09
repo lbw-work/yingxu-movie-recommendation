@@ -1,0 +1,260 @@
+{
+  "protocol": "Train-only tag-conditioned counts. Selection only on validation. Full catalog uses a scaled analogue of current tag-coverage + popularity; demo exactly matches current UI. Evaluation tags are proxies, not declared. Late check has unused outcome dates for validation-band users with observed prehistory. Observational retrieval, not online lift. Full catalog includes items with uncertain past availability.",
+  "cases": {
+    "full_ui_eight_tags": {
+      "original_test@6": {
+        "users": 7032,
+        "baseline": {
+          "recall": 0.06895458751750323,
+          "hit": 0.13125711035267348,
+          "ndcg": 0.059147909067114104,
+          "tag_match": 1.0,
+          "tag_coverage": 1.0,
+          "catalog_coverage": 0.004695637326047981,
+          "positive_recall": 0.0509263998362166
+        },
+        "challenger": {
+          "recall": 0.0742433985558673,
+          "hit": 0.14249146757679182,
+          "ndcg": 0.06294118498091159,
+          "tag_match": 1.0,
+          "tag_coverage": 1.0,
+          "catalog_coverage": 0.00572014001536754,
+          "positive_recall": 0.05660763640085986
+        },
+        "gains": {
+          "recall": 0.0052888110383640064,
+          "hit": 0.011234357224118316,
+          "ndcg": 0.003793275913797393,
+          "tag_match": 0.0,
+          "tag_coverage": 0.0
+        },
+        "paired_user_intervals": {
+          "recall": [
+            0.0032214082052435004,
+            0.007240134589895241
+          ],
+          "hit": [
+            0.007821387940841865,
+            0.014505119453924915
+          ],
+          "ndcg": [
+            0.002766566046253237,
+            0.004818808598180766
+          ]
+        }
+      },
+      "original_test@10": {
+        "users": 7032,
+        "baseline": {
+          "recall": 0.08121743626317018,
+          "hit": 0.1547212741751991,
+          "ndcg": 0.06270634073694774,
+          "tag_match": 1.0,
+          "tag_coverage": 1.0,
+          "catalog_coverage": 0.00648851703235721,
+          "positive_recall": 0.06239123758828949
+        },
+        "challenger": {
+          "recall": 0.09027203316163682,
+          "hit": 0.17377701934015927,
+          "ndcg": 0.06796236606626507,
+          "tag_match": 1.0,
+          "tag_coverage": 1.0,
+          "catalog_coverage": 0.007854520618116622,
+          "positive_recall": 0.07303715835807145
+        },
+        "gains": {
+          "recall": 0.00905459689846662,
+          "hit": 0.019055745164960183,
+          "ndcg": 0.005256025329317336,
+          "tag_match": 0.0,
+          "tag_coverage": 0.0
+        },
+        "paired_user_intervals": {
+          "recall": [
+            0.006840432108766018,
+            0.011246911365213792
+          ],
+          "hit": [
+            0.015073947667804323,
+            0.02289533560864619
+          ],
+          "ndcg": [
+            0.004227070426257932,
+            0.006274960722041903
+          ]
+        }
+      },
+      "original_test@20": {
+        "users": 7032,
+        "baseline": {
+          "recall": 0.10911302298555801,
+          "hit": 0.20705346985210465,
+          "ndcg": 0.07090403032013218,
+          "tag_match": 1.0,
+          "tag_coverage": 1.0,
+          "catalog_coverage": 0.010671903013745411,
+          "positive_recall": 0.0890060395127444
+        },
+        "challenger": {
+          "recall": 0.12091337100083073,
+          "hit": 0.23051763367463027,
+          "ndcg": 0.07730903535349415,
+          "tag_match": 1.0,
+          "tag_coverage": 1.0,
+          "catalog_coverage": 0.012550157944164603,
+          "positive_recall": 0.10727812468011055
+        },
+        "gains": {
+          "recall": 0.011800348015272572,
+          "hit": 0.023464163822525596,
+          "ndcg": 0.00640500503336224,
+          "tag_match": 0.0,
+          "tag_coverage": 0.0
+        },
+        "paired_user_intervals": {
+          "recall": [
+            0.008986673679031299,
+            0.014611552144093553
+          ],
+          "hit": [
+            0.018486916951080772,
+            0.02816055176336744
+          ],
+          "ndcg": [
+            0.005420983073511502,
+            0.00745176502506876
+          ]
+        }
+      },
+      "late_temporal_check@6": {
+        "users": 7204,
+        "baseline": {
+          "recall": 0.07481900972345848,
+          "hit": 0.13839533592448638,
+          "ndcg": 0.06335643816324801,
+          "tag_match": 1.0,
+          "tag_coverage": 1.0,
+          "catalog_coverage": 0.004183385981388201,
+          "positive_recall": 0.053962815538872375
+        },
+        "challenger": {
+          "recall": 0.0794296936489258,
+          "hit": 0.14866740699611328,
+          "ndcg": 0.067748258184303,
+          "tag_match": 1.0,
+          "tag_coverage": 1.0,
+          "catalog_coverage": 0.005293263894817724,
+          "positive_recall": 0.05965637123998589
+        },
+        "gains": {
+          "recall": 0.00461068392546729,
+          "hit": 0.010272071071626874,
+          "ndcg": 0.004391820021054983,
+          "tag_match": 0.0,
+          "tag_coverage": 0.0
+        },
+        "paired_user_intervals": {
+          "recall": [
+            0.003058821812778403,
+            0.006134426403487093
+          ],
+          "hit": [
+            0.007075930038867296,
+            0.013187118267629095
+          ],
+          "ndcg": [
+            0.003344315522292826,
+            0.005399768383056364
+          ]
+        }
+      },
+      "late_temporal_check@10": {
+        "users": 7204,
+        "baseline": {
+          "recall": 0.08604996201704286,
+          "hit": 0.16227096057745696,
+          "ndcg": 0.06682044097360383,
+          "tag_match": 1.0,
+          "tag_coverage": 1.0,
+          "catalog_coverage": 0.00572014001536754,
+          "positive_recall": 0.06620647956870056
+        },
+        "challenger": {
+          "recall": 0.09358107215259887,
+          "hit": 0.1792059966685175,
+          "ndcg": 0.07237464211845786,
+          "tag_match": 1.0,
+          "tag_coverage": 1.0,
+          "catalog_coverage": 0.0073422692734568425,
+          "positive_recall": 0.07668665289464403
+        },
+        "gains": {
+          "recall": 0.007531110135556005,
+          "hit": 0.01693503609106052,
+          "ndcg": 0.005554201144854021,
+          "tag_match": 0.0,
+          "tag_coverage": 0.0
+        },
+        "paired_user_intervals": {
+          "recall": [
+            0.00563658508808128,
+            0.009506185114192406
+          ],
+          "hit": [
+            0.013187118267629095,
+            0.02096057745696835
+          ],
+          "ndcg": [
+            0.004532272537602564,
+            0.006587885997790104
+          ]
+        }
+      },
+      "late_temporal_check@20": {
+        "users": 7204,
+        "baseline": {
+          "recall": 0.10940177686237683,
+          "hit": 0.2089117157134925,
+          "ndcg": 0.07401936575196699,
+          "tag_match": 1.0,
+          "tag_coverage": 1.0,
+          "catalog_coverage": 0.010074276444975667,
+          "positive_recall": 0.09170151660200535
+        },
+        "challenger": {
+          "recall": 0.1208043563323044,
+          "hit": 0.23112159911160465,
+          "ndcg": 0.08074872367208798,
+          "tag_match": 1.0,
+          "tag_coverage": 1.0,
+          "catalog_coverage": 0.012806283616494493,
+          "positive_recall": 0.10787524562906232
+        },
+        "gains": {
+          "recall": 0.01140257946992748,
+          "hit": 0.02220988339811216,
+          "ndcg": 0.006729357920121081,
+          "tag_match": 0.0,
+          "tag_coverage": 0.0
+        },
+        "paired_user_intervals": {
+          "recall": [
+            0.008729579041767974,
+            0.014225436792917441
+          ],
+          "hit": [
+            0.017625624652970573,
+            0.026929483620210994
+          ],
+          "ndcg": [
+            0.005676134168009219,
+            0.007747372047283375
+          ]
+        }
+      }
+    }
+  },
+  "baseline_ui_sha256": "92c105e2de756a6f0a4a126ff32a719e9142e931d6fe125f0f10cb9385022b1d"
+}

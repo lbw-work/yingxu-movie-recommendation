@@ -1,0 +1,969 @@
+{
+  "selected_variant": "with_history",
+  "calibration": {
+    "method": "sigmoid_logit",
+    "fitted_on": "validation",
+    "fit_rows": 89226,
+    "coefficient": 0.808964557988065,
+    "intercept": -0.6755369559009989,
+    "source_model_version": "logistic-20261207T071731091773Z",
+    "note": "Validation is reused after model selection. Its calibrated scores are fitting diagnostics. Test labels are never used for calibration."
+  },
+  "label": "watched_pct >= 80",
+  "classification_threshold": 0.5,
+  "display_catalog": {
+    "item_count": 40,
+    "validation": {
+      "uncalibrated": {
+        "overall": {
+          "rows": 4271,
+          "positive_rows": 1455,
+          "log_loss": 0.6719670987333874,
+          "roc_auc": 0.6123235414714152,
+          "accuracy": 0.5949426363849216,
+          "brier": 0.23950599647664436,
+          "mean_probability": 0.4868812996326153,
+          "majority_accuracy": 0.659330367595411
+        },
+        "with_history": {
+          "rows": 2705,
+          "positive_rows": 960,
+          "log_loss": 0.6934945154021223,
+          "roc_auc": 0.6368705229226361,
+          "accuracy": 0.555268022181146,
+          "brier": 0.24980603358971193,
+          "mean_probability": 0.5318113159725182,
+          "majority_accuracy": 0.6451016635859519
+        },
+        "without_history": {
+          "rows": 1566,
+          "positive_rows": 495,
+          "log_loss": 0.6347821293279418,
+          "roc_auc": 0.5750832319459771,
+          "accuracy": 0.6634738186462324,
+          "brier": 0.2217144253458348,
+          "mean_probability": 0.40927229950526073,
+          "majority_accuracy": 0.6839080459770115
+        },
+        "calibration": [
+          {
+            "mean_probability": 0.17344727141763525,
+            "observed_rate": 0.08823529411764706
+          },
+          {
+            "mean_probability": 0.2603188561931478,
+            "observed_rate": 0.20707070707070707
+          },
+          {
+            "mean_probability": 0.3521027286163908,
+            "observed_rate": 0.25846153846153846
+          },
+          {
+            "mean_probability": 0.45065179701121133,
+            "observed_rate": 0.30931174089068825
+          },
+          {
+            "mean_probability": 0.5455184257358079,
+            "observed_rate": 0.35812356979405036
+          },
+          {
+            "mean_probability": 0.647282340797499,
+            "observed_rate": 0.45987654320987653
+          },
+          {
+            "mean_probability": 0.7348441814474858,
+            "observed_rate": 0.543046357615894
+          },
+          {
+            "mean_probability": 0.8059113079219469,
+            "observed_rate": 0.4
+          }
+        ]
+      },
+      "with_history": {
+        "overall": {
+          "rows": 4271,
+          "positive_rows": 1455,
+          "log_loss": 0.6230404386062092,
+          "roc_auc": 0.6123235414714152,
+          "accuracy": 0.6668227581362679,
+          "brier": 0.2163753846436145,
+          "mean_probability": 0.33473670872472666,
+          "majority_accuracy": 0.659330367595411
+        },
+        "with_history": {
+          "rows": 2705,
+          "positive_rows": 960,
+          "log_loss": 0.6248438071730664,
+          "roc_auc": 0.6368705229226361,
+          "accuracy": 0.6569316081330869,
+          "brier": 0.21741557679630297,
+          "mean_probability": 0.368935592390085,
+          "majority_accuracy": 0.6451016635859519
+        },
+        "without_history": {
+          "rows": 1566,
+          "positive_rows": 495,
+          "log_loss": 0.6199254245746965,
+          "roc_auc": 0.5750832319459771,
+          "accuracy": 0.6839080459770115,
+          "brier": 0.21457862872214437,
+          "mean_probability": 0.27566392436023474,
+          "majority_accuracy": 0.6839080459770115
+        },
+        "calibration": [
+          {
+            "mean_probability": 0.09267466912976477,
+            "observed_rate": 0.0
+          },
+          {
+            "mean_probability": 0.16944092151467618,
+            "observed_rate": 0.18571428571428572
+          },
+          {
+            "mean_probability": 0.2571285793282606,
+            "observed_rate": 0.27860994607549433
+          },
+          {
+            "mean_probability": 0.3459219179492981,
+            "observed_rate": 0.3325652841781874
+          },
+          {
+            "mean_probability": 0.4455664699569515,
+            "observed_rate": 0.4451697127937337
+          },
+          {
+            "mean_probability": 0.5339394510117924,
+            "observed_rate": 0.5439739413680782
+          },
+          {
+            "mean_probability": 0.6087517726976321,
+            "observed_rate": 0.6666666666666666
+          }
+        ]
+      },
+      "constant_validation_rate": {
+        "overall": {
+          "rows": 4271,
+          "positive_rows": 1455,
+          "log_loss": 0.6436192869482837,
+          "roc_auc": 0.5,
+          "accuracy": 0.6593303675954109,
+          "brier": 0.22554558561956026,
+          "mean_probability": 0.3101450249927151,
+          "majority_accuracy": 0.659330367595411
+        },
+        "with_history": {
+          "rows": 2705,
+          "positive_rows": 960,
+          "log_loss": 0.654994301770003,
+          "roc_auc": 0.5,
+          "accuracy": 0.6451016635859519,
+          "brier": 0.23094836610776404,
+          "mean_probability": 0.31014502499271507,
+          "majority_accuracy": 0.6451016635859519
+        },
+        "without_history": {
+          "rows": 1566,
+          "positive_rows": 495,
+          "log_loss": 0.6239708737345223,
+          "roc_auc": 0.5,
+          "accuracy": 0.6839080459770115,
+          "brier": 0.21621319658980853,
+          "mean_probability": 0.310145024992715,
+          "majority_accuracy": 0.6839080459770115
+        },
+        "calibration": [
+          {
+            "mean_probability": 0.310145024992695,
+            "observed_rate": 0.3406696324045891
+          }
+        ]
+      },
+      "historical_rate": {
+        "overall": {
+          "rows": 4271,
+          "positive_rows": 1455,
+          "log_loss": 0.6891907609379282,
+          "roc_auc": 0.5629999658309903,
+          "accuracy": 0.5211894169983611,
+          "brier": 0.24812408634364216,
+          "mean_probability": 0.5009175621882634,
+          "majority_accuracy": 0.659330367595411
+        },
+        "with_history": {
+          "rows": 2705,
+          "positive_rows": 960,
+          "log_loss": 0.6936403323838057,
+          "roc_auc": 0.5540693648519579,
+          "accuracy": 0.5231053604436229,
+          "brier": 0.250297544680702,
+          "mean_probability": 0.5057494360986097,
+          "majority_accuracy": 0.6451016635859519
+        },
+        "without_history": {
+          "rows": 1566,
+          "positive_rows": 495,
+          "log_loss": 0.6815048792258601,
+          "roc_auc": 0.5722274094823114,
+          "accuracy": 0.5178799489144317,
+          "brier": 0.24436980486104534,
+          "mean_probability": 0.49257131766241,
+          "majority_accuracy": 0.6839080459770115
+        },
+        "calibration": [
+          {
+            "mean_probability": 0.2575250836120401,
+            "observed_rate": 0.058823529411764705
+          },
+          {
+            "mean_probability": 0.3731265928207368,
+            "observed_rate": 0.16628175519630484
+          },
+          {
+            "mean_probability": 0.45489732608142097,
+            "observed_rate": 0.3311306901615272
+          },
+          {
+            "mean_probability": 0.5377988720534904,
+            "observed_rate": 0.3878385283597343
+          },
+          {
+            "mean_probability": 0.6124880202893197,
+            "observed_rate": 0.3525773195876289
+          }
+        ]
+      }
+    },
+    "test": {
+      "uncalibrated": {
+        "overall": {
+          "rows": 3885,
+          "positive_rows": 1525,
+          "log_loss": 0.6551171961214541,
+          "roc_auc": 0.6394267852181161,
+          "accuracy": 0.6254826254826255,
+          "brier": 0.23138121009876048,
+          "mean_probability": 0.4796476932809688,
+          "majority_accuracy": 0.6074646074646075
+        },
+        "with_history": {
+          "rows": 2515,
+          "positive_rows": 1066,
+          "log_loss": 0.654571723729378,
+          "roc_auc": 0.6802410797638793,
+          "accuracy": 0.616699801192843,
+          "brier": 0.231152842085829,
+          "mean_probability": 0.5193512798662168,
+          "majority_accuracy": 0.5761431411530815
+        },
+        "without_history": {
+          "rows": 1370,
+          "positive_rows": 459,
+          "log_loss": 0.6561185560236957,
+          "roc_auc": 0.5099199089319835,
+          "accuracy": 0.6416058394160584,
+          "brier": 0.23180044042906894,
+          "mean_probability": 0.4067611821408968,
+          "majority_accuracy": 0.6649635036496351
+        },
+        "calibration": [
+          {
+            "mean_probability": 0.17710489249182565,
+            "observed_rate": 0.21739130434782608
+          },
+          {
+            "mean_probability": 0.26152672831085755,
+            "observed_rate": 0.24550898203592814
+          },
+          {
+            "mean_probability": 0.3512114567988869,
+            "observed_rate": 0.3036963036963037
+          },
+          {
+            "mean_probability": 0.4507757529485573,
+            "observed_rate": 0.31842105263157894
+          },
+          {
+            "mean_probability": 0.5455807268127868,
+            "observed_rate": 0.4117647058823529
+          },
+          {
+            "mean_probability": 0.6480007284092245,
+            "observed_rate": 0.605072463768116
+          },
+          {
+            "mean_probability": 0.7369050572191793,
+            "observed_rate": 0.6826086956521739
+          },
+          {
+            "mean_probability": 0.8117234814585647,
+            "observed_rate": 0.8571428571428571
+          }
+        ]
+      },
+      "with_history": {
+        "overall": {
+          "rows": 3885,
+          "positive_rows": 1525,
+          "log_loss": 0.64854156956308,
+          "roc_auc": 0.6394267852181161,
+          "accuracy": 0.6314028314028314,
+          "brier": 0.22780416222208594,
+          "mean_probability": 0.3292287486274824,
+          "majority_accuracy": 0.6074646074646075
+        },
+        "with_history": {
+          "rows": 2515,
+          "positive_rows": 1066,
+          "log_loss": 0.6470753996983767,
+          "roc_auc": 0.6802410797638793,
+          "accuracy": 0.6131212723658052,
+          "brier": 0.22768154838340707,
+          "mean_probability": 0.3593527580173499,
+          "majority_accuracy": 0.5761431411530815
+        },
+        "without_history": {
+          "rows": 1370,
+          "positive_rows": 459,
+          "log_loss": 0.6512331149716407,
+          "roc_auc": 0.5099199089319835,
+          "accuracy": 0.6649635036496351,
+          "brier": 0.22802925259017168,
+          "mean_probability": 0.2739281036526525,
+          "majority_accuracy": 0.6649635036496351
+        },
+        "calibration": [
+          {
+            "mean_probability": 0.09322584638476095,
+            "observed_rate": 0.0
+          },
+          {
+            "mean_probability": 0.17253552320891732,
+            "observed_rate": 0.2413793103448276
+          },
+          {
+            "mean_probability": 0.2547367467245759,
+            "observed_rate": 0.29838709677419356
+          },
+          {
+            "mean_probability": 0.3452346224012564,
+            "observed_rate": 0.3831385642737897
+          },
+          {
+            "mean_probability": 0.44602966908279873,
+            "observed_rate": 0.5725308641975309
+          },
+          {
+            "mean_probability": 0.5358199685632302,
+            "observed_rate": 0.679324894514768
+          },
+          {
+            "mean_probability": 0.6144845867702736,
+            "observed_rate": 0.7857142857142857
+          }
+        ]
+      },
+      "constant_validation_rate": {
+        "overall": {
+          "rows": 3885,
+          "positive_rows": 1525,
+          "log_loss": 0.6850829219944142,
+          "roc_auc": 0.5,
+          "accuracy": 0.6074646074646075,
+          "brier": 0.24523953080629532,
+          "mean_probability": 0.310145024992715,
+          "majority_accuracy": 0.6074646074646075
+        },
+        "with_history": {
+          "rows": 2515,
+          "positive_rows": 1066,
+          "log_loss": 0.7101225983623207,
+          "roc_auc": 0.5,
+          "accuracy": 0.5761431411530815,
+          "brier": 0.25713260321382786,
+          "mean_probability": 0.3101450249927151,
+          "majority_accuracy": 0.5761431411530815
+        },
+        "without_history": {
+          "rows": 1370,
+          "positive_rows": 459,
+          "log_loss": 0.6391159248664692,
+          "roc_auc": 0.5,
+          "accuracy": 0.6649635036496351,
+          "brier": 0.22340662780998555,
+          "mean_probability": 0.31014502499271507,
+          "majority_accuracy": 0.6649635036496351
+        },
+        "calibration": [
+          {
+            "mean_probability": 0.31014502499270363,
+            "observed_rate": 0.39253539253539255
+          }
+        ]
+      },
+      "historical_rate": {
+        "overall": {
+          "rows": 3885,
+          "positive_rows": 1525,
+          "log_loss": 0.6951355719851551,
+          "roc_auc": 0.5327093637121423,
+          "accuracy": 0.4996138996138996,
+          "brier": 0.2509902258331996,
+          "mean_probability": 0.5005324609003976,
+          "majority_accuracy": 0.6074646074646075
+        },
+        "with_history": {
+          "rows": 2515,
+          "positive_rows": 1066,
+          "log_loss": 0.6948962063588777,
+          "roc_auc": 0.5411181548509226,
+          "accuracy": 0.5073558648111332,
+          "brier": 0.25084493469251223,
+          "mean_probability": 0.5063901789457256,
+          "majority_accuracy": 0.5761431411530815
+        },
+        "without_history": {
+          "rows": 1370,
+          "positive_rows": 459,
+          "log_loss": 0.6955749913647811,
+          "roc_auc": 0.5015568613102028,
+          "accuracy": 0.4854014598540146,
+          "brier": 0.25125694643088486,
+          "mean_probability": 0.4897790587952883,
+          "majority_accuracy": 0.6649635036496351
+        },
+        "calibration": [
+          {
+            "mean_probability": 0.25752508361204013,
+            "observed_rate": 0.32
+          },
+          {
+            "mean_probability": 0.3716247652444643,
+            "observed_rate": 0.23564954682779457
+          },
+          {
+            "mean_probability": 0.4514650482993172,
+            "observed_rate": 0.40270055599682286
+          },
+          {
+            "mean_probability": 0.5408898146904527,
+            "observed_rate": 0.41243781094527365
+          },
+          {
+            "mean_probability": 0.6136140879814743,
+            "observed_rate": 0.39615384615384613
+          }
+        ]
+      }
+    }
+  },
+  "validation": {
+    "uncalibrated": {
+      "overall": {
+        "rows": 89226,
+        "positive_rows": 27673,
+        "log_loss": 0.6308598500134623,
+        "roc_auc": 0.6565629093629683,
+        "accuracy": 0.6282697868334342,
+        "brier": 0.22145482169044153,
+        "mean_probability": 0.44928777185339447,
+        "majority_accuracy": 0.6898549750072849
+      },
+      "with_history": {
+        "rows": 55176,
+        "positive_rows": 18182,
+        "log_loss": 0.6516460809475397,
+        "roc_auc": 0.6653191967431572,
+        "accuracy": 0.6067674351167174,
+        "brier": 0.2309619547844569,
+        "mean_probability": 0.4852534726813017,
+        "majority_accuracy": 0.6704726692764971
+      },
+      "without_history": {
+        "rows": 34050,
+        "positive_rows": 9491,
+        "log_loss": 0.59717699897033,
+        "roc_auc": 0.6314943576451324,
+        "accuracy": 0.6631130690161527,
+        "brier": 0.20604907791377802,
+        "mean_probability": 0.3910074925911152,
+        "majority_accuracy": 0.7212628487518356
+      },
+      "calibration": [
+        {
+          "mean_probability": 0.05121687993172267,
+          "observed_rate": 0.031190324633991087
+        },
+        {
+          "mean_probability": 0.15781624120472787,
+          "observed_rate": 0.0956167571761055
+        },
+        {
+          "mean_probability": 0.2542019131714434,
+          "observed_rate": 0.17533057434137478
+        },
+        {
+          "mean_probability": 0.34995992591106345,
+          "observed_rate": 0.25125628140703515
+        },
+        {
+          "mean_probability": 0.44932860453791124,
+          "observed_rate": 0.30427165455763383
+        },
+        {
+          "mean_probability": 0.5427091200244034,
+          "observed_rate": 0.35966532025389497
+        },
+        {
+          "mean_probability": 0.6430593978929793,
+          "observed_rate": 0.45621019108280253
+        },
+        {
+          "mean_probability": 0.7398823529860429,
+          "observed_rate": 0.5289405167234128
+        },
+        {
+          "mean_probability": 0.8235551562220695,
+          "observed_rate": 0.6129441624365483
+        },
+        {
+          "mean_probability": 0.9112648176331862,
+          "observed_rate": 1.0
+        }
+      ]
+    },
+    "with_history": {
+      "overall": {
+        "rows": 89226,
+        "positive_rows": 27673,
+        "log_loss": 0.5839443131618776,
+        "roc_auc": 0.6565629093629683,
+        "accuracy": 0.6954251003070854,
+        "brier": 0.1998268349142533,
+        "mean_probability": 0.310166566239363,
+        "majority_accuracy": 0.6898549750072849
+      },
+      "with_history": {
+        "rows": 55176,
+        "positive_rows": 18182,
+        "log_loss": 0.5943422660044522,
+        "roc_auc": 0.6653191967431572,
+        "accuracy": 0.6792989705669131,
+        "brier": 0.20459404094088923,
+        "mean_probability": 0.33729371213731335,
+        "majority_accuracy": 0.6704726692764971
+      },
+      "without_history": {
+        "rows": 34050,
+        "positive_rows": 9491,
+        "log_loss": 0.5670950489609407,
+        "roc_auc": 0.6314943576451324,
+        "accuracy": 0.7215565345080763,
+        "brier": 0.19210186106034238,
+        "mean_probability": 0.26620863960014685,
+        "majority_accuracy": 0.7212628487518356
+      },
+      "calibration": [
+        {
+          "mean_probability": 0.06501627873534387,
+          "observed_rate": 0.04330566582461205
+        },
+        {
+          "mean_probability": 0.15875797693372357,
+          "observed_rate": 0.15268963433061347
+        },
+        {
+          "mean_probability": 0.25180184817561213,
+          "observed_rate": 0.2641831108531631
+        },
+        {
+          "mean_probability": 0.3458275179255968,
+          "observed_rate": 0.33766491026504497
+        },
+        {
+          "mean_probability": 0.44389533025839917,
+          "observed_rate": 0.4495527355939255
+        },
+        {
+          "mean_probability": 0.5387446974042768,
+          "observed_rate": 0.5291398713826366
+        },
+        {
+          "mean_probability": 0.6297754481967441,
+          "observed_rate": 0.5955284552845529
+        },
+        {
+          "mean_probability": 0.7182208542140104,
+          "observed_rate": 0.8275862068965517
+        }
+      ]
+    },
+    "constant_validation_rate": {
+      "overall": {
+        "rows": 89226,
+        "positive_rows": 27673,
+        "log_loss": 0.6192166525617366,
+        "roc_auc": 0.5,
+        "accuracy": 0.6898549750072849,
+        "brier": 0.21395508846498323,
+        "mean_probability": 0.31014502499271507,
+        "majority_accuracy": 0.6898549750072849
+      },
+      "with_history": {
+        "rows": 55176,
+        "positive_rows": 18182,
+        "log_loss": 0.6347116698746442,
+        "roc_auc": 0.5,
+        "accuracy": 0.6704726692764971,
+        "brier": 0.2213147428051878,
+        "mean_probability": 0.31014502499271507,
+        "majority_accuracy": 0.6704726692764971
+      },
+      "without_history": {
+        "rows": 34050,
+        "positive_rows": 9491,
+        "log_loss": 0.5941078985160102,
+        "roc_auc": 0.5,
+        "accuracy": 0.7212628487518356,
+        "brier": 0.20202920629537596,
+        "mean_probability": 0.3101450249927151,
+        "majority_accuracy": 0.7212628487518356
+      },
+      "calibration": [
+        {
+          "mean_probability": 0.31014502499243474,
+          "observed_rate": 0.3101450249927151
+        }
+      ]
+    },
+    "historical_rate": {
+      "overall": {
+        "rows": 89226,
+        "positive_rows": 27673,
+        "log_loss": 0.6734904722034613,
+        "roc_auc": 0.623033463766438,
+        "accuracy": 0.5798309909667586,
+        "brier": 0.2309099242646355,
+        "mean_probability": 0.4624432769167979,
+        "majority_accuracy": 0.6898549750072849
+      },
+      "with_history": {
+        "rows": 55176,
+        "positive_rows": 18182,
+        "log_loss": 0.6785302930704493,
+        "roc_auc": 0.6225092782320812,
+        "accuracy": 0.5845838770479919,
+        "brier": 0.23077971539099384,
+        "mean_probability": 0.46036956429140363,
+        "majority_accuracy": 0.6704726692764971
+      },
+      "without_history": {
+        "rows": 34050,
+        "positive_rows": 9491,
+        "log_loss": 0.6653237422135365,
+        "roc_auc": 0.6279052336766017,
+        "accuracy": 0.5721292217327459,
+        "brier": 0.23112092000067222,
+        "mean_probability": 0.46580360489972755,
+        "majority_accuracy": 0.7212628487518356
+      },
+      "calibration": [
+        {
+          "mean_probability": 0.048633420249413965,
+          "observed_rate": 0.05008635578583765
+        },
+        {
+          "mean_probability": 0.14520447223595576,
+          "observed_rate": 0.10226659471127901
+        },
+        {
+          "mean_probability": 0.26038241670666495,
+          "observed_rate": 0.17851458885941646
+        },
+        {
+          "mean_probability": 0.35719879360404977,
+          "observed_rate": 0.2421893537926125
+        },
+        {
+          "mean_probability": 0.4653675587185623,
+          "observed_rate": 0.311677367576244
+        },
+        {
+          "mean_probability": 0.5548590538143181,
+          "observed_rate": 0.3727021506668269
+        },
+        {
+          "mean_probability": 0.6473395181902001,
+          "observed_rate": 0.42033956439718745
+        },
+        {
+          "mean_probability": 0.7433547709860397,
+          "observed_rate": 0.5051107325383305
+        },
+        {
+          "mean_probability": 0.8320847576486524,
+          "observed_rate": 0.7453703703703703
+        },
+        {
+          "mean_probability": 0.9864466673677198,
+          "observed_rate": 0.5125
+        }
+      ]
+    }
+  },
+  "test": {
+    "uncalibrated": {
+      "overall": {
+        "rows": 106518,
+        "positive_rows": 32516,
+        "log_loss": 0.6158373456798006,
+        "roc_auc": 0.6784282508960194,
+        "accuracy": 0.6516645074071988,
+        "brier": 0.21426053117625204,
+        "mean_probability": 0.4436367044070661,
+        "majority_accuracy": 0.6947370397491504
+      },
+      "with_history": {
+        "rows": 66725,
+        "positive_rows": 22257,
+        "log_loss": 0.629032205371358,
+        "roc_auc": 0.6948440623073088,
+        "accuracy": 0.6398051704758336,
+        "brier": 0.2202557194925601,
+        "mean_probability": 0.4746171503578004,
+        "majority_accuracy": 0.6664368677407269
+      },
+      "without_history": {
+        "rows": 39793,
+        "positive_rows": 10259,
+        "log_loss": 0.5937121725860617,
+        "roc_auc": 0.624006988880327,
+        "accuracy": 0.6715502726610207,
+        "brier": 0.20420778470311224,
+        "mean_probability": 0.3916886166513616,
+        "majority_accuracy": 0.7421908375844998
+      },
+      "calibration": [
+        {
+          "mean_probability": 0.05137534540503723,
+          "observed_rate": 0.031755915317559155
+        },
+        {
+          "mean_probability": 0.15711200047220916,
+          "observed_rate": 0.07718463107786468
+        },
+        {
+          "mean_probability": 0.25542868287102155,
+          "observed_rate": 0.16331842212281414
+        },
+        {
+          "mean_probability": 0.349584227448494,
+          "observed_rate": 0.22715870923855278
+        },
+        {
+          "mean_probability": 0.44853658353670284,
+          "observed_rate": 0.29677672955974843
+        },
+        {
+          "mean_probability": 0.5430907402175468,
+          "observed_rate": 0.37049375963403114
+        },
+        {
+          "mean_probability": 0.6433376982182716,
+          "observed_rate": 0.4767206477732793
+        },
+        {
+          "mean_probability": 0.7405187393885997,
+          "observed_rate": 0.5896174863387978
+        },
+        {
+          "mean_probability": 0.8241311744052372,
+          "observed_rate": 0.6572077185017026
+        },
+        {
+          "mean_probability": 0.9101599996841324,
+          "observed_rate": 1.0
+        }
+      ]
+    },
+    "with_history": {
+      "overall": {
+        "rows": 106518,
+        "positive_rows": 32516,
+        "log_loss": 0.5717486898225214,
+        "roc_auc": 0.678428250480435,
+        "accuracy": 0.7067631761767964,
+        "brier": 0.19433938048491436,
+        "mean_probability": 0.30589875087048113,
+        "majority_accuracy": 0.6947370397491504
+      },
+      "with_history": {
+        "rows": 66725,
+        "positive_rows": 22257,
+        "log_loss": 0.5845804457743704,
+        "roc_auc": 0.6948440612969263,
+        "accuracy": 0.6856050955414013,
+        "brier": 0.20029608349020303,
+        "mean_probability": 0.32930527434719026,
+        "majority_accuracy": 0.6664368677407269
+      },
+      "without_history": {
+        "rows": 39793,
+        "positive_rows": 10259,
+        "log_loss": 0.5502323699701072,
+        "roc_auc": 0.624006988880327,
+        "accuracy": 0.7422410976804966,
+        "brier": 0.1843511662756846,
+        "mean_probability": 0.2666506348957263,
+        "majority_accuracy": 0.7421908375844998
+      },
+      "calibration": [
+        {
+          "mean_probability": 0.06692995836408282,
+          "observed_rate": 0.04472213087800066
+        },
+        {
+          "mean_probability": 0.16022201483590096,
+          "observed_rate": 0.14063186985742102
+        },
+        {
+          "mean_probability": 0.25030440614879335,
+          "observed_rate": 0.2427056815956584
+        },
+        {
+          "mean_probability": 0.3461543758208808,
+          "observed_rate": 0.3427904902398024
+        },
+        {
+          "mean_probability": 0.4437131024239103,
+          "observed_rate": 0.4690474709139551
+        },
+        {
+          "mean_probability": 0.5396850055478605,
+          "observed_rate": 0.5874177029992684
+        },
+        {
+          "mean_probability": 0.6305073751351685,
+          "observed_rate": 0.6392988929889298
+        },
+        {
+          "mean_probability": 0.7240181711093536,
+          "observed_rate": 0.8285714285714286
+        }
+      ]
+    },
+    "constant_validation_rate": {
+      "overall": {
+        "rows": 106518,
+        "positive_rows": 32516,
+        "log_loss": 0.6153137279691387,
+        "roc_auc": 0.5,
+        "accuracy": 0.6947370397491504,
+        "brier": 0.21210131990588155,
+        "mean_probability": 0.310145024992715,
+        "majority_accuracy": 0.6947370397491504
+      },
+      "with_history": {
+        "rows": 66725,
+        "positive_rows": 22257,
+        "log_loss": 0.6379380566387785,
+        "roc_auc": 0.5,
+        "accuracy": 0.6664368677407269,
+        "brier": 0.2228471768046038,
+        "mean_probability": 0.310145024992715,
+        "majority_accuracy": 0.6664368677407269
+      },
+      "without_history": {
+        "rows": 39793,
+        "positive_rows": 10259,
+        "log_loss": 0.5773771981653616,
+        "roc_auc": 0.5,
+        "accuracy": 0.7421908375844998,
+        "brier": 0.19408264070181958,
+        "mean_probability": 0.3101450249927151,
+        "majority_accuracy": 0.7421908375844998
+      },
+      "calibration": [
+        {
+          "mean_probability": 0.3101450249924554,
+          "observed_rate": 0.30526296025084965
+        }
+      ]
+    },
+    "historical_rate": {
+      "overall": {
+        "rows": 106518,
+        "positive_rows": 32516,
+        "log_loss": 0.716302529311917,
+        "roc_auc": 0.6164182774827606,
+        "accuracy": 0.5556619538481758,
+        "brier": 0.23710854689623156,
+        "mean_probability": 0.4737518287839529,
+        "majority_accuracy": 0.6947370397491504
+      },
+      "with_history": {
+        "rows": 66725,
+        "positive_rows": 22257,
+        "log_loss": 0.7251269533389328,
+        "roc_auc": 0.6198266425062409,
+        "accuracy": 0.5687673285874859,
+        "brier": 0.2364363834081475,
+        "mean_probability": 0.47268202521056757,
+        "majority_accuracy": 0.6664368677407269
+      },
+      "without_history": {
+        "rows": 39793,
+        "positive_rows": 10259,
+        "log_loss": 0.7015057134598164,
+        "roc_auc": 0.6153171722833017,
+        "accuracy": 0.5336868293418441,
+        "brier": 0.23823563228166134,
+        "mean_probability": 0.4755456780397048,
+        "majority_accuracy": 0.7421908375844998
+      },
+      "calibration": [
+        {
+          "mean_probability": 0.04299128912059809,
+          "observed_rate": 0.05306298533218291
+        },
+        {
+          "mean_probability": 0.1429065261113534,
+          "observed_rate": 0.08939051918735892
+        },
+        {
+          "mean_probability": 0.2657569300080683,
+          "observed_rate": 0.16577811627316577
+        },
+        {
+          "mean_probability": 0.356757225014089,
+          "observed_rate": 0.23915168835075581
+        },
+        {
+          "mean_probability": 0.4729569577764119,
+          "observed_rate": 0.2958515921706106
+        },
+        {
+          "mean_probability": 0.5541957499630702,
+          "observed_rate": 0.3797100409100696
+        },
+        {
+          "mean_probability": 0.6473971351946466,
+          "observed_rate": 0.406340718105424
+        },
+        {
+          "mean_probability": 0.7392364971013214,
+          "observed_rate": 0.4897381457891012
+        },
+        {
+          "mean_probability": 0.8593704045860691,
+          "observed_rate": 0.39564732142857145
+        },
+        {
+          "mean_probability": 0.9874352728454892,
+          "observed_rate": 0.4068627450980392
+        }
+      ]
+    }
+  }
+}

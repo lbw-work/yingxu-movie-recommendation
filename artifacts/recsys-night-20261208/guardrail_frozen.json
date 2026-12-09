@@ -1,0 +1,5 @@
+{
+  "rule": "Challenger only if frozen training data contain the film and profile contains any strictly prior watched event. Otherwise use byte-identical original baseline score and its original decision threshold.",
+  "selection_disclosure": "Risk rule added after diagnosis of original cold and new-item slices. No threshold or model refit. Later train-band outcomes below were not used in train or earlier evaluations, but many user identities were seen in training.",
+  "fresh_sample": "August 7–22 outcomes, original train-band users with (user_id * 2654435761 mod 2^32) mod 5 = 0."
+}

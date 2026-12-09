@@ -1,0 +1,44 @@
+{
+  "model_version": "logistic-20261207T071731091773Z-calibrated",
+  "catalog_sha256": "af0eeeb7a882a9ee8b57a28d09c5fd710aa28eb3b092d0e584a6be9d94cd110d",
+  "trained_through": "2021-07-22",
+  "trained_at": "2026-12-07T07:17:31.091773+00:00",
+  "label": "watched_pct >= 80",
+  "variant": "with_history",
+  "c": 10.0,
+  "features": [
+    "release_year",
+    "primary_genre",
+    "item_log_count",
+    "item_completion_rate",
+    "has_history",
+    "user_log_count",
+    "user_mean_ratio",
+    "genre_log_count",
+    "genre_mean_ratio",
+    "genre_completion_rate"
+  ],
+  "input_rows": {
+    "train": 1975860,
+    "validation": 89226,
+    "test": 106518
+  },
+  "versions": {
+    "python": "3.13.9",
+    "scikit-learn": "1.7.2",
+    "numpy": "2.3.5",
+    "pandas": "2.3.3",
+    "pyarrow": "21.0.0",
+    "joblib": "1.5.2"
+  },
+  "calibration": {
+    "method": "sigmoid_logit",
+    "fitted_on": "validation",
+    "fit_rows": 89226,
+    "coefficient": 0.808964557988065,
+    "intercept": -0.6755369559009989,
+    "source_model_version": "logistic-20261207T071731091773Z",
+    "note": "Validation is reused after model selection. Its calibrated scores are fitting diagnostics. Test labels are never used for calibration."
+  },
+  "calibrated_at": "2026-12-07T08:39:26.987731+00:00"
+}

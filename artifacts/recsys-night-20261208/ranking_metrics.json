@@ -1,0 +1,102 @@
+{
+  "protocol": "Train-only tag-conditioned counts. Selection only on validation. Full catalog uses a scaled analogue of current tag-coverage + popularity; demo exactly matches current UI. Evaluation tags are proxies, not declared. Late check has unused outcome dates for validation-band users with observed prehistory. Observational retrieval, not online lift. Full catalog includes items with uncertain past availability.",
+  "cases": {
+    "demo40": {
+      "original_test@6": {
+        "users": 337,
+        "baseline": {
+          "recall": 0.309347181008902,
+          "hit": 0.35311572700296734,
+          "ndcg": 0.21052314217378937,
+          "tag_match": 1.0,
+          "tag_coverage": 1.0,
+          "catalog_coverage": 0.5,
+          "positive_recall": 0.3195121951219512
+        },
+        "challenger": {
+          "recall": 0.33481701285855586,
+          "hit": 0.37091988130563797,
+          "ndcg": 0.2199702948520604,
+          "tag_match": 1.0,
+          "tag_coverage": 1.0,
+          "catalog_coverage": 0.65,
+          "positive_recall": 0.3439024390243902
+        },
+        "gains": {
+          "recall": 0.025469831849653804,
+          "hit": 0.017804154302670624,
+          "ndcg": 0.009447152678271124,
+          "tag_match": 0.0,
+          "tag_coverage": 0.0
+        },
+        "paired_user_intervals": {
+          "recall": [
+            -0.004951780415430265,
+            0.05637982195845697
+          ],
+          "hit": [
+            -0.01483679525222552,
+            0.050445103857566766
+          ],
+          "ndcg": [
+            -0.005033327298467192,
+            0.023776322877522568
+          ]
+        },
+        "pure_popularity": {
+          "recall": 0.2959940652818991,
+          "hit": 0.33827893175074186,
+          "ndcg": 0.18277078085424214
+        }
+      },
+      "late_temporal_check@6": {
+        "users": 351,
+        "baseline": {
+          "recall": 0.26396011396011393,
+          "hit": 0.30484330484330485,
+          "ndcg": 0.1828911628876814,
+          "tag_match": 1.0,
+          "tag_coverage": 1.0,
+          "catalog_coverage": 0.525,
+          "positive_recall": 0.26744186046511625
+        },
+        "challenger": {
+          "recall": 0.3074548907882241,
+          "hit": 0.33903133903133903,
+          "ndcg": 0.2068367470515294,
+          "tag_match": 1.0,
+          "tag_coverage": 1.0,
+          "catalog_coverage": 0.6,
+          "positive_recall": 0.29767441860465116
+        },
+        "gains": {
+          "recall": 0.043494776828110156,
+          "hit": 0.03418803418803419,
+          "ndcg": 0.02394558416384804,
+          "tag_match": 0.0,
+          "tag_coverage": 0.0
+        },
+        "paired_user_intervals": {
+          "recall": [
+            0.01120132953466287,
+            0.07531339031339034
+          ],
+          "hit": [
+            -0.002849002849002849,
+            0.06837606837606838
+          ],
+          "ndcg": [
+            0.006609985559519736,
+            0.04135889991600054
+          ]
+        },
+        "pure_popularity": {
+          "recall": 0.2820037986704653,
+          "hit": 0.32763532763532766,
+          "ndcg": 0.1691932343083261
+        }
+      }
+    }
+  },
+  "baseline_ui_sha256": "92c105e2de756a6f0a4a126ff32a719e9142e931d6fe125f0f10cb9385022b1d"
+}
