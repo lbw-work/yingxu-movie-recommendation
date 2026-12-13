@@ -1,0 +1,602 @@
+{
+  "config": {
+    "episodes": 50000,
+    "alpha": 0.15,
+    "gamma": 0.9,
+    "epsilon_start": 0.3,
+    "epsilon_end": 0.01,
+    "cold_start_prob": 0.5,
+    "seed": 7,
+    "horizon": 5,
+    "observe_feedback": true
+  },
+  "variants": {
+    "masked_feedback": {
+      "episodes": 50000,
+      "alpha": 0.15,
+      "gamma": 0.9,
+      "epsilon_start": 0.3,
+      "epsilon_end": 0.01,
+      "cold_start_prob": 0.5,
+      "seed": 7,
+      "horizon": 5,
+      "observe_feedback": false
+    },
+    "gamma_0.0": {
+      "episodes": 50000,
+      "alpha": 0.15,
+      "gamma": 0.0,
+      "epsilon_start": 0.3,
+      "epsilon_end": 0.01,
+      "cold_start_prob": 0.5,
+      "seed": 7,
+      "horizon": 5,
+      "observe_feedback": true
+    },
+    "gamma_0.5": {
+      "episodes": 50000,
+      "alpha": 0.15,
+      "gamma": 0.5,
+      "epsilon_start": 0.3,
+      "epsilon_end": 0.01,
+      "cold_start_prob": 0.5,
+      "seed": 7,
+      "horizon": 5,
+      "observe_feedback": true
+    },
+    "gamma_1.0": {
+      "episodes": 50000,
+      "alpha": 0.15,
+      "gamma": 1.0,
+      "epsilon_start": 0.3,
+      "epsilon_end": 0.01,
+      "cold_start_prob": 0.5,
+      "seed": 7,
+      "horizon": 5,
+      "observe_feedback": true
+    }
+  },
+  "fixed_environment": {
+    "n_episodes": 5000,
+    "seed": 1000,
+    "horizon": 5,
+    "scenarios": {
+      "cold_start": {
+        "profile": "cold",
+        "policies": {
+          "q_policy": {
+            "mean": 3.47566,
+            "std": 0.961523,
+            "se": 0.013598,
+            "ci95_low": 3.449008,
+            "ci95_high": 3.502312,
+            "n_episodes": 5000,
+            "mean_watched_pct": 69.5132,
+            "completion_rate": 0.60868,
+            "per_step_mean_reward": [
+              0.632836,
+              0.6889,
+              0.74673,
+              0.707916,
+              0.699278
+            ]
+          },
+          "masked_feedback": {
+            "mean": 3.421568,
+            "std": 0.959478,
+            "se": 0.013569,
+            "ci95_low": 3.394973,
+            "ci95_high": 3.448163,
+            "n_episodes": 5000,
+            "mean_watched_pct": 68.4314,
+            "completion_rate": 0.58948,
+            "per_step_mean_reward": [
+              0.650192,
+              0.6786,
+              0.700708,
+              0.666584,
+              0.725484
+            ]
+          },
+          "gamma_0.0": {
+            "mean": 3.524638,
+            "std": 0.870792,
+            "se": 0.012315,
+            "ci95_low": 3.500501,
+            "ci95_high": 3.548775,
+            "n_episodes": 5000,
+            "mean_watched_pct": 70.4928,
+            "completion_rate": 0.62696,
+            "per_step_mean_reward": [
+              0.678538,
+              0.671526,
+              0.75487,
+              0.719946,
+              0.699758
+            ]
+          },
+          "gamma_0.5": {
+            "mean": 3.622272,
+            "std": 0.938128,
+            "se": 0.013267,
+            "ci95_low": 3.596268,
+            "ci95_high": 3.648276,
+            "n_episodes": 5000,
+            "mean_watched_pct": 72.4454,
+            "completion_rate": 0.64012,
+            "per_step_mean_reward": [
+              0.678538,
+              0.707702,
+              0.732452,
+              0.743358,
+              0.760222
+            ]
+          },
+          "gamma_1.0": {
+            "mean": 3.476172,
+            "std": 0.9157,
+            "se": 0.01295,
+            "ci95_low": 3.45079,
+            "ci95_high": 3.501554,
+            "n_episodes": 5000,
+            "mean_watched_pct": 69.5234,
+            "completion_rate": 0.59648,
+            "per_step_mean_reward": [
+              0.650192,
+              0.687968,
+              0.717644,
+              0.69385,
+              0.726518
+            ]
+          }
+        },
+        "paired_delta": {
+          "q_minus_masked_feedback": {
+            "mean": 0.054092,
+            "std": 0.242184,
+            "se": 0.003425,
+            "ci95_low": 0.047379,
+            "ci95_high": 0.060805,
+            "compared_with": "masked_feedback",
+            "mean_return_other": 3.421568,
+            "relative_change": 0.015809
+          },
+          "q_minus_gamma_0.0": {
+            "mean": -0.048978,
+            "std": 0.345123,
+            "se": 0.004881,
+            "ci95_low": -0.058544,
+            "ci95_high": -0.039412,
+            "compared_with": "gamma_0.0",
+            "mean_return_other": 3.524638,
+            "relative_change": -0.013896
+          },
+          "q_minus_gamma_0.5": {
+            "mean": -0.146612,
+            "std": 0.263789,
+            "se": 0.003731,
+            "ci95_low": -0.153924,
+            "ci95_high": -0.1393,
+            "compared_with": "gamma_0.5",
+            "mean_return_other": 3.622272,
+            "relative_change": -0.040475
+          },
+          "q_minus_gamma_1.0": {
+            "mean": -0.000512,
+            "std": 0.292937,
+            "se": 0.004143,
+            "ci95_low": -0.008632,
+            "ci95_high": 0.007608,
+            "compared_with": "gamma_1.0",
+            "mean_return_other": 3.476172,
+            "relative_change": -0.000147
+          }
+        }
+      },
+      "history_validation": {
+        "profile": "history",
+        "policies": {
+          "q_policy": {
+            "mean": 3.61405,
+            "std": 0.893944,
+            "se": 0.012642,
+            "ci95_low": 3.589271,
+            "ci95_high": 3.638829,
+            "n_episodes": 5000,
+            "mean_watched_pct": 72.281,
+            "completion_rate": 0.63512,
+            "per_step_mean_reward": [
+              0.709192,
+              0.739282,
+              0.747382,
+              0.682442,
+              0.735752
+            ]
+          },
+          "masked_feedback": {
+            "mean": 3.591806,
+            "std": 0.910182,
+            "se": 0.012872,
+            "ci95_low": 3.566577,
+            "ci95_high": 3.617035,
+            "n_episodes": 5000,
+            "mean_watched_pct": 71.8361,
+            "completion_rate": 0.63204,
+            "per_step_mean_reward": [
+              0.706634,
+              0.730108,
+              0.711556,
+              0.722814,
+              0.720694
+            ]
+          },
+          "gamma_0.0": {
+            "mean": 3.637734,
+            "std": 0.9135,
+            "se": 0.012919,
+            "ci95_low": 3.612413,
+            "ci95_high": 3.663055,
+            "n_episodes": 5000,
+            "mean_watched_pct": 72.7547,
+            "completion_rate": 0.64008,
+            "per_step_mean_reward": [
+              0.71688,
+              0.729526,
+              0.742516,
+              0.723238,
+              0.725574
+            ]
+          },
+          "gamma_0.5": {
+            "mean": 3.670316,
+            "std": 0.911329,
+            "se": 0.012888,
+            "ci95_low": 3.645055,
+            "ci95_high": 3.695577,
+            "n_episodes": 5000,
+            "mean_watched_pct": 73.4063,
+            "completion_rate": 0.64612,
+            "per_step_mean_reward": [
+              0.717952,
+              0.73977,
+              0.746164,
+              0.724924,
+              0.741506
+            ]
+          },
+          "gamma_1.0": {
+            "mean": 3.595644,
+            "std": 0.897182,
+            "se": 0.012688,
+            "ci95_low": 3.570775,
+            "ci95_high": 3.620513,
+            "n_episodes": 5000,
+            "mean_watched_pct": 71.9129,
+            "completion_rate": 0.63116,
+            "per_step_mean_reward": [
+              0.690458,
+              0.71791,
+              0.735248,
+              0.723888,
+              0.72814
+            ]
+          }
+        },
+        "paired_delta": {
+          "q_minus_masked_feedback": {
+            "mean": 0.022244,
+            "std": 0.327999,
+            "se": 0.004639,
+            "ci95_low": 0.013152,
+            "ci95_high": 0.031336,
+            "compared_with": "masked_feedback",
+            "mean_return_other": 3.591806,
+            "relative_change": 0.006193
+          },
+          "q_minus_gamma_0.0": {
+            "mean": -0.023684,
+            "std": 0.31077,
+            "se": 0.004395,
+            "ci95_low": -0.032298,
+            "ci95_high": -0.01507,
+            "compared_with": "gamma_0.0",
+            "mean_return_other": 3.637734,
+            "relative_change": -0.006511
+          },
+          "q_minus_gamma_0.5": {
+            "mean": -0.056266,
+            "std": 0.312218,
+            "se": 0.004415,
+            "ci95_low": -0.06492,
+            "ci95_high": -0.047612,
+            "compared_with": "gamma_0.5",
+            "mean_return_other": 3.670316,
+            "relative_change": -0.01533
+          },
+          "q_minus_gamma_1.0": {
+            "mean": 0.018406,
+            "std": 0.317629,
+            "se": 0.004492,
+            "ci95_low": 0.009602,
+            "ci95_high": 0.02721,
+            "compared_with": "gamma_1.0",
+            "mean_return_other": 3.595644,
+            "relative_change": 0.005119
+          }
+        }
+      }
+    }
+  },
+  "environment_without_feedback": {
+    "n_episodes": 5000,
+    "seed": 1000,
+    "horizon": 5,
+    "scenarios": {
+      "cold_start": {
+        "profile": "cold",
+        "policies": {
+          "q_policy": {
+            "mean": 3.60631,
+            "std": 0.894683,
+            "se": 0.012653,
+            "ci95_low": 3.581511,
+            "ci95_high": 3.631109,
+            "n_episodes": 5000,
+            "mean_watched_pct": 72.1262,
+            "completion_rate": 0.63464,
+            "per_step_mean_reward": [
+              0.682872,
+              0.726926,
+              0.751168,
+              0.71962,
+              0.725724
+            ]
+          },
+          "completion": {
+            "mean": 3.595302,
+            "std": 0.868582,
+            "se": 0.012284,
+            "ci95_low": 3.571226,
+            "ci95_high": 3.619378,
+            "n_episodes": 5000,
+            "mean_watched_pct": 71.906,
+            "completion_rate": 0.631,
+            "per_step_mean_reward": [
+              0.678538,
+              0.711808,
+              0.738656,
+              0.749712,
+              0.716588
+            ]
+          },
+          "popularity": {
+            "mean": 3.097486,
+            "std": 0.999884,
+            "se": 0.014141,
+            "ci95_low": 3.069771,
+            "ci95_high": 3.125201,
+            "n_episodes": 5000,
+            "mean_watched_pct": 61.9497,
+            "completion_rate": 0.52112,
+            "per_step_mean_reward": [
+              0.585664,
+              0.62472,
+              0.655554,
+              0.584384,
+              0.647164
+            ]
+          },
+          "greedy": {
+            "mean": 3.647596,
+            "std": 0.867602,
+            "se": 0.01227,
+            "ci95_low": 3.623547,
+            "ci95_high": 3.671645,
+            "n_episodes": 5000,
+            "mean_watched_pct": 72.9519,
+            "completion_rate": 0.63812,
+            "per_step_mean_reward": [
+              0.682872,
+              0.736934,
+              0.752124,
+              0.731674,
+              0.743992
+            ]
+          },
+          "random": {
+            "mean": 3.369832,
+            "std": 0.919361,
+            "se": 0.013002,
+            "ci95_low": 3.344349,
+            "ci95_high": 3.395315,
+            "n_episodes": 5000,
+            "mean_watched_pct": 67.3966,
+            "completion_rate": 0.58044,
+            "per_step_mean_reward": [
+              0.64338,
+              0.675798,
+              0.694492,
+              0.670346,
+              0.685816
+            ]
+          }
+        },
+        "paired_delta": {
+          "q_minus_completion": {
+            "mean": 0.011008,
+            "std": 0.145555,
+            "se": 0.002058,
+            "ci95_low": 0.006973,
+            "ci95_high": 0.015043,
+            "compared_with": "completion",
+            "mean_return_other": 3.595302,
+            "relative_change": 0.003062
+          },
+          "q_minus_popularity": {
+            "mean": 0.508824,
+            "std": 0.360177,
+            "se": 0.005094,
+            "ci95_low": 0.49884,
+            "ci95_high": 0.518808,
+            "compared_with": "popularity",
+            "mean_return_other": 3.097486,
+            "relative_change": 0.16427
+          },
+          "q_minus_greedy": {
+            "mean": -0.041286,
+            "std": 0.113702,
+            "se": 0.001608,
+            "ci95_low": -0.044438,
+            "ci95_high": -0.038134,
+            "compared_with": "greedy",
+            "mean_return_other": 3.647596,
+            "relative_change": -0.011319
+          },
+          "q_minus_random": {
+            "mean": 0.236478,
+            "std": 0.267232,
+            "se": 0.003779,
+            "ci95_low": 0.229071,
+            "ci95_high": 0.243885,
+            "compared_with": "random",
+            "mean_return_other": 3.369832,
+            "relative_change": 0.070175
+          }
+        }
+      },
+      "history_validation": {
+        "profile": "history",
+        "policies": {
+          "q_policy": {
+            "mean": 3.53783,
+            "std": 0.863673,
+            "se": 0.012214,
+            "ci95_low": 3.51389,
+            "ci95_high": 3.56177,
+            "n_episodes": 5000,
+            "mean_watched_pct": 70.7566,
+            "completion_rate": 0.6174,
+            "per_step_mean_reward": [
+              0.709022,
+              0.715058,
+              0.726934,
+              0.686114,
+              0.700702
+            ]
+          },
+          "completion": {
+            "mean": 3.577456,
+            "std": 0.847456,
+            "se": 0.011985,
+            "ci95_low": 3.553966,
+            "ci95_high": 3.600946,
+            "n_episodes": 5000,
+            "mean_watched_pct": 71.5491,
+            "completion_rate": 0.623,
+            "per_step_mean_reward": [
+              0.713,
+              0.736304,
+              0.714636,
+              0.714804,
+              0.698712
+            ]
+          },
+          "popularity": {
+            "mean": 3.166638,
+            "std": 0.913403,
+            "se": 0.012917,
+            "ci95_low": 3.14132,
+            "ci95_high": 3.191956,
+            "n_episodes": 5000,
+            "mean_watched_pct": 63.3328,
+            "completion_rate": 0.5314,
+            "per_step_mean_reward": [
+              0.67022,
+              0.67785,
+              0.635488,
+              0.581552,
+              0.601528
+            ]
+          },
+          "greedy": {
+            "mean": 3.659806,
+            "std": 0.83436,
+            "se": 0.0118,
+            "ci95_low": 3.636679,
+            "ci95_high": 3.682933,
+            "n_episodes": 5000,
+            "mean_watched_pct": 73.1961,
+            "completion_rate": 0.64824,
+            "per_step_mean_reward": [
+              0.749112,
+              0.740132,
+              0.739542,
+              0.714262,
+              0.716758
+            ]
+          },
+          "random": {
+            "mean": 3.468204,
+            "std": 0.874515,
+            "se": 0.012368,
+            "ci95_low": 3.443964,
+            "ci95_high": 3.492444,
+            "n_episodes": 5000,
+            "mean_watched_pct": 69.3641,
+            "completion_rate": 0.60112,
+            "per_step_mean_reward": [
+              0.690518,
+              0.701098,
+              0.7063,
+              0.679826,
+              0.690462
+            ]
+          }
+        },
+        "paired_delta": {
+          "q_minus_completion": {
+            "mean": -0.039626,
+            "std": 0.223523,
+            "se": 0.003161,
+            "ci95_low": -0.045822,
+            "ci95_high": -0.03343,
+            "compared_with": "completion",
+            "mean_return_other": 3.577456,
+            "relative_change": -0.011077
+          },
+          "q_minus_popularity": {
+            "mean": 0.371192,
+            "std": 0.322024,
+            "se": 0.004554,
+            "ci95_low": 0.362266,
+            "ci95_high": 0.380118,
+            "compared_with": "popularity",
+            "mean_return_other": 3.166638,
+            "relative_change": 0.11722
+          },
+          "q_minus_greedy": {
+            "mean": -0.121976,
+            "std": 0.184553,
+            "se": 0.00261,
+            "ci95_low": -0.127092,
+            "ci95_high": -0.11686,
+            "compared_with": "greedy",
+            "mean_return_other": 3.659806,
+            "relative_change": -0.033329
+          },
+          "q_minus_random": {
+            "mean": 0.069626,
+            "std": 0.249255,
+            "se": 0.003525,
+            "ci95_low": 0.062717,
+            "ci95_high": 0.076535,
+            "compared_with": "random",
+            "mean_return_other": 3.468204,
+            "relative_change": 0.020076
+          }
+        }
+      }
+    }
+  },
+  "train_sha256": "53f42933e7d92ed447790c3f04acffefac4c217e172b526e32902f8bd30b528d"
+}

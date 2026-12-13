@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>映序 · Q-learning 五步推荐演示</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #11100f;
+    --panel: #1b1917;
+    --panel-2: #231f1c;
+    --line: #37312c;
+    --text: #f2ece5;
+    --muted: #a89e93;
+    --accent: #d9863d;
+    --accent-2: #f0b26b;
+    --green: #7fa37c;
+    --blue: #7f9dc0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at 15% 0%, #2a211a 0, var(--bg) 42rem);
+    color: var(--text);
+    font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+    line-height: 1.6;
+  }
+  .page { max-width: 1120px; margin: 0 auto; padding: 32px 20px 56px; }
+  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .kicker { margin: 0 0 6px; color: var(--accent-2); font-size: 12px; letter-spacing: .18em; text-transform: uppercase; }
+  h1 { margin: 0; font-size: clamp(26px, 4vw, 40px); letter-spacing: -.02em; }
+  h1 span { color: var(--accent); }
+  .sub { margin: 8px 0 0; color: var(--muted); max-width: 720px; }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; }
+  .badge {
+    border: 1px solid var(--line); background: var(--panel); color: var(--muted);
+    border-radius: 999px; padding: 5px 10px; font-size: 12px;
+  }
+  .badge strong { color: var(--text); font-weight: 600; }
+  .toolbar {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    margin-top: 22px; padding: 12px; border: 1px solid var(--line);
+    border-radius: 14px; background: rgba(27, 25, 23, .85);
+  }
+  .group { display: flex; align-items: center; gap: 6px; }
+  .group-label { color: var(--muted); font-size: 12px; margin-right: 2px; }
+  button {
+    appearance: none; border: 1px solid var(--line); background: var(--panel-2);
+    color: var(--text); border-radius: 9px; padding: 7px 12px; font: inherit;
+    font-size: 13px; cursor: pointer; transition: border-color .15s, background .15s;
+  }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #1b120a; font-weight: 700; }
+  button.primary:hover:not(:disabled) { background: var(--accent-2); }
+  button.on { border-color: var(--accent); color: var(--accent-2); }
+  .spacer { flex: 1; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+  .panel { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); padding: 18px; }
+  .panel h2 { margin: 0; font-size: 16px; }
+  .panel .caption { margin: 6px 0 0; color: var(--muted); font-size: 12.5px; }
+  .table-wrap { overflow-x: auto; margin-top: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 9px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { color: var(--muted); font-weight: 500; font-size: 12px; white-space: nowrap; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .state { color: var(--muted); font-size: 12px; }
+  .qtitle { color: var(--accent-2); }
+  .pct { display: inline-block; min-width: 34px; text-align: right; }
+  .empty { color: var(--muted); padding: 20px 0 8px; }
+  .bars { display: grid; gap: 14px; margin-top: 14px; }
+  .bar-row { display: grid; gap: 5px; }
+  .bar-label { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; }
+  .bar-label span { color: var(--muted); }
+  .bar-label strong { font-variant-numeric: tabular-nums; }
+  .bar { height: 10px; border-radius: 999px; background: #2b2622; overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: inherit; background: var(--accent); transition: width .2s; }
+  .bar.alt i { background: var(--blue); }
+  .bar.greedy i { background: var(--green); }
+  .delta { margin-top: 16px; padding: 12px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line); font-size: 13px; }
+  .delta strong { color: var(--accent-2); }
+  .note { margin-top: 16px; color: var(--muted); font-size: 12px; }
+  .note code { color: var(--text); background: #2a2521; padding: 1px 5px; border-radius: 4px; }
+  footer { margin-top: 28px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--line); padding-top: 14px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } .page { padding: 22px 14px 40px; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div>
+      <p class="kicker">KION · 40 部样例 · 强化学习</p>
+      <h1>Q-learning <span>五步推荐</span></h1>
+      <p class="sub">用训练好的 Q 表，根据「会话偏好 + 上一题材 + 上一反馈」逐步选择下一个推荐题材；每一步从该题材取训练达标率最高、尚未推荐的电影，观看比例由 KION 训练集估计的分布抽样。</p>
+    </div>
+    <div class="badges">
+      <span class="badge">模型 <strong id="model-version">qtable-v2</strong></span>
+      <span class="badge">环境 <strong id="env-version">kion-session-v2</strong></span>
+      <span class="badge">种子 <strong id="seed-badge">42</strong></span>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="group">
+      <span class="group-label">画像</span>
+      <button type="button" data-profile="new" class="on">新用户</button>
+      <button type="button" data-profile="sci-fi">科幻</button>
+      <button type="button" data-profile="animation">动画</button>
+      <button type="button" data-profile="action">动作</button>
+      <button type="button" data-profile="comedy">喜剧</button>
+      <button type="button" data-profile="drama">剧情</button>
+      <button type="button" data-profile="adventure">冒险</button>
+      <button type="button" data-profile="thriller">惊悚</button>
+    </div>
+    <div class="group">
+      <span class="group-label">种子</span>
+      <button type="button" id="seed-prev" aria-label="上一个种子">←</button>
+      <span class="badge">随机序列 <strong id="seed-label">42</strong></span>
+      <button type="button" id="seed-next" aria-label="下一个种子">→</button>
+    </div>
+    <div class="spacer"></div>
+    <button type="button" class="primary" id="step">推进一步</button>
+    <button type="button" id="run">跑完 5 步</button>
+    <button type="button" id="reset">重置</button>
+  </div>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>五步仿真轨迹</h2>
+      <p class="caption">同一随机序列下，Q 策略、热门基线和单步贪心共享随机数，各自按对应影片的分布抽样。当前第 <strong id="turn-label">0</strong> / 5 步。</p>
+      <div class="table-wrap" id="table-wrap">
+        <div class="empty">点「推进一步」查看 Q 策略推荐了哪部电影、拿到多少奖励。</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>累计仿真奖励</h2>
+      <p class="caption">奖励 = 仿真观看比例 ÷ 100；5 步累计上限 5。</p>
+      <div class="bars">
+        <div class="bar-row">
+          <div class="bar-label"><span>Q 策略</span><strong id="q-total">0.00</strong></div>
+          <div class="bar"><i id="q-bar" style="width:0%"></i></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label"><span>热门基线</span><strong id="pop-total">0.00</strong></div>
+          <div class="bar alt"><i id="pop-bar" style="width:0%"></i></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label"><span>单步贪心</span><strong id="greedy-total">0.00</strong></div>
+          <div class="bar greedy"><i id="greedy-bar" style="width:0%"></i></div>
+        </div>
+      </div>
+      <div class="delta" id="delta">Q 相对热门基线：—</div>
+      <p class="note">这里回放预计算的五步轨迹。单次结果会随种子变化，整体表现请查看 <a href="artifacts/evaluation.png">五种策略对比图</a>。</p>
+    </section>
+  </div>
+
+  <footer>
+    映序 · 强化学习实验演示。观看比例来自 KION 训练集估计的仿真分布，用于演示策略，不代表线上真实效果。
+  </footer>
+</div>
+
+<script src="artifacts/demo_traces.js"></script>
+<script>
+'use strict';
+
+const demo = window.yingxuQDemo;
+if (!demo) {
+  document.body.innerHTML = '<div class="page"><p>找不到 artifacts/demo_traces.js。请从 reinforcement/ 目录打开本页面，或先运行 python -m reinforcement.export_demo。</p></div>';
+  throw new Error('demo_traces.js is missing');
+}
+
+const state = { profile: 'new', seed: demo.default_seed, turns: 0 };
+const $ = id => document.getElementById(id);
+const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const genreLabel = id => id ? (demo.genres[id] || id) : '未建立';
+const feedbackLabel = value => ({start:'会话开始', low:'看到不足 20%', medium:'看到 20%–79%', completed:'看到 80% 以上'}[value] || value);
+const movie = round => demo.movies[String(round.item_id)] || {title: String(round.item_id), genre_label: round.genre_id};
+
+function currentTrace() {
+  const bySeed = demo.profiles[state.profile] || {};
+  return bySeed[String(state.seed)] || bySeed[String(demo.default_seed)];
+}
+
+function stateText(round) {
+  const s = round.state || {};
+  if (s.previous_feedback === 'start') return '开始 · 偏好' + genreLabel(s.preferred_genre_id);
+  return `偏好${genreLabel(s.preferred_genre_id)} · ${genreLabel(s.previous_genre_id)} · ${feedbackLabel(s.previous_feedback)}`;
+}
+
+function render() {
+  const set = currentTrace();
+  const q = set.traces.find(t => t.strategy === 'q_policy');
+  const pop = set.traces.find(t => t.strategy === 'popularity');
+  const greedy = set.traces.find(t => t.strategy === 'greedy');
+  const qRounds = q.rounds.slice(0, state.turns);
+  const popRounds = pop.rounds.slice(0, state.turns);
+  const greedyRounds = greedy.rounds.slice(0, state.turns);
+
+  $('model-version').textContent = demo.model_version || '—';
+  $('env-version').textContent = demo.environment_version || '—';
+  $('seed-badge').textContent = state.seed;
+  $('seed-label').textContent = state.seed;
+  $('turn-label').textContent = state.turns;
+  $('step').disabled = state.turns >= 5;
+  $('run').disabled = state.turns >= 5;
+
+  const wrap = $('table-wrap');
+  if (!qRounds.length) {
+    wrap.innerHTML = '<div class="empty">点「推进一步」查看 Q 策略推荐了哪部电影、拿到多少奖励。</div>';
+  } else {
+    const rows = qRounds.map((round, index) => {
+      const qm = movie(round);
+      const pm = movie(popRounds[index]);
+      const gm = movie(greedyRounds[index]);
+      return `<tr>
+        <td class="num">${index + 1}</td>
+        <td><span class="state">${esc(stateText(round))}</span></td>
+        <td><span class="qtitle">${esc(genreLabel(round.genre_id))} · ${esc(qm.title)}</span></td>
+        <td class="num">${round.reward.toFixed(2)}</td>
+        <td>${esc(genreLabel(popRounds[index].genre_id))} · ${esc(pm.title)}<br><span class="state">${popRounds[index].reward.toFixed(2)}</span></td>
+        <td>${esc(genreLabel(greedyRounds[index].genre_id))} · ${esc(gm.title)}<br><span class="state">${greedyRounds[index].reward.toFixed(2)}</span></td>
+      </tr>`;
+    }).join('');
+    wrap.innerHTML = `<table>
+      <thead><tr><th>步</th><th>当前状态</th><th>Q 推荐</th><th>Q 奖励</th><th>热门基线</th><th>单步贪心</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+  }
+
+  const sum = rounds => rounds.reduce((total, round) => total + round.reward, 0);
+  const qTotal = sum(qRounds);
+  const popTotal = sum(popRounds);
+  const greedyTotal = sum(greedyRounds);
+  const fill = total => state.turns ? Math.min(100, total / state.turns * 100) : 0;
+  $('q-total').textContent = qTotal.toFixed(2);
+  $('pop-total').textContent = popTotal.toFixed(2);
+  $('greedy-total').textContent = greedyTotal.toFixed(2);
+  $('q-bar').style.width = `${fill(qTotal)}%`;
+  $('pop-bar').style.width = `${fill(popTotal)}%`;
+  $('greedy-bar').style.width = `${fill(greedyTotal)}%`;
+
+  const delta = $('delta');
+  if (!state.turns) {
+    delta.textContent = 'Q 相对热门基线：—';
+  } else {
+    const diff = qTotal - popTotal;
+    const relative = popTotal > 0 ? (diff / popTotal * 100).toFixed(1) + '%' : '基线为零';
+    const sign = diff >= 0 ? '+' : '';
+    delta.innerHTML = `第 ${state.turns} 步：Q 相对热门基线 <strong>${sign}${diff.toFixed(2)}（${relative}）</strong>；相对单步贪心 ${qTotal - greedyTotal >= 0 ? '+' : ''}${(qTotal - greedyTotal).toFixed(2)}。`;
+  }
+}
+
+function setProfile(profile) {
+  state.profile = profile;
+  state.turns = 0;
+  document.querySelectorAll('[data-profile]').forEach(button => {
+    button.classList.toggle('on', button.dataset.profile === profile);
+  });
+  render();
+}
+
+function moveSeed(direction) {
+  const seeds = demo.seeds;
+  const index = seeds.indexOf(state.seed);
+  state.seed = seeds[(index + direction + seeds.length) % seeds.length];
+  state.turns = 0;
+  render();
+}
+
+$('step').addEventListener('click', () => { if (state.turns < 5) { state.turns += 1; render(); } });
+$('run').addEventListener('click', () => { state.turns = 5; render(); });
+$('reset').addEventListener('click', () => { state.turns = 0; render(); });
+$('seed-prev').addEventListener('click', () => moveSeed(-1));
+$('seed-next').addEventListener('click', () => moveSeed(1));
+document.querySelectorAll('[data-profile]').forEach(button => {
+  button.addEventListener('click', () => setProfile(button.dataset.profile));
+});
+
+render();
+</script>
+</body>
+</html>

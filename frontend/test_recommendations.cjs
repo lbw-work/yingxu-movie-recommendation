@@ -40,6 +40,8 @@ function boot(initialStorage = {}, fullCatalog) {
       setTimeout: () => 1, clearTimeout() {}, scrollTo() {}, addEventListener() {},
     },
   });
+  const tracePath = html.match(/<script src="([^"]*demo_traces[.]js)"/)[1];
+  vm.runInContext(readFileSync(join(__dirname, tracePath), 'utf8'), context);
   vm.runInContext(script, context, {filename: 'demo.html'});
   vm.runInContext(`
     const ids = items => [...items].map(movie => movie.id);
@@ -109,10 +111,10 @@ app.run(`
   rankRecommendations(movies);
   assert.deepEqual(movies.map(score), probabilities, 'diversity and explicit tags must not alter model probabilities');
   simulationTurns = 5;
-  const simulation = JSON.stringify(simulate(true));
+  const simulation = qLearning();
   const realScore = score;
-  score = () => { throw Error('Q preview must not consume supervised model probabilities'); };
-  assert.equal(JSON.stringify(simulate(true)), simulation);
+  score = () => { throw Error('Q policy must not consume supervised model probabilities'); };
+  assert.equal(qLearning(), simulation);
   score = realScore;
 
   const escapedCard = cards([{...movies[0], synopsis:'<img src=x onerror="alert(1)"> & plot'}]);
@@ -138,7 +140,15 @@ app.run(`
   for (const term of ['80%', 'AUC', 'Log Loss', '0.5', '累计', '观看记录']) assert(help.includes(term));
   assert(/不是准确率/.test(help));
   assert(/规则|标签/.test(clusters()) && /尚未训练/.test(clusters()));
-  assert(/规则/.test(qLearning()));
+  const demo = window.yingxuQDemo;
+  assert(simulation.includes(demo.model_version));
+  for (const trace of demo.profiles.drama[simulationSeed].traces) {
+    assert(simulation.includes(esc(demo.movies[trace.rounds[0].item_id].title)));
+    assert(simulation.includes('<strong>' + trace.total_reward.toFixed(2) + '</strong>'));
+  }
+  window.yingxuQDemo = undefined;
+  assert(qLearning().includes('未加载 Q 表轨迹'));
+  window.yingxuQDemo = demo;
   profile = 'new';
   account().preferences = [];
 `);
@@ -171,6 +181,7 @@ if (existsSync(fullCatalogPath)) {
   const full = boot({}, generated.window.yingxuFullCatalog);
   full.run(`
     assert.equal(movies.length, 11713);
+    assert(qLearning().includes(window.yingxuQDemo.model_version));
     assert.equal(films.size, movies.length);
     assert.equal(profileOptions.size, 6);
     assert.equal(new Set(fullCatalog.demoProfiles.map(item => item.genre)).size, 5);

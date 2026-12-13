@@ -39,6 +39,8 @@ scoring="""function coldStartScore(movie) {
 page=original.replace('<main id="app"></main>',header+'\n<main id="app"></main>')
 catalog_path=os.path.relpath(ROOT/'artifacts/kion_all_films/web_catalog.js',OUT)
 page=page.replace('../artifacts/kion_all_films/web_catalog.js',catalog_path)
+rl_path = Path(os.path.relpath(ROOT / 'reinforcement', OUT)).as_posix()
+page = page.replace('../reinforcement/', rl_path + '/')
 page=page.replace('assets/hero-',os.path.relpath(ROOT/'frontend/assets',OUT)+'/hero-')
 page=page.replace('../data/posters/',os.path.relpath(ROOT/'data/posters',OUT)+'/')
 page=page.replace('\n<script>\n','\n<script src="cold_start_candidate.js"></script>\n<script>\n',1)

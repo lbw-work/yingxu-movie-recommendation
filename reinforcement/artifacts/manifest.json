@@ -1,0 +1,64 @@
+{
+  "model_version": "qtable-v2",
+  "environment_version": "kion-session-v2",
+  "generated_at": "2026-12-13T10:15:37+00:00",
+  "git_commit": "7248a1919c9c7733b83d1659020fab9c8bab40b8",
+  "files": {
+    "ablation.json": {
+      "sha256": "dbf8c81582d93780d904561353ca06e455509e02f5180067957d2dd5a9fa625a",
+      "bytes": 17451
+    },
+    "demo_preview.png": {
+      "sha256": "67901f8ca55f16e36813f233377b461adc306e5d986c4bf467f4b52bbcdee332",
+      "bytes": 316544
+    },
+    "demo_traces.js": {
+      "sha256": "e409eaf07afeb04d76f8f61bad1eb1ad716e9cfa8c93f2c91616f3df5a11daf3",
+      "bytes": 473034
+    },
+    "demo_traces.json": {
+      "sha256": "6b22e7f6f15dd14f61cb41f986d2a4743c58257069f9f05f2025a1e7efed6508",
+      "bytes": 1070573
+    },
+    "environment.json": {
+      "sha256": "f102f491aca7a888112e74cdd0324606654482c77c2d898d99d0514dd96eb5f4",
+      "bytes": 9973
+    },
+    "environment.npz": {
+      "sha256": "22506b20b2ac918f430dd8cd52e04d5432335c684d8ab05213b8f2ff7575c263",
+      "bytes": 32860
+    },
+    "evaluation.png": {
+      "sha256": "c615f10555152a3c258ee38a8b916870fd9c21ae09c5369c81e279b6563ce081",
+      "bytes": 50825
+    },
+    "example_trace_history.json": {
+      "sha256": "6bcdce78d1d80e2e7df88ef69e7441b8acebbac207840611e41564998940b0a9",
+      "bytes": 5549
+    },
+    "example_trace_new.json": {
+      "sha256": "990e344d0da1a133df40c3b493e97c55698bdf35e465093aa60eadd9ffc81246",
+      "bytes": 5538
+    },
+    "genre_catalog.json": {
+      "sha256": "fba50ca366135ccdc652add61d37cebbe12f1caf99c453d4e9f67c96d35441b4",
+      "bytes": 17784
+    },
+    "metrics.json": {
+      "sha256": "c05ca45e745c69038deffc59d9115ea5b1b10eab4def3e1edfa065cb80c0e4e6",
+      "bytes": 58155
+    },
+    "q_table.json": {
+      "sha256": "09285fd8f28c274fac546d96a5e8e1e9865fe54d51efbcd5416f3207d7de10d9",
+      "bytes": 98307
+    },
+    "reward_curve.csv": {
+      "sha256": "feb97c46322c1b037f106cfaa0ebc2c760ba3f53073653ddbbaf03b0d5cfc92a",
+      "bytes": 11920
+    },
+    "training_curve.png": {
+      "sha256": "14ff90fd066fd61ec4e457898e63cf4be0755f3095c3c08426dce704fa9754d5",
+      "bytes": 134200
+    }
+  }
+}
