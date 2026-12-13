@@ -1,0 +1,64 @@
+{
+  "model_version": "qtable-v1",
+  "environment_version": "kion-session-v1",
+  "generated_at": "2026-12-13T09:48:10+00:00",
+  "git_commit": "f276337474c4b2a6d58ed572769f2d1ea5a6b728",
+  "files": {
+    "ablation.json": {
+      "sha256": "792b1c8eb1cf9191443c0dafe191af8466563e41bdec3ae2b78bc20707583878",
+      "bytes": 2427
+    },
+    "demo_preview.png": {
+      "sha256": "67901f8ca55f16e36813f233377b461adc306e5d986c4bf467f4b52bbcdee332",
+      "bytes": 316544
+    },
+    "demo_traces.js": {
+      "sha256": "c7d281ad052789a1189f1b5b5d4b34c9205b437772fdd6b62e94f0d14016e745",
+      "bytes": 473001
+    },
+    "demo_traces.json": {
+      "sha256": "d97a1af30d1d27c4ff7dc1d0a249a4b725f9c0105d2888309738c3fcb3ffcbd4",
+      "bytes": 1070540
+    },
+    "environment.json": {
+      "sha256": "a84b7d99776b71801498e2fb9e9e440837d6c8c1ba25984ff7a0c0ea23d317fe",
+      "bytes": 9973
+    },
+    "environment.npz": {
+      "sha256": "1ea91d615b136589927cea9135caf982273acf70fcb07c3ea9f4357483f0ffb7",
+      "bytes": 32689
+    },
+    "evaluation.png": {
+      "sha256": "d93d927689a21669d742380a0b4004ec683276ffc12449e5c731ac41ee600047",
+      "bytes": 53568
+    },
+    "example_trace_history.json": {
+      "sha256": "100a53a9eba94111a55582f39b53c2055d5e8120230e724ef9d0e0cb4b2973c6",
+      "bytes": 5556
+    },
+    "example_trace_new.json": {
+      "sha256": "601d50d54c59570de36c8b03fe194e7c71e0c5f28f41edfb031e29e4bcb277a7",
+      "bytes": 5537
+    },
+    "genre_catalog.json": {
+      "sha256": "fba50ca366135ccdc652add61d37cebbe12f1caf99c453d4e9f67c96d35441b4",
+      "bytes": 17784
+    },
+    "metrics.json": {
+      "sha256": "d64eff8dcc9b83993fb39528c3d948fc654b6daeec66747929a35339f15d1ec6",
+      "bytes": 32549
+    },
+    "q_table.json": {
+      "sha256": "e15cbfaf1af2b637c6eafe4f6f348e4d1b008f68ef5d174edc339a83ea345582",
+      "bytes": 97885
+    },
+    "reward_curve.csv": {
+      "sha256": "3cb44fc9a2640ccbef799177a3a277606d412f054f7523a10f904855342f6edf",
+      "bytes": 11920
+    },
+    "training_curve.png": {
+      "sha256": "50cbc5dcfb4741d75a2057e24dec0dfb6e948057ff6069fc34ce40c4476ae772",
+      "bytes": 136166
+    }
+  }
+}

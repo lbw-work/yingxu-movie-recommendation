@@ -1,0 +1,99 @@
+{
+  "episodes": 50000,
+  "eval_episodes": 2000,
+  "seed": 7,
+  "with_previous_feedback": {
+    "cold_start": {
+      "q_policy": {
+        "mean_total_reward": 3.690495,
+        "completion_rate": 0.6604
+      },
+      "popularity": {
+        "mean_total_reward": 3.257405,
+        "completion_rate": 0.5585
+      },
+      "greedy": {
+        "mean_total_reward": 3.824575,
+        "completion_rate": 0.687
+      },
+      "random": {
+        "mean_total_reward": 3.44457,
+        "completion_rate": 0.6006
+      }
+    },
+    "history_validation": {
+      "q_policy": {
+        "mean_total_reward": 3.619605,
+        "completion_rate": 0.641
+      },
+      "popularity": {
+        "mean_total_reward": 3.21145,
+        "completion_rate": 0.5425
+      },
+      "greedy": {
+        "mean_total_reward": 3.77803,
+        "completion_rate": 0.675
+      },
+      "random": {
+        "mean_total_reward": 3.51795,
+        "completion_rate": 0.6132
+      }
+    }
+  },
+  "without_previous_feedback": {
+    "cold_start": {
+      "q_policy": {
+        "mean_total_reward": 3.41128,
+        "completion_rate": 0.5848
+      },
+      "popularity": {
+        "mean_total_reward": 3.07127,
+        "completion_rate": 0.5166
+      },
+      "greedy": {
+        "mean_total_reward": 3.65467,
+        "completion_rate": 0.6423
+      },
+      "random": {
+        "mean_total_reward": 3.361885,
+        "completion_rate": 0.5831
+      }
+    },
+    "history_validation": {
+      "q_policy": {
+        "mean_total_reward": 3.47864,
+        "completion_rate": 0.6054
+      },
+      "popularity": {
+        "mean_total_reward": 3.12609,
+        "completion_rate": 0.5267
+      },
+      "greedy": {
+        "mean_total_reward": 3.621655,
+        "completion_rate": 0.6361
+      },
+      "random": {
+        "mean_total_reward": 3.44135,
+        "completion_rate": 0.597
+      }
+    }
+  },
+  "training": {
+    "with_previous_feedback": {
+      "episodes": 50000,
+      "seed": 7,
+      "mean_return_last_1000": 3.63378,
+      "mean_return_last_10pct": 3.602406,
+      "elapsed_seconds": 13.099,
+      "state_count": 650
+    },
+    "without_previous_feedback": {
+      "episodes": 50000,
+      "seed": 7,
+      "mean_return_last_1000": 3.46556,
+      "mean_return_last_10pct": 3.460594,
+      "elapsed_seconds": 15.318,
+      "state_count": 652
+    }
+  }
+}

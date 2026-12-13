@@ -1,0 +1,210 @@
+{
+  "seed": 42,
+  "steps": 5,
+  "source": "q_table",
+  "model_version": "qtable-v1",
+  "environment_version": "kion-session-v1",
+  "preferred_genre_ids": [
+    "action"
+  ],
+  "traces": [
+    {
+      "strategy": "q_policy",
+      "total_reward": 4.1,
+      "rounds": [
+        {
+          "step": 1,
+          "state": {
+            "preferred_genre_id": "action",
+            "previous_genre_id": null,
+            "previous_feedback": "start"
+          },
+          "genre_id": "sci-fi",
+          "item_id": 10696,
+          "watched_pct": 100.0,
+          "reward": 1.0
+        },
+        {
+          "step": 2,
+          "state": {
+            "preferred_genre_id": "action",
+            "previous_genre_id": "sci-fi",
+            "previous_feedback": "completed"
+          },
+          "genre_id": "adventure",
+          "item_id": 11348,
+          "watched_pct": 99.0,
+          "reward": 0.99
+        },
+        {
+          "step": 3,
+          "state": {
+            "preferred_genre_id": "action",
+            "previous_genre_id": "adventure",
+            "previous_feedback": "completed"
+          },
+          "genre_id": "comedy",
+          "item_id": 4260,
+          "watched_pct": 100.0,
+          "reward": 1.0
+        },
+        {
+          "step": 4,
+          "state": {
+            "preferred_genre_id": "action",
+            "previous_genre_id": "comedy",
+            "previous_feedback": "completed"
+          },
+          "genre_id": "thriller",
+          "item_id": 2887,
+          "watched_pct": 100.0,
+          "reward": 1.0
+        },
+        {
+          "step": 5,
+          "state": {
+            "preferred_genre_id": "action",
+            "previous_genre_id": "thriller",
+            "previous_feedback": "completed"
+          },
+          "genre_id": "drama",
+          "item_id": 13243,
+          "watched_pct": 11.0,
+          "reward": 0.11
+        }
+      ]
+    },
+    {
+      "strategy": "popularity",
+      "total_reward": 3.99,
+      "rounds": [
+        {
+          "step": 1,
+          "state": {
+            "preferred_genre_id": "action",
+            "previous_genre_id": null,
+            "previous_feedback": "start"
+          },
+          "genre_id": "animation",
+          "item_id": 16166,
+          "watched_pct": 100.0,
+          "reward": 1.0
+        },
+        {
+          "step": 2,
+          "state": {
+            "preferred_genre_id": "action",
+            "previous_genre_id": "animation",
+            "previous_feedback": "completed"
+          },
+          "genre_id": "animation",
+          "item_id": 13159,
+          "watched_pct": 98.0,
+          "reward": 0.98
+        },
+        {
+          "step": 3,
+          "state": {
+            "preferred_genre_id": "action",
+            "previous_genre_id": "animation",
+            "previous_feedback": "completed"
+          },
+          "genre_id": "animation",
+          "item_id": 4475,
+          "watched_pct": 100.0,
+          "reward": 1.0
+        },
+        {
+          "step": 4,
+          "state": {
+            "preferred_genre_id": "action",
+            "previous_genre_id": "animation",
+            "previous_feedback": "completed"
+          },
+          "genre_id": "animation",
+          "item_id": 8254,
+          "watched_pct": 100.0,
+          "reward": 1.0
+        },
+        {
+          "step": 5,
+          "state": {
+            "preferred_genre_id": "action",
+            "previous_genre_id": "animation",
+            "previous_feedback": "completed"
+          },
+          "genre_id": "animation",
+          "item_id": 9164,
+          "watched_pct": 1.0,
+          "reward": 0.01
+        }
+      ]
+    },
+    {
+      "strategy": "greedy",
+      "total_reward": 4.21,
+      "rounds": [
+        {
+          "step": 1,
+          "state": {
+            "preferred_genre_id": "action",
+            "previous_genre_id": null,
+            "previous_feedback": "start"
+          },
+          "genre_id": "comedy",
+          "item_id": 4260,
+          "watched_pct": 100.0,
+          "reward": 1.0
+        },
+        {
+          "step": 2,
+          "state": {
+            "preferred_genre_id": "action",
+            "previous_genre_id": "comedy",
+            "previous_feedback": "completed"
+          },
+          "genre_id": "action",
+          "item_id": 5754,
+          "watched_pct": 100.0,
+          "reward": 1.0
+        },
+        {
+          "step": 3,
+          "state": {
+            "preferred_genre_id": "action",
+            "previous_genre_id": "action",
+            "previous_feedback": "completed"
+          },
+          "genre_id": "thriller",
+          "item_id": 2887,
+          "watched_pct": 100.0,
+          "reward": 1.0
+        },
+        {
+          "step": 4,
+          "state": {
+            "preferred_genre_id": "action",
+            "previous_genre_id": "thriller",
+            "previous_feedback": "completed"
+          },
+          "genre_id": "action",
+          "item_id": 8350,
+          "watched_pct": 100.0,
+          "reward": 1.0
+        },
+        {
+          "step": 5,
+          "state": {
+            "preferred_genre_id": "action",
+            "previous_genre_id": "action",
+            "previous_feedback": "completed"
+          },
+          "genre_id": "action",
+          "item_id": 12841,
+          "watched_pct": 21.0,
+          "reward": 0.21
+        }
+      ]
+    }
+  ]
+}

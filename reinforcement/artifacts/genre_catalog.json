@@ -1,0 +1,740 @@
+{
+  "version": "genre-catalog-v1",
+  "source_field": "audit_primary_genre_en",
+  "genres": [
+    {
+      "genre_id": "action",
+      "label_zh": "动作",
+      "item_ids": [
+        5754,
+        8350,
+        12841,
+        7210,
+        3587,
+        1811,
+        3095
+      ]
+    },
+    {
+      "genre_id": "adventure",
+      "label_zh": "冒险",
+      "item_ids": [
+        11348,
+        10761,
+        7612,
+        14215,
+        6561,
+        12623
+      ]
+    },
+    {
+      "genre_id": "animation",
+      "label_zh": "动画",
+      "item_ids": [
+        16166,
+        13159,
+        4475,
+        8254,
+        9164,
+        4718
+      ]
+    },
+    {
+      "genre_id": "comedy",
+      "label_zh": "喜剧",
+      "item_ids": [
+        4260,
+        9808,
+        11778,
+        2722,
+        11338,
+        5023
+      ]
+    },
+    {
+      "genre_id": "drama",
+      "label_zh": "剧情",
+      "item_ids": [
+        13243,
+        9937,
+        4685,
+        5803,
+        10770,
+        3343
+      ]
+    },
+    {
+      "genre_id": "sci-fi",
+      "label_zh": "科幻",
+      "item_ids": [
+        10696,
+        2301,
+        2320
+      ]
+    },
+    {
+      "genre_id": "thriller",
+      "label_zh": "惊悚",
+      "item_ids": [
+        2887,
+        6317,
+        4774,
+        8011,
+        13071,
+        16447
+      ]
+    }
+  ],
+  "items": [
+    {
+      "item_id": 1811,
+      "title_zh": "勇闯夺命岛",
+      "title_en": "The Rock",
+      "release_year": 1996,
+      "genre_id": "action",
+      "genre_label_zh": "动作",
+      "kion_genres_en": [
+        "action",
+        "thriller"
+      ],
+      "watch_count": 451,
+      "completion_rate": 0.558758,
+      "mean_watched_pct": 65.6031
+    },
+    {
+      "item_id": 2301,
+      "title_zh": "火星救援",
+      "title_en": "Martian, The",
+      "release_year": 2015,
+      "genre_id": "sci-fi",
+      "genre_label_zh": "科幻",
+      "kion_genres_en": [
+        "science fiction",
+        "adventure"
+      ],
+      "watch_count": 2500,
+      "completion_rate": 0.5392,
+      "mean_watched_pct": 63.5504
+    },
+    {
+      "item_id": 2320,
+      "title_zh": "降临",
+      "title_en": "Arrival",
+      "release_year": 2016,
+      "genre_id": "sci-fi",
+      "genre_label_zh": "科幻",
+      "kion_genres_en": [
+        "drama",
+        "science fiction",
+        "thriller",
+        "detective"
+      ],
+      "watch_count": 390,
+      "completion_rate": 0.5,
+      "mean_watched_pct": 61.6
+    },
+    {
+      "item_id": 2722,
+      "title_zh": "小鬼当家",
+      "title_en": "Home Alone",
+      "release_year": 1990,
+      "genre_id": "comedy",
+      "genre_label_zh": "喜剧",
+      "kion_genres_en": [
+        "family",
+        "comedy"
+      ],
+      "watch_count": 2342,
+      "completion_rate": 0.502989,
+      "mean_watched_pct": 60.3928
+    },
+    {
+      "item_id": 2887,
+      "title_zh": "新木乃伊",
+      "title_en": "The Mummy",
+      "release_year": 2017,
+      "genre_id": "thriller",
+      "genre_label_zh": "惊悚",
+      "kion_genres_en": [
+        "action",
+        "fantasy",
+        "thriller",
+        "adventure"
+      ],
+      "watch_count": 867,
+      "completion_rate": 0.622837,
+      "mean_watched_pct": 70.8997
+    },
+    {
+      "item_id": 3095,
+      "title_zh": "雷神2：黑暗世界",
+      "title_en": "THOR: THE DARK WORLD",
+      "release_year": 2013,
+      "genre_id": "action",
+      "genre_label_zh": "动作",
+      "kion_genres_en": [
+        "action",
+        "fantasy",
+        "adventure"
+      ],
+      "watch_count": 2724,
+      "completion_rate": 0.494126,
+      "mean_watched_pct": 58.4589
+    },
+    {
+      "item_id": 3343,
+      "title_zh": "爱乐之城",
+      "title_en": "La La Land",
+      "release_year": 2016,
+      "genre_id": "drama",
+      "genre_label_zh": "剧情",
+      "kion_genres_en": [
+        "musical",
+        "drama",
+        "melodrama",
+        "comedy"
+      ],
+      "watch_count": 299,
+      "completion_rate": 0.257525,
+      "mean_watched_pct": 33.3545
+    },
+    {
+      "item_id": 3587,
+      "title_zh": "钢铁侠",
+      "title_en": "IRON MAN",
+      "release_year": 2008,
+      "genre_id": "action",
+      "genre_label_zh": "动作",
+      "kion_genres_en": [
+        "action",
+        "science fiction",
+        "adventure"
+      ],
+      "watch_count": 1895,
+      "completion_rate": 0.562533,
+      "mean_watched_pct": 65.59
+    },
+    {
+      "item_id": 4260,
+      "title_zh": "穿普拉达的女王",
+      "title_en": "Devil Wears Prada, The",
+      "release_year": 2006,
+      "genre_id": "comedy",
+      "genre_label_zh": "喜剧",
+      "kion_genres_en": [
+        "drama",
+        "comedy"
+      ],
+      "watch_count": 2236,
+      "completion_rate": 0.573345,
+      "mean_watched_pct": 66.7066
+    },
+    {
+      "item_id": 4475,
+      "title_zh": "赛车总动员",
+      "title_en": "Cars",
+      "release_year": 2006,
+      "genre_id": "animation",
+      "genre_label_zh": "动画",
+      "kion_genres_en": [
+        "sport",
+        "animation",
+        "comedy"
+      ],
+      "watch_count": 2267,
+      "completion_rate": 0.455668,
+      "mean_watched_pct": 55.9868
+    },
+    {
+      "item_id": 4685,
+      "title_zh": "触不可及",
+      "title_en": "Intouchables",
+      "release_year": 2011,
+      "genre_id": "drama",
+      "genre_label_zh": "剧情",
+      "kion_genres_en": [
+        "drama",
+        "biography",
+        "comedy"
+      ],
+      "watch_count": 2752,
+      "completion_rate": 0.418605,
+      "mean_watched_pct": 54.8819
+    },
+    {
+      "item_id": 4718,
+      "title_zh": "飞屋环游记",
+      "title_en": "Up",
+      "release_year": 2009,
+      "genre_id": "animation",
+      "genre_label_zh": "动画",
+      "kion_genres_en": [
+        "drama",
+        "animation",
+        "adventure",
+        "comedy"
+      ],
+      "watch_count": 2819,
+      "completion_rate": 0.403335,
+      "mean_watched_pct": 51.0128
+    },
+    {
+      "item_id": 4774,
+      "title_zh": "超级战舰",
+      "title_en": "Battleship",
+      "release_year": 2012,
+      "genre_id": "thriller",
+      "genre_label_zh": "惊悚",
+      "kion_genres_en": [
+        "action",
+        "science fiction",
+        "thriller",
+        "adventure"
+      ],
+      "watch_count": 1886,
+      "completion_rate": 0.507423,
+      "mean_watched_pct": 59.0037
+    },
+    {
+      "item_id": 5023,
+      "title_zh": "101真狗",
+      "title_en": "101 Dalmatians",
+      "release_year": 1996,
+      "genre_id": "comedy",
+      "genre_label_zh": "喜剧",
+      "kion_genres_en": [
+        "family",
+        "for children"
+      ],
+      "watch_count": 1671,
+      "completion_rate": 0.441652,
+      "mean_watched_pct": 54.2543
+    },
+    {
+      "item_id": 5754,
+      "title_zh": "奇异博士",
+      "title_en": "DOCTOR STRANGE",
+      "release_year": 2016,
+      "genre_id": "action",
+      "genre_label_zh": "动作",
+      "kion_genres_en": [
+        "action",
+        "science fiction",
+        "fantasy",
+        "adventure"
+      ],
+      "watch_count": 2174,
+      "completion_rate": 0.617295,
+      "mean_watched_pct": 70.0478
+    },
+    {
+      "item_id": 5803,
+      "title_zh": "奋斗的乔伊",
+      "title_en": "Joy",
+      "release_year": 2015,
+      "genre_id": "drama",
+      "genre_label_zh": "剧情",
+      "kion_genres_en": [
+        "drama",
+        "biography"
+      ],
+      "watch_count": 3014,
+      "completion_rate": 0.39217,
+      "mean_watched_pct": 48.7906
+    },
+    {
+      "item_id": 6317,
+      "title_zh": "怒火保镖",
+      "title_en": "Wild Card",
+      "release_year": 2015,
+      "genre_id": "thriller",
+      "genre_label_zh": "惊悚",
+      "kion_genres_en": [
+        "action",
+        "drama",
+        "thriller"
+      ],
+      "watch_count": 1389,
+      "completion_rate": 0.542117,
+      "mean_watched_pct": 63.7171
+    },
+    {
+      "item_id": 6561,
+      "title_zh": "魔兽",
+      "title_en": "Warcraft",
+      "release_year": 2016,
+      "genre_id": "adventure",
+      "genre_label_zh": "冒险",
+      "kion_genres_en": [
+        "action",
+        "fantasy",
+        "adventure"
+      ],
+      "watch_count": 1726,
+      "completion_rate": 0.513905,
+      "mean_watched_pct": 58.2833
+    },
+    {
+      "item_id": 7210,
+      "title_zh": "雷神3：诸神黄昏",
+      "title_en": "THOR: RAGNAROK",
+      "release_year": 2017,
+      "genre_id": "action",
+      "genre_label_zh": "动作",
+      "kion_genres_en": [
+        "adventure",
+        "science fiction",
+        "action",
+        "fantasy",
+        "comedy"
+      ],
+      "watch_count": 2942,
+      "completion_rate": 0.56968,
+      "mean_watched_pct": 65.879
+    },
+    {
+      "item_id": 7612,
+      "title_zh": "雷神",
+      "title_en": "THOR",
+      "release_year": 2011,
+      "genre_id": "adventure",
+      "genre_label_zh": "冒险",
+      "kion_genres_en": [
+        "action",
+        "science fiction",
+        "fantasy",
+        "adventure"
+      ],
+      "watch_count": 1701,
+      "completion_rate": 0.567313,
+      "mean_watched_pct": 66.0359
+    },
+    {
+      "item_id": 8011,
+      "title_zh": "源代码",
+      "title_en": "Source Code",
+      "release_year": 2011,
+      "genre_id": "thriller",
+      "genre_label_zh": "惊悚",
+      "kion_genres_en": [
+        "action",
+        "drama",
+        "science fiction",
+        "thriller"
+      ],
+      "watch_count": 980,
+      "completion_rate": 0.485714,
+      "mean_watched_pct": 56.6663
+    },
+    {
+      "item_id": 8254,
+      "title_zh": "海底总动员",
+      "title_en": "Finding Nemo",
+      "release_year": 2003,
+      "genre_id": "animation",
+      "genre_label_zh": "动画",
+      "kion_genres_en": [
+        "family",
+        "animation",
+        "adventure",
+        "comedy"
+      ],
+      "watch_count": 1679,
+      "completion_rate": 0.435974,
+      "mean_watched_pct": 55.3085
+    },
+    {
+      "item_id": 8350,
+      "title_zh": "非常人贩",
+      "title_en": "The Transporter",
+      "release_year": 2002,
+      "genre_id": "action",
+      "genre_label_zh": "动作",
+      "kion_genres_en": [
+        "action",
+        "thrillers",
+        "crime"
+      ],
+      "watch_count": 1230,
+      "completion_rate": 0.606504,
+      "mean_watched_pct": 70.2667
+    },
+    {
+      "item_id": 9164,
+      "title_zh": "机器人总动员",
+      "title_en": "WALL·E",
+      "release_year": 2008,
+      "genre_id": "animation",
+      "genre_label_zh": "动画",
+      "kion_genres_en": [
+        "science fiction",
+        "animation",
+        "adventure"
+      ],
+      "watch_count": 2130,
+      "completion_rate": 0.430047,
+      "mean_watched_pct": 53.7836
+    },
+    {
+      "item_id": 9808,
+      "title_zh": "女间谍",
+      "title_en": "Spy",
+      "release_year": 2015,
+      "genre_id": "comedy",
+      "genre_label_zh": "喜剧",
+      "kion_genres_en": [
+        "action",
+        "crime",
+        "comedy"
+      ],
+      "watch_count": 1447,
+      "completion_rate": 0.532827,
+      "mean_watched_pct": 62.7346
+    },
+    {
+      "item_id": 9937,
+      "title_zh": "为奴十二年",
+      "title_en": "12 Years a Slave",
+      "release_year": 2013,
+      "genre_id": "drama",
+      "genre_label_zh": "剧情",
+      "kion_genres_en": [
+        "drama",
+        "biography",
+        "history"
+      ],
+      "watch_count": 1651,
+      "completion_rate": 0.434282,
+      "mean_watched_pct": 51.7171
+    },
+    {
+      "item_id": 10696,
+      "title_zh": "回到未来",
+      "title_en": "Back To The Future",
+      "release_year": 1985,
+      "genre_id": "sci-fi",
+      "genre_label_zh": "科幻",
+      "kion_genres_en": [
+        "science fiction",
+        "adventure",
+        "comedy"
+      ],
+      "watch_count": 816,
+      "completion_rate": 0.539216,
+      "mean_watched_pct": 62.8664
+    },
+    {
+      "item_id": 10761,
+      "title_zh": "海洋奇缘",
+      "title_en": "Moana",
+      "release_year": 2016,
+      "genre_id": "adventure",
+      "genre_label_zh": "冒险",
+      "kion_genres_en": [
+        "cartoon",
+        "fantasy",
+        "musicals"
+      ],
+      "watch_count": 3005,
+      "completion_rate": 0.572712,
+      "mean_watched_pct": 65.8313
+    },
+    {
+      "item_id": 10770,
+      "title_zh": "铁拳",
+      "title_en": "Southpaw",
+      "release_year": 2015,
+      "genre_id": "drama",
+      "genre_label_zh": "剧情",
+      "kion_genres_en": [
+        "drama",
+        "sport"
+      ],
+      "watch_count": 1654,
+      "completion_rate": 0.37243,
+      "mean_watched_pct": 48.5562
+    },
+    {
+      "item_id": 11338,
+      "title_zh": "土拨鼠之日",
+      "title_en": "Groundhog Day",
+      "release_year": 1993,
+      "genre_id": "comedy",
+      "genre_label_zh": "喜剧",
+      "kion_genres_en": [
+        "melodrama",
+        "fantasy",
+        "comedy"
+      ],
+      "watch_count": 208,
+      "completion_rate": 0.466346,
+      "mean_watched_pct": 58.8077
+    },
+    {
+      "item_id": 11348,
+      "title_zh": "加勒比海盗5：死无对证",
+      "title_en": "Pirates of the Caribbean: Dead Men Tell No Tales",
+      "release_year": 2017,
+      "genre_id": "adventure",
+      "genre_label_zh": "冒险",
+      "kion_genres_en": [
+        "action",
+        "fantasy",
+        "adventure"
+      ],
+      "watch_count": 1380,
+      "completion_rate": 0.608696,
+      "mean_watched_pct": 69.4312
+    },
+    {
+      "item_id": 11778,
+      "title_zh": "爱很复杂",
+      "title_en": "It's Complicated",
+      "release_year": 2009,
+      "genre_id": "comedy",
+      "genre_label_zh": "喜剧",
+      "kion_genres_en": [
+        "drama",
+        "melodrama",
+        "comedy"
+      ],
+      "watch_count": 6960,
+      "completion_rate": 0.507184,
+      "mean_watched_pct": 59.779
+    },
+    {
+      "item_id": 12623,
+      "title_zh": "加勒比海盗：黑珍珠号的诅咒",
+      "title_en": "Pirates of the Caribbean: The Curse of the Black Pearl",
+      "release_year": 2003,
+      "genre_id": "adventure",
+      "genre_label_zh": "冒险",
+      "kion_genres_en": [
+        "action",
+        "fantasy",
+        "adventure"
+      ],
+      "watch_count": 2096,
+      "completion_rate": 0.493798,
+      "mean_watched_pct": 59.3001
+    },
+    {
+      "item_id": 12841,
+      "title_zh": "银河护卫队",
+      "title_en": "GUARDIANS OF THE GALAXY",
+      "release_year": 2014,
+      "genre_id": "action",
+      "genre_label_zh": "动作",
+      "kion_genres_en": [
+        "action",
+        "science fiction",
+        "adventure",
+        "comedy"
+      ],
+      "watch_count": 2980,
+      "completion_rate": 0.57953,
+      "mean_watched_pct": 67.1181
+    },
+    {
+      "item_id": 13071,
+      "title_zh": "猎凶风河谷",
+      "title_en": "Wind River",
+      "release_year": 2017,
+      "genre_id": "thriller",
+      "genre_label_zh": "惊悚",
+      "kion_genres_en": [
+        "dramas",
+        "thrillers",
+        "crime",
+        "detective"
+      ],
+      "watch_count": 1657,
+      "completion_rate": 0.474955,
+      "mean_watched_pct": 55.2233
+    },
+    {
+      "item_id": 13159,
+      "title_zh": "美食总动员",
+      "title_en": "Ratatouille",
+      "release_year": 2007,
+      "genre_id": "animation",
+      "genre_label_zh": "动画",
+      "kion_genres_en": [
+        "animation",
+        "adventure",
+        "drama",
+        "fantasy",
+        "comedy"
+      ],
+      "watch_count": 2735,
+      "completion_rate": 0.480073,
+      "mean_watched_pct": 58.1155
+    },
+    {
+      "item_id": 13243,
+      "title_zh": "头脑特工队",
+      "title_en": "Inside Out",
+      "release_year": 2015,
+      "genre_id": "drama",
+      "genre_label_zh": "剧情",
+      "kion_genres_en": [
+        "science fiction",
+        "animation",
+        "comedy"
+      ],
+      "watch_count": 2801,
+      "completion_rate": 0.556587,
+      "mean_watched_pct": 64.774
+    },
+    {
+      "item_id": 14215,
+      "title_zh": "怪物史瑞克",
+      "title_en": "Shrek",
+      "release_year": 2001,
+      "genre_id": "adventure",
+      "genre_label_zh": "冒险",
+      "kion_genres_en": [
+        "animation",
+        "fantasy",
+        "adventure",
+        "comedy"
+      ],
+      "watch_count": 1574,
+      "completion_rate": 0.55972,
+      "mean_watched_pct": 65.2484
+    },
+    {
+      "item_id": 16166,
+      "title_zh": "疯狂动物城",
+      "title_en": "Zootopia",
+      "release_year": 2016,
+      "genre_id": "animation",
+      "genre_label_zh": "动画",
+      "kion_genres_en": [
+        "adventure",
+        "cartoon",
+        "detective",
+        "comedy"
+      ],
+      "watch_count": 5922,
+      "completion_rate": 0.506079,
+      "mean_watched_pct": 59.7606
+    },
+    {
+      "item_id": 16447,
+      "title_zh": "搏击俱乐部",
+      "title_en": "Fight Club",
+      "release_year": 1999,
+      "genre_id": "thriller",
+      "genre_label_zh": "惊悚",
+      "kion_genres_en": [
+        "drama",
+        "thriller",
+        "crime"
+      ],
+      "watch_count": 2672,
+      "completion_rate": 0.33982,
+      "mean_watched_pct": 45.0618
+    }
+  ]
+}
