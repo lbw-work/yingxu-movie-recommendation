@@ -132,6 +132,8 @@ class SessionEnv:
         return "completed"
 
     def step(self, genre_id: str) -> StepResult:
+        if self.done:
+            raise RuntimeError("episode finished; reset before stepping")
         if genre_id not in GENRE_IDS:
             raise ValueError(f"unknown genre: {genre_id!r}")
         item_id = self.item_for(genre_id)

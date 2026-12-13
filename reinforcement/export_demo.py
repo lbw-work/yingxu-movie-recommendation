@@ -91,6 +91,9 @@ def export(artifact_dir: Path, output_dir: Path, seeds: Sequence[int]) -> Dict[s
         + ";\n",
         encoding="utf-8",
     )
+    if (output_dir / "metrics.json").exists():
+        from .train import refresh_manifest
+        refresh_manifest(output_dir)
     return {"json": json_path, "js": js_path}
 
 

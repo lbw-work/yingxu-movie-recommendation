@@ -9,14 +9,15 @@ training split and generates a synthetic five-step session:
 * a ``preference x previous feedback x movie`` histogram.
 
 The last table is the data-driven part that makes ``previous_feedback`` a real
-state variable. It is estimated from a user's most recent watch on a strictly
+state variable. It is estimated from a user's mean watch percentage on the most recent strictly
 earlier date; same-day order is unknown in KION and is deliberately ignored.
 """
 
 from __future__ import annotations
 
 import json
-from collections import Counter, defaultdict
+from collections import Counter
+from itertools import groupby
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
@@ -117,63 +118,26 @@ def _dominant_genre(counts: Mapping[str, int], last_genre: Optional[str]) -> Opt
     return tied[0]
 
 
-def _prior_preference_and_feedback(
-    train: pd.DataFrame, catalog: Catalog
-) -> Tuple[List[Optional[str]], List[int]]:
-    """Return per-row prior preference and previous feedback index.
-
-    ``preferred`` uses only rows with a strictly earlier ``last_watch_dt``.
-    ``feedback`` uses the most recent strictly earlier row, or ``-1`` for
-    ``start``. Rows on the same date are not ordered and are excluded from the
-    prior context.
-    """
-
-    genre_of_item = {item_id: movie.primary_genre_id for item_id, movie in catalog.by_id.items()}
-    counts: Dict[int, Counter] = defaultdict(Counter)
-    last_genre: Dict[int, str] = {}
-    last_date: Dict[int, object] = {}
-    last_pct: Dict[int, float] = {}
-    preferred: List[Optional[str]] = []
-    feedback: List[int] = []
-
-    for row in train.itertuples(index=False):
-        user_id = int(row.user_id)
-        current_genre = genre_of_item[int(row.item_id)]
-
-        prior_counts = counts[user_id]
-        preference = _dominant_genre(prior_counts, last_genre.get(user_id))
-        preferred.append(preference)
-
-        current_date = row.last_watch_dt
-        if user_id in last_pct and last_date[user_id] < current_date:
-            feedback.append(_feedback_bucket(float(last_pct[user_id])))
-        else:
-            feedback.append(-1)
-
-        prior_counts[current_genre] += 1
-        last_genre[user_id] = current_genre
-        last_date[user_id] = current_date
-        last_pct[user_id] = float(row.watched_pct)
-
-    return preferred, feedback
-
-
-def _user_profile_genres(train: pd.DataFrame, catalog: Catalog) -> np.ndarray:
-    """Dominant primary genre of each training user over all their rows."""
-
-    genre_of_item = {item_id: movie.primary_genre_id for item_id, movie in catalog.by_id.items()}
-    counts: Dict[int, Counter] = defaultdict(Counter)
-    last_genre: Dict[int, str] = {}
-    for row in train.itertuples(index=False):
-        user_id = int(row.user_id)
-        genre = genre_of_item[int(row.item_id)]
-        counts[user_id][genre] += 1
-        last_genre[user_id] = genre
-    profile_counts = np.zeros(len(GENRE_IDS), dtype=np.int64)
-    for user_id, user_counts in counts.items():
-        genre = _dominant_genre(user_counts, last_genre.get(user_id))
-        profile_counts[GENRE_IDS.index(genre)] += 1
-    return profile_counts
+def _daily_context(ordered: pd.DataFrame, catalog: Catalog):
+    """Scan sorted user-days. Every row on one day sees the same snapshot."""
+    preferred, feedback, profiles = [], [], []
+    for _, rows in groupby(ordered.itertuples(index=False), key=lambda r: r.user_id):
+        counts = Counter()
+        preference, prior_feedback = None, -1
+        for _, day in groupby(rows, key=lambda r: r.last_watch_dt):
+            today = Counter()
+            total = 0.0
+            for row in day:
+                preferred.append(preference)
+                feedback.append(prior_feedback)
+                today[catalog.by_id[int(row.item_id)].primary_genre_id] += 1
+                total += float(row.watched_pct)
+            counts.update(today)
+            # Break cumulative ties by today's frequency, then genre ID.
+            preference = min(counts, key=lambda g: (-counts[g], -today[g], g))
+            prior_feedback = _feedback_bucket(total / sum(today.values()))
+        profiles.append(preference)
+    return preferred, feedback, profiles
 
 
 def _item_statistics(train: pd.DataFrame, catalog: Catalog) -> Dict[int, Dict[str, float]]:
@@ -234,7 +198,7 @@ def build_session_stats(
         raise ValueError(f"training split contains unknown item ids: {sorted(unknown)}")
 
     train = train.sort_values(["user_id", "last_watch_dt", "item_id"]).reset_index(drop=True)
-    preferred, feedback = _prior_preference_and_feedback(train, catalog)
+    preferred, feedback, profiles = _daily_context(train, catalog)
     train = train.copy()
     train["preferred_genre_id"] = preferred
     train["previous_feedback"] = feedback
@@ -281,7 +245,8 @@ def build_session_stats(
 
     item_stats = _item_statistics(train, catalog)
     items_by_genre = _items_by_genre(catalog, item_stats)
-    profile_counts = _user_profile_genres(train, catalog)
+    counts = Counter(profiles)
+    profile_counts = np.array([counts[g] for g in GENRE_IDS], dtype=np.int64)
     root = Path(repo_root) if repo_root is not None else REPO_ROOT
 
     dates = train["last_watch_dt"]
@@ -327,21 +292,8 @@ def load_history_split(split: str, repo_root: Optional[Path] = None) -> pd.DataF
 def history_profile_genres(history: pd.DataFrame, catalog: Catalog) -> List[str]:
     """One dominant primary genre per user in a history split."""
 
-    genre_of_item = {item_id: movie.primary_genre_id for item_id, movie in catalog.by_id.items()}
-    ordered = history.sort_values(["user_id", "last_watch_dt", "item_id"])
-    counts: Dict[int, Counter] = defaultdict(Counter)
-    last_genre: Dict[int, str] = {}
-    for row in ordered.itertuples(index=False):
-        user_id = int(row.user_id)
-        genre = genre_of_item[int(row.item_id)]
-        counts[user_id][genre] += 1
-        last_genre[user_id] = genre
-    profiles = []
-    for user_id in sorted(counts):
-        genre = _dominant_genre(counts[user_id], last_genre.get(user_id))
-        if genre is not None:
-            profiles.append(genre)
-    return profiles
+    ordered = history.sort_values(["user_id", "last_watch_dt"])
+    return _daily_context(ordered, catalog)[2]
 
 
 def infer_profile_genre(

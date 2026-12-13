@@ -1,5 +1,5 @@
 {
-  "environment_version": "kion-session-v1",
+  "environment_version": "kion-session-v2",
   "catalog_sha256": "55c558eb46f7e8c77c1c3b62ab597b586f72a22eb08919655e790e234456480e",
   "train_sha256": "53f42933e7d92ed447790c3f04acffefac4c217e172b526e32902f8bd30b528d",
   "rows": 83622,
@@ -382,13 +382,13 @@
     ]
   },
   "profile_counts": {
-    "action": 8813,
-    "adventure": 6793,
-    "animation": 11938,
-    "comedy": 11374,
-    "drama": 8974,
-    "sci-fi": 2514,
-    "thriller": 6932
+    "action": 9057,
+    "adventure": 6750,
+    "animation": 11933,
+    "comedy": 11406,
+    "drama": 8857,
+    "sci-fi": 2518,
+    "thriller": 6817
   },
   "default_history_preferred_genre_id": "action",
   "notes": "Simulation distributions are estimated from data/splits/train.parquet only. Validation and test history splits are used only to initialise demo profiles."

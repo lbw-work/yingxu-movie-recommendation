@@ -13,6 +13,7 @@ import unittest
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 
 from reinforcement.catalog import genre_catalog_payload, load_catalog
 from reinforcement.config import (
@@ -22,6 +23,7 @@ from reinforcement.config import (
     PCT_BINS,
 )
 from reinforcement.data import (
+    _daily_context,
     build_session_stats,
     history_profile_genres,
     load_environment,
@@ -39,6 +41,29 @@ class ReinforcementTestCase(unittest.TestCase):
         cls.catalog = load_catalog()
         cls.train = load_train_split()
         cls.stats = build_session_stats(cls.train, cls.catalog)
+
+    def test_daily_snapshot_is_order_independent(self):
+        a, b = [self.stats.items_by_genre[g][0] for g in ("action", "comedy")]
+        rows = [(1, 1, a, 90), (1, 2, b, 10), (1, 2, a, 90),
+                (1, 3, b, 0), (2, 3, a, 20)]
+        for order in (rows, [rows[0], rows[2], rows[1], *rows[3:]]):
+            frame = pd.DataFrame(order, columns=["user_id", "last_watch_dt", "item_id", "watched_pct"])
+            prefs, feedback, profiles = _daily_context(frame, self.catalog)
+            self.assertEqual(prefs, [None, "action", "action", "action", None])
+            self.assertEqual(feedback, [-1, 2, 2, 1, -1])
+            self.assertEqual(profiles, ["comedy", "action"])
+
+    def test_masked_policy_keeps_environment_feedback(self):
+        cfg = QLearningConfig(episodes=100, observe_feedback=False)
+        table = train_q_learning(self.stats, cfg).qtable
+        self.assertFalse(table.values[:, :, :, 1:, :].any())
+        env = SessionEnv(self.stats)
+        env._sample_pct = lambda _: 30
+        env.step("action")
+        state = env.state_tuple()
+        self.assertEqual(state[-1], 2)
+        table.values[(*state[:3], 0)] = np.arange(7)
+        self.assertEqual(table.best_action(state, range(7)), 6)
 
     def test_catalog_contract(self) -> None:
         self.assertEqual(len(self.catalog.item_ids), 40)
@@ -98,6 +123,8 @@ class ReinforcementTestCase(unittest.TestCase):
         for _ in range(HORIZON):
             env.step("action")
         self.assertTrue(env.done)
+        with self.assertRaises(RuntimeError):
+            env.step("action")
         self.assertEqual(env.step_no, HORIZON + 1)
         self.assertEqual(len(env.used), 40)
         self.assertEqual(int(env.used.sum()), HORIZON)

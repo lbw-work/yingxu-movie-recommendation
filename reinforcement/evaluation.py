@@ -54,6 +54,18 @@ def make_popularity_policy(stats: SessionStats) -> Policy:
     return policy
 
 
+def make_completion_policy(stats: SessionStats) -> Policy:
+    """Choose the remaining candidate with highest training completion rate."""
+    def policy(env: SessionEnv, state: State, available: Sequence[int]) -> int:
+        def rate(action: int) -> float:
+            item = env.item_for(GENRE_IDS[action])
+            return stats.item_stats[item]["completion_rate"]
+
+        return max(available, key=rate)
+
+    return policy
+
+
 def make_greedy_policy(stats: SessionStats) -> Policy:
     rewards2, rewards3 = expected_rewards(stats)
 
@@ -145,6 +157,7 @@ def evaluate(
     n_episodes: int = 5000,
     seed: int = 1000,
     horizon: int = HORIZON,
+    alternatives: Optional[Dict[str, QTable]] = None,
 ) -> Dict[str, object]:
     """Evaluate Q, popularity, greedy and random policies on the simulator.
 
@@ -154,10 +167,13 @@ def evaluate(
     """
 
     policies: Dict[str, Policy] = {
+        "completion": make_completion_policy(stats),
         "popularity": make_popularity_policy(stats),
         "greedy": make_greedy_policy(stats),
         "random": make_random_policy(seed + 991),
     }
+    if alternatives is not None:
+        policies = {name: make_q_policy(table) for name, table in alternatives.items()}
     if qtable is not None:
         policies = {"q_policy": make_q_policy(qtable), **policies}
 
@@ -174,11 +190,16 @@ def evaluate(
         }
         policy_completions: Dict[str, int] = {name: 0 for name in policies}
 
+        # Draw from the full history pool, independently of simulator draws.
+        profiles = scenario.profiles
+        if profiles is not None:
+            order = np.random.default_rng(seed + 12345).permutation(len(profiles))
+            profiles = [profiles[i] for i in order]
         for episode in range(int(n_episodes)):
             preferred = (
                 None
-                if scenario.profiles is None
-                else scenario.profiles[episode % len(scenario.profiles)]
+                if profiles is None
+                else profiles[episode % len(profiles)]
             )
             for name, policy in policies.items():
                 env = SessionEnv(stats, seed=int(seed) + episode, profile_prob=None)
@@ -204,7 +225,9 @@ def evaluate(
 
         if "q_policy" in policies:
             paired = {}
-            for other in ("greedy", "popularity"):
+            for other in policies:
+                if other == "q_policy":
+                    continue
                 differences = np.asarray(policy_totals["q_policy"]) - np.asarray(
                     policy_totals[other]
                 )

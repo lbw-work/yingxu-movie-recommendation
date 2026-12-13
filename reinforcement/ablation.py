@@ -1,14 +1,4 @@
-"""Ablation: does modelling the previous feedback help the session simulator?
-
-Run after (or instead of) the main training::
-
-    python -m reinforcement.ablation --episodes 50000 --eval-episodes 2000
-
-The script trains two Q tables: one on the full session environment and one on
-an environment in which ``previous_feedback`` does not affect feedback
-sampling (``cum3`` is collapsed to ``cum2``). It then evaluates both on their
-own environment with the same cold-start and validation-history scenarios.
-"""
+"""Paired policy ablations in a fixed environment, plus simulator sensitivity."""
 
 from __future__ import annotations
 
@@ -24,7 +14,6 @@ from .config import (
     DEFAULT_EVAL_EPISODES,
     DEFAULT_EVAL_SEED,
     DEFAULT_TRAIN_SEED,
-    HORIZON,
     REPO_ROOT,
 )
 from .data import (
@@ -56,64 +45,35 @@ def run(
     scenarios = [Scenario("cold_start", None), Scenario("history_validation", profiles)]
 
     config = QLearningConfig(episodes=episodes, seed=seed)
-    print(f"training full environment ({episodes:,} episodes) ...", flush=True)
-    full = train_q_learning(stats, config)
-    print(f"training no-feedback environment ({episodes:,} episodes) ...", flush=True)
-    no_feedback = train_q_learning(stats_no_feedback, config)
+    def fit(settings, environment=stats):
+        print(f"training {settings.seed=} {settings.gamma=} {settings.observe_feedback=}", flush=True)
+        return train_q_learning(environment, settings).qtable
 
-    full_metrics = evaluate(
-        stats, full.qtable, scenarios, n_episodes=eval_episodes, seed=eval_seed, horizon=HORIZON
-    )
-    no_feedback_metrics = evaluate(
-        stats_no_feedback,
-        no_feedback.qtable,
-        scenarios,
-        n_episodes=eval_episodes,
-        seed=eval_seed,
-        horizon=HORIZON,
-    )
-
-    def summary(metrics):
-        return {
-            scenario: {
-                policy: {
-                    "mean_total_reward": values["mean"],
-                    "completion_rate": values["completion_rate"],
-                }
-                for policy, values in data["policies"].items()
-            }
-            for scenario, data in metrics["scenarios"].items()
-        }
-
+    full = fit(config)
+    variants = {"masked_feedback": replace(config, observe_feedback=False)}
+    for gamma in (0.0, 0.5, 1.0):
+        variants[f"gamma_{gamma}"] = replace(config, gamma=gamma)
+    tables = {name: fit(settings) for name, settings in variants.items()}
+    fixed = evaluate(stats, full, scenarios, eval_episodes, eval_seed, alternatives=tables)
+    # Vary the simulator separately. These returns are not a policy effect.
+    collapsed = fit(config, stats_no_feedback)
+    sensitivity = evaluate(stats_no_feedback, collapsed, scenarios, eval_episodes, eval_seed)
     payload = {
-        "episodes": int(episodes),
-        "eval_episodes": int(eval_episodes),
-        "seed": int(seed),
-        "with_previous_feedback": summary(full_metrics),
-        "without_previous_feedback": summary(no_feedback_metrics),
-        "training": {
-            "with_previous_feedback": full.qtable.training,
-            "without_previous_feedback": no_feedback.qtable.training,
-        },
+        "config": config.to_dict(),
+        "variants": {name: settings.to_dict() for name, settings in variants.items()},
+        "fixed_environment": fixed,
+        "environment_without_feedback": sensitivity,
+        "train_sha256": stats.train_sha256,
     }
     DEFAULT_ARTIFACT_DIR.mkdir(parents=True, exist_ok=True)
     (DEFAULT_ARTIFACT_DIR / "ablation.json").write_text(
         json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
-    print("\nwith previous feedback")
-    for row in metrics_table(full_metrics):
-        print(
-            f"  {row['scenario']:<19} {row['policy']:<13} "
-            f"{row['mean_total_reward']:.4f}  watched={row['mean_watched_pct']:.2f}%  "
-            f"completion={row['completion_rate']:.4f}"
-        )
-    print("\nwithout previous feedback")
-    for row in metrics_table(no_feedback_metrics):
-        print(
-            f"  {row['scenario']:<19} {row['policy']:<13} "
-            f"{row['mean_total_reward']:.4f}  watched={row['mean_watched_pct']:.2f}%  "
-            f"completion={row['completion_rate']:.4f}"
-        )
+    if (DEFAULT_ARTIFACT_DIR / "metrics.json").exists():
+        from .train import refresh_manifest
+        refresh_manifest(DEFAULT_ARTIFACT_DIR)
+    for row in metrics_table(fixed):
+        print(row["scenario"], row["policy"], row["mean_total_reward"])
     return payload
 
 
@@ -121,7 +81,7 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo-root", type=Path, default=REPO_ROOT)
     parser.add_argument("--episodes", type=int, default=50000)
-    parser.add_argument("--eval-episodes", type=int, default=2000)
+    parser.add_argument("--eval-episodes", type=int, default=DEFAULT_EVAL_EPISODES)
     parser.add_argument("--eval-seed", type=int, default=DEFAULT_EVAL_SEED)
     parser.add_argument("--seed", type=int, default=DEFAULT_TRAIN_SEED)
     return parser.parse_args(argv)
