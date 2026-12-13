@@ -145,9 +145,9 @@ def _plot_evaluation(metrics: Dict[str, object], path: Path) -> bool:
     except Exception:
         return False
     scenario_names = list(metrics["scenarios"].keys())
-    policy_order = ["q_policy", "greedy", "popularity"]
-    labels = {"q_policy": "Q-learning", "greedy": "Greedy", "popularity": "Popularity"}
-    colors = {"q_policy": "#d9863d", "greedy": "#6b8e6b", "popularity": "#8a8f98"}
+    policy_order = ["q_policy", "completion", "greedy", "popularity", "random"]
+    labels = {"completion": "Completion", "random": "Random", "q_policy": "Q-learning", "greedy": "Greedy", "popularity": "Popularity"}
+    colors = {"completion": "#527ead", "random": "#bca4bf", "q_policy": "#d9863d", "greedy": "#6b8e6b", "popularity": "#8a8f98"}
     figure, axis = plt.subplots(figsize=(9.0, 4.2))
     width = 0.8 / len(policy_order)
     x = np.arange(len(scenario_names))
@@ -180,7 +180,8 @@ def _plot_evaluation(metrics: Dict[str, object], path: Path) -> bool:
     axis.set_xticklabels(scenario_names)
     axis.set_ylabel("Mean cumulative reward (max 5)")
     axis.set_title("Policy comparison in the KION simulator")
-    axis.legend()
+    axis.set_ylim(0, 5)
+    axis.legend(ncol=5, loc="upper center", fontsize=9)
     axis.grid(axis="y", alpha=0.25)
     figure.tight_layout()
     figure.savefig(path, dpi=160)
@@ -258,7 +259,7 @@ def run(
             main_qtable = qtable
             main_training = training
             qtable.save(artifact_dir / "q_table.json")
-        sweep_scenarios = [scenarios[0], scenarios[1]]
+        sweep_scenarios = scenarios
         sweep = evaluate(
             stats,
             qtable,
@@ -272,15 +273,7 @@ def run(
     if main_qtable is None or main_training is None:
         raise RuntimeError("no Q table was trained")
 
-    print("\nevaluating the main Q table on validation and test profiles ...", flush=True)
-    main_metrics = evaluate(
-        stats,
-        main_qtable,
-        scenarios,
-        n_episodes=eval_episodes,
-        seed=eval_seed,
-        horizon=config.horizon,
-    )
+    main_metrics = results_by_seed[0]["metrics"]
     rows = metrics_table(main_metrics)
     _print_table(rows)
 
@@ -341,6 +334,13 @@ def run(
             json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
 
+    refresh_manifest(artifact_dir)
+    print(f"\nartifacts written to {artifact_dir}")
+    return training_payload
+
+
+def refresh_manifest(artifact_dir: Path) -> None:
+    training_payload = json.loads((artifact_dir / "metrics.json").read_text(encoding="utf-8"))
     manifest = {
         "model_version": MODEL_VERSION,
         "environment_version": ENVIRONMENT_VERSION,
@@ -357,8 +357,6 @@ def run(
     (artifact_dir / "manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
-    print(f"\nartifacts written to {artifact_dir}")
-    return training_payload
 
 
 def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:

@@ -95,8 +95,8 @@
       <p class="sub">用训练好的 Q 表，根据「会话偏好 + 上一题材 + 上一反馈」逐步选择下一个推荐题材；每一步从该题材取训练达标率最高、尚未推荐的电影，观看比例由 KION 训练集估计的分布抽样。</p>
     </div>
     <div class="badges">
-      <span class="badge">模型 <strong id="model-version">qtable-v1</strong></span>
-      <span class="badge">环境 <strong id="env-version">kion-session-v1</strong></span>
+      <span class="badge">模型 <strong id="model-version">qtable-v2</strong></span>
+      <span class="badge">环境 <strong id="env-version">kion-session-v2</strong></span>
       <span class="badge">种子 <strong id="seed-badge">42</strong></span>
     </div>
   </header>
@@ -110,6 +110,8 @@
       <button type="button" data-profile="action">动作</button>
       <button type="button" data-profile="comedy">喜剧</button>
       <button type="button" data-profile="drama">剧情</button>
+      <button type="button" data-profile="adventure">冒险</button>
+      <button type="button" data-profile="thriller">惊悚</button>
     </div>
     <div class="group">
       <span class="group-label">种子</span>
@@ -126,7 +128,7 @@
   <div class="grid">
     <section class="panel">
       <h2>五步仿真轨迹</h2>
-      <p class="caption">同一随机序列下，Q 策略、热门基线和单步贪心使用相同的观看比例抽样。当前第 <strong id="turn-label">0</strong> / 5 步。</p>
+      <p class="caption">同一随机序列下，Q 策略、热门基线和单步贪心共享随机数，各自按对应影片的分布抽样。当前第 <strong id="turn-label">0</strong> / 5 步。</p>
       <div class="table-wrap" id="table-wrap">
         <div class="empty">点「推进一步」查看 Q 策略推荐了哪部电影、拿到多少奖励。</div>
       </div>
@@ -150,7 +152,7 @@
         </div>
       </div>
       <div class="delta" id="delta">Q 相对热门基线：—</div>
-      <p class="note">单组种子波动较大：5,000 次评估中 Q 平均比热门基线高约 13%，单步贪心是知道仿真器条件期望的强基线。静态演示预计算了 42–61 共 20 组种子；正式后端会用 <code>service.simulate_experiment</code> 支持任意种子；Q 表与评估细节见 <code>reinforcement/README.md</code>。</p>
+      <p class="note">这里回放预计算的五步轨迹。单次结果会随种子变化，整体表现请查看 <a href="artifacts/evaluation.png">五种策略对比图</a>。</p>
     </section>
   </div>
 
@@ -183,8 +185,8 @@ function currentTrace() {
 
 function stateText(round) {
   const s = round.state || {};
-  if (s.previous_feedback === 'start') return '会话开始';
-  return `${genreLabel(s.previous_genre_id)} · ${feedbackLabel(s.previous_feedback)}`;
+  if (s.previous_feedback === 'start') return '开始 · 偏好' + genreLabel(s.preferred_genre_id);
+  return `偏好${genreLabel(s.preferred_genre_id)} · ${genreLabel(s.previous_genre_id)} · ${feedbackLabel(s.previous_feedback)}`;
 }
 
 function render() {
@@ -244,9 +246,9 @@ function render() {
     delta.textContent = 'Q 相对热门基线：—';
   } else {
     const diff = qTotal - popTotal;
-    const relative = popTotal > 0 ? (diff / popTotal * 100) : 0;
+    const relative = popTotal > 0 ? (diff / popTotal * 100).toFixed(1) + '%' : '基线为零';
     const sign = diff >= 0 ? '+' : '';
-    delta.innerHTML = `第 ${state.turns} 步：Q 相对热门基线 <strong>${sign}${diff.toFixed(2)}（${sign}${relative.toFixed(1)}%）</strong>；相对单步贪心 ${qTotal - greedyTotal >= 0 ? '+' : ''}${(qTotal - greedyTotal).toFixed(2)}。`;
+    delta.innerHTML = `第 ${state.turns} 步：Q 相对热门基线 <strong>${sign}${diff.toFixed(2)}（${relative}）</strong>；相对单步贪心 ${qTotal - greedyTotal >= 0 ? '+' : ''}${(qTotal - greedyTotal).toFixed(2)}。`;
   }
 }
 

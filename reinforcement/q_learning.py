@@ -39,6 +39,7 @@ class QLearningConfig:
     cold_start_prob: float = DEFAULT_COLD_START_PROB
     seed: int = DEFAULT_TRAIN_SEED
     horizon: int = HORIZON
+    observe_feedback: bool = True
 
     def to_dict(self) -> Dict[str, object]:
         return {
@@ -50,6 +51,7 @@ class QLearningConfig:
             "cold_start_prob": float(self.cold_start_prob),
             "seed": int(self.seed),
             "horizon": int(self.horizon),
+            "observe_feedback": self.observe_feedback,
         }
 
 
@@ -68,6 +70,11 @@ def epsilon_at(episode: int, episodes: int, start: float, end: float) -> float:
         return float(end)
     progress = episode / float(episodes - 1)
     return float(start * (end / start) ** progress)
+
+
+def observation(state: State, observe_feedback: bool) -> State:
+    """Mask only the policy input. The simulator keeps the actual feedback."""
+    return state if observe_feedback else (*state[:3], 0)
 
 
 def state_key(state: State) -> str:
@@ -108,13 +115,13 @@ class QTable:
             raise ValueError("Q table genre order does not match the catalog contract")
 
     def action_values(self, state: State) -> np.ndarray:
-        return self.values[state]
+        return self.values[observation(state, self.config.get("observe_feedback", True))]
 
     def best_action(self, state: State, available_actions: Sequence[int]) -> int:
         available = tuple(int(action) for action in available_actions)
         if not available:
             raise ValueError("no available action")
-        values = self.values[state][list(available)]
+        values = self.action_values(state)[list(available)]
         best_value = float(values.max())
         for action, value in zip(available, values):
             if float(value) == best_value:
@@ -188,7 +195,7 @@ def train_q_learning(
 ) -> TrainingResult:
     config = config or QLearningConfig()
     rng = np.random.default_rng(int(config.seed))
-    env = SessionEnv(stats, seed=int(config.seed) + 1, profile_prob=None)
+    env = SessionEnv(stats, seed=int(config.seed) + 1, profile_prob=None, horizon=config.horizon)
     q = np.zeros(q_shape(config.horizon), dtype=np.float64)
     n_genres = len(GENRE_IDS)
     returns: List[float] = []
@@ -207,6 +214,7 @@ def train_q_learning(
             genre_index = int(rng.choice(n_genres, p=stats.profile_prob))
             state = env.reset(preferred_genre_id=GENRE_IDS[genre_index])
 
+        state = observation(state, config.observe_feedback)
         episode_return = 0.0
         for _ in range(int(config.horizon)):
             available = env.available_actions()
@@ -224,7 +232,7 @@ def train_q_learning(
 
             result = env.step(GENRE_IDS[action])
             episode_return += result.reward
-            next_state = env.state_tuple()
+            next_state = observation(env.state_tuple(), config.observe_feedback)
             if result.done:
                 target = result.reward
             else:

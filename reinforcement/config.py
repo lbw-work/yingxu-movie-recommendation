@@ -43,8 +43,8 @@ FEEDBACK_THRESHOLDS = (20.0, 80.0)
 HORIZON = 5
 PCT_BINS = 101  # watched_pct is an integer percentage in [0, 100]
 
-MODEL_VERSION = "qtable-v1"
-ENVIRONMENT_VERSION = "kion-session-v1"
+MODEL_VERSION = "qtable-v2"
+ENVIRONMENT_VERSION = "kion-session-v2"
 GENRE_CATALOG_VERSION = "genre-catalog-v1"
 
 # Empirical-Bayes shrinkage towards the movie marginal. The two-way
