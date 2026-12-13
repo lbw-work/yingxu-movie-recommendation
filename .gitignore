@@ -5,6 +5,8 @@ __pycache__/
 .env
 node_modules/
 /artifacts/
+/reinforcement/artifacts_quick/
+/reinforcement/artifacts_tune/
 *.sqlite
 *.sqlite3
 /yingxu-favorites-*.csv

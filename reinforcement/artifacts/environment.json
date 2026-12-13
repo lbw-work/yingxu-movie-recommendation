@@ -1,0 +1,395 @@
+{
+  "environment_version": "kion-session-v1",
+  "catalog_sha256": "55c558eb46f7e8c77c1c3b62ab597b586f72a22eb08919655e790e234456480e",
+  "train_sha256": "53f42933e7d92ed447790c3f04acffefac4c217e172b526e32902f8bd30b528d",
+  "rows": 83622,
+  "users": 57338,
+  "date_range": [
+    "2021-03-13",
+    "2021-07-22"
+  ],
+  "smoothing": {
+    "preference_shrinkage": 20.0,
+    "feedback_shrinkage": 30.0,
+    "movie_laplace": 1.0
+  },
+  "feedback_levels": [
+    "start",
+    "low",
+    "medium",
+    "completed"
+  ],
+  "feedback_thresholds": [
+    20.0,
+    80.0
+  ],
+  "genre_ids": [
+    "action",
+    "adventure",
+    "animation",
+    "comedy",
+    "drama",
+    "sci-fi",
+    "thriller"
+  ],
+  "genre_labels": {
+    "action": "动作",
+    "adventure": "冒险",
+    "animation": "动画",
+    "comedy": "喜剧",
+    "drama": "剧情",
+    "sci-fi": "科幻",
+    "thriller": "惊悚"
+  },
+  "item_ids": [
+    1811,
+    2301,
+    2320,
+    2722,
+    2887,
+    3095,
+    3343,
+    3587,
+    4260,
+    4475,
+    4685,
+    4718,
+    4774,
+    5023,
+    5754,
+    5803,
+    6317,
+    6561,
+    7210,
+    7612,
+    8011,
+    8254,
+    8350,
+    9164,
+    9808,
+    9937,
+    10696,
+    10761,
+    10770,
+    11338,
+    11348,
+    11778,
+    12623,
+    12841,
+    13071,
+    13159,
+    13243,
+    14215,
+    16166,
+    16447
+  ],
+  "item_stats": {
+    "1811": {
+      "watch_count": 451,
+      "completion_rate": 0.5587583148558758,
+      "mean_watched_pct": 65.60310421286032,
+      "mean_total_dur": 6895.538802660754
+    },
+    "2301": {
+      "watch_count": 2500,
+      "completion_rate": 0.5392,
+      "mean_watched_pct": 63.5504,
+      "mean_total_dur": 8217.022
+    },
+    "2320": {
+      "watch_count": 390,
+      "completion_rate": 0.5,
+      "mean_watched_pct": 61.6,
+      "mean_total_dur": 5745.412820512821
+    },
+    "2722": {
+      "watch_count": 2342,
+      "completion_rate": 0.5029888983774552,
+      "mean_watched_pct": 60.39282664389411,
+      "mean_total_dur": 6321.355678906917
+    },
+    "2887": {
+      "watch_count": 867,
+      "completion_rate": 0.6228373702422145,
+      "mean_watched_pct": 70.89965397923875,
+      "mean_total_dur": 7209.701268742791
+    },
+    "3095": {
+      "watch_count": 2724,
+      "completion_rate": 0.49412628487518356,
+      "mean_watched_pct": 58.45888399412628,
+      "mean_total_dur": 5548.781571218796
+    },
+    "3343": {
+      "watch_count": 299,
+      "completion_rate": 0.25752508361204013,
+      "mean_watched_pct": 33.35451505016722,
+      "mean_total_dur": 4125.698996655518
+    },
+    "3587": {
+      "watch_count": 1895,
+      "completion_rate": 0.562532981530343,
+      "mean_watched_pct": 65.58997361477573,
+      "mean_total_dur": 6920.030079155673
+    },
+    "4260": {
+      "watch_count": 2236,
+      "completion_rate": 0.5733452593917711,
+      "mean_watched_pct": 66.70661896243291,
+      "mean_total_dur": 6536.973613595706
+    },
+    "4475": {
+      "watch_count": 2267,
+      "completion_rate": 0.4556682840758712,
+      "mean_watched_pct": 55.986766651962945,
+      "mean_total_dur": 6444.565063961182
+    },
+    "4685": {
+      "watch_count": 2752,
+      "completion_rate": 0.4186046511627907,
+      "mean_watched_pct": 54.881904069767444,
+      "mean_total_dur": 5600.193677325581
+    },
+    "4718": {
+      "watch_count": 2819,
+      "completion_rate": 0.40333451578573964,
+      "mean_watched_pct": 51.012770485987936,
+      "mean_total_dur": 4494.3582830791065
+    },
+    "4774": {
+      "watch_count": 1886,
+      "completion_rate": 0.5074231177094379,
+      "mean_watched_pct": 59.00371155885472,
+      "mean_total_dur": 6949.640509013786
+    },
+    "5023": {
+      "watch_count": 1671,
+      "completion_rate": 0.44165170556552963,
+      "mean_watched_pct": 54.254338719329745,
+      "mean_total_dur": 4894.716935966487
+    },
+    "5754": {
+      "watch_count": 2174,
+      "completion_rate": 0.6172953081876725,
+      "mean_watched_pct": 70.04783808647655,
+      "mean_total_dur": 6698.8357865685375
+    },
+    "5803": {
+      "watch_count": 3014,
+      "completion_rate": 0.3921698739216987,
+      "mean_watched_pct": 48.79064366290644,
+      "mean_total_dur": 5089.784339747844
+    },
+    "6317": {
+      "watch_count": 1389,
+      "completion_rate": 0.5421166306695464,
+      "mean_watched_pct": 63.7170626349892,
+      "mean_total_dur": 4465.6745860331175
+    },
+    "6561": {
+      "watch_count": 1726,
+      "completion_rate": 0.5139049826187717,
+      "mean_watched_pct": 58.283314020857475,
+      "mean_total_dur": 6439.342989571263
+    },
+    "7210": {
+      "watch_count": 2942,
+      "completion_rate": 0.5696804894629504,
+      "mean_watched_pct": 65.87899388171311,
+      "mean_total_dur": 7148.786539768865
+    },
+    "7612": {
+      "watch_count": 1701,
+      "completion_rate": 0.5673133450911229,
+      "mean_watched_pct": 66.03586125808349,
+      "mean_total_dur": 6174.008818342151
+    },
+    "8011": {
+      "watch_count": 980,
+      "completion_rate": 0.4857142857142857,
+      "mean_watched_pct": 56.666326530612245,
+      "mean_total_dur": 4308.510204081633
+    },
+    "8254": {
+      "watch_count": 1679,
+      "completion_rate": 0.43597379392495533,
+      "mean_watched_pct": 55.30851697438952,
+      "mean_total_dur": 5476.636092912448
+    },
+    "8350": {
+      "watch_count": 1230,
+      "completion_rate": 0.6065040650406504,
+      "mean_watched_pct": 70.26666666666667,
+      "mean_total_dur": 5284.316260162602
+    },
+    "9164": {
+      "watch_count": 2130,
+      "completion_rate": 0.4300469483568075,
+      "mean_watched_pct": 53.78356807511737,
+      "mean_total_dur": 5214.724882629108
+    },
+    "9808": {
+      "watch_count": 1447,
+      "completion_rate": 0.5328265376641327,
+      "mean_watched_pct": 62.73462335867312,
+      "mean_total_dur": 6017.651693158258
+    },
+    "9937": {
+      "watch_count": 1651,
+      "completion_rate": 0.434282253179891,
+      "mean_watched_pct": 51.717141126589944,
+      "mean_total_dur": 5908.139309509388
+    },
+    "10696": {
+      "watch_count": 816,
+      "completion_rate": 0.5392156862745098,
+      "mean_watched_pct": 62.86642156862745,
+      "mean_total_dur": 6806.823529411765
+    },
+    "10761": {
+      "watch_count": 3005,
+      "completion_rate": 0.5727121464226289,
+      "mean_watched_pct": 65.83128119800332,
+      "mean_total_dur": 7226.798668885192
+    },
+    "10770": {
+      "watch_count": 1654,
+      "completion_rate": 0.3724304715840387,
+      "mean_watched_pct": 48.55622732769045,
+      "mean_total_dur": 5173.934099153567
+    },
+    "11338": {
+      "watch_count": 208,
+      "completion_rate": 0.46634615384615385,
+      "mean_watched_pct": 58.80769230769231,
+      "mean_total_dur": 6559.884615384615
+    },
+    "11348": {
+      "watch_count": 1380,
+      "completion_rate": 0.6086956521739131,
+      "mean_watched_pct": 69.43115942028986,
+      "mean_total_dur": 7916.200724637682
+    },
+    "11778": {
+      "watch_count": 6960,
+      "completion_rate": 0.507183908045977,
+      "mean_watched_pct": 59.779022988505744,
+      "mean_total_dur": 6772.306609195402
+    },
+    "12623": {
+      "watch_count": 2096,
+      "completion_rate": 0.4937977099236641,
+      "mean_watched_pct": 59.30009541984733,
+      "mean_total_dur": 7097.510496183206
+    },
+    "12841": {
+      "watch_count": 2980,
+      "completion_rate": 0.5795302013422818,
+      "mean_watched_pct": 67.11812080536913,
+      "mean_total_dur": 7089.001677852349
+    },
+    "13071": {
+      "watch_count": 1657,
+      "completion_rate": 0.4749547374773687,
+      "mean_watched_pct": 55.22329511164756,
+      "mean_total_dur": 4757.080265540133
+    },
+    "13159": {
+      "watch_count": 2735,
+      "completion_rate": 0.48007312614259595,
+      "mean_watched_pct": 58.115539305301645,
+      "mean_total_dur": 6341.146617915905
+    },
+    "13243": {
+      "watch_count": 2801,
+      "completion_rate": 0.5565869332381292,
+      "mean_watched_pct": 64.77400928239915,
+      "mean_total_dur": 5839.045697965013
+    },
+    "14215": {
+      "watch_count": 1574,
+      "completion_rate": 0.559720457433291,
+      "mean_watched_pct": 65.24841168996188,
+      "mean_total_dur": 6837.632147395171
+    },
+    "16166": {
+      "watch_count": 5922,
+      "completion_rate": 0.506079027355623,
+      "mean_watched_pct": 59.760553866936846,
+      "mean_total_dur": 5966.631205673759
+    },
+    "16447": {
+      "watch_count": 2672,
+      "completion_rate": 0.3398203592814371,
+      "mean_watched_pct": 45.061751497005986,
+      "mean_total_dur": 5545.710329341317
+    }
+  },
+  "items_by_genre": {
+    "action": [
+      5754,
+      8350,
+      12841,
+      7210,
+      3587,
+      1811,
+      3095
+    ],
+    "adventure": [
+      11348,
+      10761,
+      7612,
+      14215,
+      6561,
+      12623
+    ],
+    "animation": [
+      16166,
+      13159,
+      4475,
+      8254,
+      9164,
+      4718
+    ],
+    "comedy": [
+      4260,
+      9808,
+      11778,
+      2722,
+      11338,
+      5023
+    ],
+    "drama": [
+      13243,
+      9937,
+      4685,
+      5803,
+      10770,
+      3343
+    ],
+    "sci-fi": [
+      10696,
+      2301,
+      2320
+    ],
+    "thriller": [
+      2887,
+      6317,
+      4774,
+      8011,
+      13071,
+      16447
+    ]
+  },
+  "profile_counts": {
+    "action": 8813,
+    "adventure": 6793,
+    "animation": 11938,
+    "comedy": 11374,
+    "drama": 8974,
+    "sci-fi": 2514,
+    "thriller": 6932
+  },
+  "default_history_preferred_genre_id": "action",
+  "notes": "Simulation distributions are estimated from data/splits/train.parquet only. Validation and test history splits are used only to initialise demo profiles."
+}
