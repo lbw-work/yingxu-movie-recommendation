@@ -144,8 +144,11 @@ class LoadedCatalogBundle:
     profile_order: list[str]
     cold_start_ranker: Optional[ColdStartRankerArtifact]
     clustering: Optional[ClusteringArtifact]
-    q_table: Optional[dict[str, Any]]
-    # item_id -> 101-bin watched_pct histogram for Q-learning simulation
+    rl_artifact_dir: Optional[Path]
+    rl_model_version: Optional[str]
+    rl_environment_version: Optional[str]
+    rl_evaluation: dict[str, Any]
+    # item_id -> 101-bin watched_pct histogram for fallback Q-learning simulation
     watch_histograms: dict[int, list[int]]
 
 
@@ -450,7 +453,10 @@ def load_catalog_bundle(settings: Settings) -> LoadedCatalogBundle:
     evaluation: dict[str, Any] = {}
     cold_start_ranker: Optional[ColdStartRankerArtifact] = None
     clustering: Optional[ClusteringArtifact] = None
-    q_table: Optional[dict[str, Any]] = None
+    rl_artifact_dir: Optional[Path] = None
+    rl_model_version: Optional[str] = None
+    rl_environment_version: Optional[str] = None
+    rl_evaluation: dict[str, Any] = {}
 
     if settings.enable_models:
         if web_catalog and web_catalog.get("model"):
@@ -473,11 +479,47 @@ def load_catalog_bundle(settings: Settings) -> LoadedCatalogBundle:
             pilot_movies_path,
             full_movies_path,
         )
-        if settings.q_table_path.is_file():
+        rl_dir = settings.rl_artifact_dir
+        if (
+            rl_dir.is_dir()
+            and (rl_dir / "environment.json").is_file()
+            and (rl_dir / "environment.npz").is_file()
+            and (rl_dir / "q_table.json").is_file()
+        ):
             try:
-                q_table = json.loads(settings.q_table_path.read_text(encoding="utf-8"))
+                from reinforcement.service import load_artifacts
+
+                rl_art = load_artifacts(rl_dir)
+                if rl_art.qtable is not None:
+                    rl_artifact_dir = rl_dir
+                    rl_model_version = str(rl_art.qtable.version)
+                    rl_environment_version = str(
+                        rl_art.metadata.get("environment_version", "kion-session-v2")
+                    )
+                    metrics_path = rl_dir / "metrics.json"
+                    if metrics_path.is_file():
+                        raw_rl_metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
+                        scenarios = raw_rl_metrics.get("metrics", {}).get("scenarios", {})
+                        compact_scenarios = {}
+                        for sc_name, sc_val in scenarios.items():
+                            policies = sc_val.get("policies", {})
+                            compact_scenarios[sc_name] = {
+                                pol: {
+                                    "mean": round(float(p["mean"]), 4),
+                                    "mean_watched_pct": round(float(p["mean_watched_pct"]), 2),
+                                    "completion_rate": round(float(p["completion_rate"]), 4),
+                                }
+                                for pol, p in policies.items()
+                                if pol in {"q_policy", "popularity", "greedy", "completion"}
+                            }
+                        rl_evaluation = {
+                            "n_episodes": raw_rl_metrics.get("metrics", {}).get("n_episodes", 5000),
+                            "main_seed": raw_rl_metrics.get("main_seed", 7),
+                            "training": raw_rl_metrics.get("training", {}),
+                            "scenarios": compact_scenarios,
+                        }
             except Exception:
-                q_table = None
+                rl_artifact_dir = None
 
     return LoadedCatalogBundle(
         movies=movies,
@@ -494,6 +536,9 @@ def load_catalog_bundle(settings: Settings) -> LoadedCatalogBundle:
         profile_order=profile_order,
         cold_start_ranker=cold_start_ranker,
         clustering=clustering,
-        q_table=q_table,
+        rl_artifact_dir=rl_artifact_dir,
+        rl_model_version=rl_model_version,
+        rl_environment_version=rl_environment_version,
+        rl_evaluation=rl_evaluation,
         watch_histograms=watch_histograms,
     )

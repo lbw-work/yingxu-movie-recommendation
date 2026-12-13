@@ -246,16 +246,43 @@ def test_dataset_summary_similar_and_q_learning_reproducibility(full_client):
     assert sim_longtail["source"] == "genre_rule"
     assert len(sim_longtail["items"]) == 6
 
-    # Q-learning reproducibility & prefix guarantee
+    # Q-learning trained table (qtable-v2): reproducibility, prefix guarantee, and profile/genre adaptation
+    assert ds["q_table_available"] is True
+    assert ds["q_model_version"] == "qtable-v2"
+    assert ds["q_environment_version"] == "kion-session-v2"
+    assert "cold_start" in ds["rl_evaluation"]["scenarios"]
+
     r5_a = client.post("/api/v1/experiments/q-learning", params={"profile": "new"}, json={"seed": 42, "steps": 5}).json()
     r5_b = client.post("/api/v1/experiments/q-learning", params={"profile": "new"}, json={"seed": 42, "steps": 5}).json()
     r2 = client.post("/api/v1/experiments/q-learning", params={"profile": "new"}, json={"seed": 42, "steps": 2}).json()
     assert r5_a == r5_b
-    assert r5_a["source"] == "rule_preview"
-    assert len(r5_a["traces"]) == 3
+    assert r5_a["source"] == "q_table"
+    assert r5_a["model_version"] == "qtable-v2"
+    assert r5_a["environment_version"] == "kion-session-v2"
+    assert [t["strategy"] for t in r5_a["traces"]] == ["q_policy", "popularity", "greedy"]
     for t2, t5 in zip(r2["traces"], r5_a["traces"]):
         assert t2["strategy"] == t5["strategy"]
         assert t2["rounds"] == t5["rounds"][:2]
+
+    # Historical profile maps cleanly to RL action genre (e.g. history-scifi -> sci-fi)
+    r_scifi = client.post(
+        "/api/v1/experiments/q-learning",
+        params={"profile": "history-scifi"},
+        json={"seed": 7, "steps": 5},
+    ).json()
+    assert r_scifi["source"] == "q_table"
+    assert r_scifi["preferred_genre_ids"] == ["sci-fi"]
+
+    # Non-RL preferences (e.g. fantasy/mystery) do not crash Q-learning simulation
+    client.put("/api/v1/preferences", params={"profile": "new"}, json={"genre_ids": ["fantasy", "mystery"]})
+    r_non_rl = client.post(
+        "/api/v1/experiments/q-learning",
+        params={"profile": "new"},
+        json={"seed": 7, "steps": 3},
+    )
+    assert r_non_rl.status_code == 200
+    assert r_non_rl.json()["source"] == "q_table"
+    client.put("/api/v1/preferences", params={"profile": "new"}, json={"genre_ids": []})
 
 
 def test_missing_models_fallback_mode(fallback_client):
@@ -269,6 +296,11 @@ def test_missing_models_fallback_mode(fallback_client):
     assert sim["source"] == "genre_rule"
     assert sim["cluster_id"] is None
     assert all(item["similarity"] is None for item in sim["items"])
+
+    q_fallback = client.post("/api/v1/experiments/q-learning", params={"profile": "new"}, json={"seed": 42, "steps": 3}).json()
+    assert q_fallback["source"] == "rule_preview"
+    assert q_fallback["model_version"] is None
+    assert q_fallback["traces"][0]["strategy"] == "rule_preview"
 
 
 def test_clustering_artifact_integration(tmp_path):

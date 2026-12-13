@@ -461,6 +461,65 @@ class RecommendationService:
         resolved = self.resolve_profile_key(profile)
         dp = self.bundle.demo_profiles.get(resolved)
         preferred = self._active_preferences(resolved, explicit_prefs)
+
+        # Prefer the real trained tabular Q-learning service when artifacts are loaded.
+        if self.bundle.rl_artifact_dir is not None:
+            from reinforcement.config import GENRE_IDS as RL_GENRE_IDS
+            from reinforcement.service import simulate_experiment
+
+            rl_profile = "new" if resolved == "new" else "history"
+            rl_preferred = [g for g in preferred if g in RL_GENRE_IDS]
+            raw = simulate_experiment(
+                seed=seed,
+                steps=steps,
+                profile=rl_profile,
+                preferred_genre_ids=rl_preferred,
+                artifact_dir=self.bundle.rl_artifact_dir,
+            )
+            traces_out: list[SimulationTrace] = []
+            for tr in raw["traces"]:  # type: ignore[index]
+                rounds_out: list[SimulationRound] = []
+                for rd in tr["rounds"]:
+                    item_id = int(rd["item_id"])
+                    gid = str(rd["genre_id"])
+                    movie_rec = self.bundle.movies_by_id.get(item_id)
+                    title_zh = movie_rec.title_zh if movie_rec else f"影片 {item_id}"
+                    g_label = GENRE_BY_ID.get(gid, (gid, gid, False, 999))[1]
+                    st = rd["state"]
+                    rounds_out.append(
+                        SimulationRound(
+                            step=int(rd["step"]),
+                            state=SimulationState(
+                                preferred_genre_id=st.get("preferred_genre_id"),
+                                previous_genre_id=st.get("previous_genre_id"),
+                                previous_feedback=st["previous_feedback"],
+                            ),
+                            genre_id=gid,
+                            genre_label_zh=g_label,
+                            item_id=item_id,
+                            title_zh=title_zh,
+                            watched_pct=float(rd["watched_pct"]),
+                            reward=float(rd["reward"]),
+                        )
+                    )
+                traces_out.append(
+                    SimulationTrace(
+                        strategy=tr["strategy"],
+                        total_reward=float(tr["total_reward"]),
+                        rounds=rounds_out,
+                    )
+                )
+            return SimulationResult(
+                seed=int(raw["seed"]),  # type: ignore[arg-type]
+                steps=int(raw["steps"]),  # type: ignore[arg-type]
+                source=raw["source"],  # type: ignore[arg-type]
+                model_version=raw.get("model_version"),  # type: ignore[arg-type]
+                environment_version=str(raw["environment_version"]),
+                preferred_genre_ids=list(raw["preferred_genre_ids"]),  # type: ignore[arg-type]
+                traces=traces_out,
+            )
+
+        # Fallback rule_preview simulator when RL artifacts are unavailable.
         preferred_set = set(preferred)
         seen_ids = {int(h["item_id"]) for h in (dp.history if dp else [])}
 
@@ -489,10 +548,9 @@ class RecommendationService:
             base = movie_rate(m) + 0.13 * relevance(m, active_pref)
             return max(0.0, min(0.99, base - (0.09 if m.item_id in seen_ids else 0.0)))
 
-        has_q_table = self.bundle.q_table is not None
-        primary_strategy = "q_policy" if has_q_table else "rule_preview"
-        source = "q_table" if has_q_table else "rule_preview"
-        model_version = str(self.bundle.q_table.get("model_version")) if has_q_table and self.bundle.q_table else None
+        primary_strategy = "rule_preview"
+        source = "rule_preview"
+        model_version = None
 
         def run_strategy(strategy_name: str) -> SimulationTrace:
             remaining = list(pool)

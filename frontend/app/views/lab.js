@@ -220,15 +220,55 @@ async function renderQLearningPanel(panelEl, seq) {
   const greedyTrace = sim?.traces?.[2];
   const turns = state.simulationTurns;
   const feedbackMap = { start: '会话开始', low: '观看<20%', medium: '20%–79%', completed: '看到≥80%' };
-  const primaryLabel = primaryTrace?.strategy === 'q_policy' ? 'Q-learning 策略' : '多步规则预览 (rule_preview)';
+  const isTrainedQ = (sim?.source || (state.dataset?.q_table_available ? 'q_table' : 'rule_preview')) === 'q_table';
+  const primaryLabel = isTrainedQ ? 'Q-learning 策略 (q_policy)' : '多步规则预览 (rule_preview)';
+  const modelVersion = sim?.model_version || state.dataset?.q_model_version || null;
+  const envVersion = sim?.environment_version || state.dataset?.q_environment_version || 'kion-session-v2';
+  const rlEval = state.dataset?.rl_evaluation;
+  const rlScenarioNames = {
+    cold_start: '冷启动新用户',
+    history_validation: '验证画像历史',
+    history_test: '测试画像历史',
+  };
+
+  const rlEvalHtml = rlEval?.scenarios && Object.keys(rlEval.scenarios).length
+    ? `<details class="panel lab-help">
+        <summary>查看 Q-learning 离线仿真评估（${countFmt(rlEval.n_episodes || 5000)} 回合 · ${esc(modelVersion || '')}）</summary>
+        <p class="caption">训练回合数：${countFmt(rlEval.training?.episodes || 50000)} · 收敛状态数：${countFmt(rlEval.training?.state_count || 0)} · 评估说明：结果为仿真环境中的表现，非线上 A/B。</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>评估场景</th><th>Q-learning 累计奖励</th><th>热门基线</th><th>相对热门提升</th><th>单步贪心基线</th><th>Q-learning 80% 达标率</th></tr></thead>
+          <tbody>
+            ${Object.entries(rlEval.scenarios).map(([key, pols]) => {
+              const qm = pols.q_policy?.mean ?? 0;
+              const pm = pols.popularity?.mean ?? 0;
+              const gm = pols.greedy?.mean ?? 0;
+              const lift = pm > 0 ? `${((qm - pm) / pm * 100).toFixed(2)}%` : '-';
+              const cr = pols.q_policy?.completion_rate != null ? `${(pols.q_policy.completion_rate * 100).toFixed(1)}%` : '-';
+              return `<tr>
+                <td>${esc(rlScenarioNames[key] || key)}</td>
+                <td class="sim-reward">${qm.toFixed(3)}</td>
+                <td>${pm.toFixed(3)}</td>
+                <td>+${lift}</td>
+                <td>${gm.toFixed(3)}</td>
+                <td>${cr}</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table></div>
+      </details>`
+    : '';
+
+  const activePrefText = sim?.preferred_genre_ids?.length
+    ? `当前仿真偏好：${sim.preferred_genre_ids.map(genreLabel).join('、')}`
+    : state.profile === 'new' ? '当前仿真偏好：空（冷启动，首次达标后自动识别偏好）' : '当前画像默认偏好';
 
   panelEl.innerHTML = `<div class="lab-grid">
     <section class="panel">
       <div class="panel-heading">
-        <h2>多步推荐仿真（服务端可复现种子）</h2>
+        <h2>多步推荐仿真（${isTrainedQ ? '已接入表格 Q-learning' : '规则预览'}）</h2>
         <span class="kicker">随机种子 ${state.simulationSeed}</span>
       </div>
-      <p class="caption">调用 <code>POST /api/v1/experiments/q-learning</code>，基于 KION 训练集真实观看比例分布抽样，三条策略共用同一随机序列，较短步数为较长步数的严格前缀。</p>
+      <p class="caption">调用 <code>POST /api/v1/experiments/q-learning</code>，在 KION 训练集条件观看分布上运行 1–5 步连续推荐。三条策略共用同一随机种子，较短步数为较长步数的严格前缀。${esc(activePrefText)}。</p>
       <div class="panel-row lab-actions">
         <button type="button" class="primary" data-action="sim-step" ${turns >= 5 ? 'disabled' : ''}>推进一步 ${icon('arrow')}</button>
         <button type="button" class="secondary" data-action="sim-run" ${turns >= 5 ? 'disabled' : ''}>跑完 5 步</button>
@@ -254,12 +294,12 @@ async function renderQLearningPanel(panelEl, seq) {
             </tr>`;
           }).join('')}
         </tbody>
-      </table></div>` : '<div class="lab-actions empty">点击「推进一步」或「跑完 5 步」，实时查看服务端三条策略的仿真轨迹与累计奖励。</div>'}
+      </table></div>` : '<div class="lab-actions empty">点击「推进一步」或「跑完 5 步」，实时运行已训练的表格 Q-learning 与两条基线策略并对比轨迹。</div>'}
     </section>
     <section class="panel">
       <div class="panel-heading">
         <h2>累计仿真奖励</h2>
-        <span class="badge ${sim?.source === 'q_table' ? 'accent' : ''}">${esc(sim?.source || (state.dataset?.q_table_available ? 'q_table' : 'rule_preview'))}</span>
+        <span class="badge ${isTrainedQ ? 'accent' : ''}">${esc(sim?.source || (isTrainedQ ? 'q_table' : 'rule_preview'))}</span>
       </div>
       <p class="caption">第 ${turns} / 5 步 · 累计奖励上限为已走步数</p>
       <div class="bars">
@@ -277,13 +317,13 @@ async function renderQLearningPanel(panelEl, seq) {
         </div>
       </div>
       <div class="flow">
-        <div><strong>状态</strong>偏好、上一步题材与反馈档位</div>
-        <div><strong>动作</strong>选择主类型并挑选未推荐影片</div>
-        <div><strong>奖励</strong>仿真观看比例 ÷ 100</div>
+        <div><strong>状态</strong>步数、偏好、上一步题材与反馈</div>
+        <div><strong>动作</strong>7 个主类型，选达标率最高未推片</div>
+        <div><strong>奖励</strong>条件分布采样观看比例 ÷ 100</div>
       </div>
-      <p class="caption">仿真环境版本：${esc(sim?.environment_version || 'kion-pilot40-train-hist-v1')}。待强化学习 Q 表产物落盘后，后端自动切换为 <code>source=q_table</code>。</p>
+      <p class="caption">模型版本：${esc(modelVersion || 'rule_preview')} · 仿真环境：${esc(envVersion)}。</p>
     </section>
-  </div>`;
+  </div>${rlEvalHtml}`;
 }
 
 export async function renderLab(container) {

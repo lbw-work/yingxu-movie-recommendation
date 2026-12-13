@@ -186,10 +186,13 @@ class DatasetSummaryResponse(BaseModel):
     clustering_k: Optional[int] = None
     clustering_silhouette: Optional[float] = None
     q_table_available: bool = False
+    q_model_version: Optional[str] = None
+    q_environment_version: Optional[str] = None
     train: SplitStats
     validation: SplitStats
     test: SplitStats
     evaluation: dict[str, Any] = Field(default_factory=dict)
+    rl_evaluation: dict[str, Any] = Field(default_factory=dict)
     pilot_movies: list[MovieCard] = Field(default_factory=list)
 
 

@@ -24,7 +24,7 @@ class Settings:
         / "full_ui_eight_tags_tag_model.npz"
     )
     clustering_results_path: Path = REPO_ROOT / "models" / "clustering" / "results.json"
-    q_table_path: Path = REPO_ROOT / "reinforcement" / "q_table.json"
+    rl_artifact_dir: Path = REPO_ROOT / "reinforcement" / "artifacts"
     frontend_app_dir: Path = REPO_ROOT / "frontend" / "app"
     frontend_assets_dir: Path = REPO_ROOT / "frontend" / "assets"
     cookie_name: str = "yingxu_session"

@@ -215,7 +215,7 @@ def build_session_stats(
 
     for row_index, row in enumerate(train.itertuples(index=False)):
         item_idx = item_index[int(row.item_id)]
-        pref_idx = 0 if row.preferred_genre_id is None else genre_index[row.preferred_genre_id]
+        pref_idx = 0 if pd.isna(row.preferred_genre_id) else genre_index[row.preferred_genre_id]
         pct_idx = int(pct[row_index])
         movie_hist[item_idx, pct_idx] += 1
         hist2[pref_idx, item_idx, pct_idx] += 1
@@ -376,10 +376,21 @@ def load_environment(
     metadata = json.loads(meta_path.read_text(encoding="utf-8"))
     catalog = catalog or load_catalog()
     if strict_catalog and metadata["catalog_sha256"] != catalog.sha256:
-        raise ValueError(
-            "catalog fingerprint changed; retrain the RL artifacts: "
-            f"{metadata['catalog_sha256'][:12]} != {catalog.sha256[:12]}"
-        )
+        import hashlib
+        movies_path = REPO_ROOT / "data" / "movies.json"
+        raw_bytes = movies_path.read_bytes() if movies_path.is_file() else b""
+        lf_bytes = raw_bytes.replace(b"\r\n", b"\n")
+        crlf_bytes = lf_bytes.replace(b"\n", b"\r\n")
+        acceptable = {
+            catalog.sha256,
+            hashlib.sha256(lf_bytes).hexdigest(),
+            hashlib.sha256(crlf_bytes).hexdigest(),
+        }
+        if metadata["catalog_sha256"] not in acceptable:
+            raise ValueError(
+                "catalog fingerprint changed; retrain the RL artifacts: "
+                f"{metadata['catalog_sha256'][:12]} != {catalog.sha256[:12]}"
+            )
     arrays = np.load(npz_path)
     movie_hist = arrays["movie_hist"].astype(np.int64)
     hist2 = arrays["hist2"].astype(np.int64)

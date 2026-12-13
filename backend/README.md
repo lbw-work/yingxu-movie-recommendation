@@ -52,7 +52,7 @@ backend/
 - 降级与来源透明：
   - 完看排序优先使用全片库校准逻辑回归（`source=logistic`），新用户选标签自动启用已评估的八标签冷启动排序器（`full_ui_eight_tags_tag_model.npz`），缺失模型产物时自动回退 `source=popularity`。
   - 相似影片优先读取 `models/clustering/results.json`（校验 `catalog_sha256` 后返回 `source=kmeans_cosine`），未覆盖影片或缺失产物时自动回退全片库共同题材召回（`source=genre_rule`）。
-  - 多步仿真支持固定随机种子复现，且较短步数是较长步数的严格前缀；当前在缺少训练好的 Q 表时明确标记 `source=rule_preview`，同时对照热门基线（`popularity`）与单步贪心基线（`greedy`）。
+  - 多步仿真已接入 `reinforcement.service.simulate_experiment` 与训练好的表格 Q-learning 产物（`qtable-v2` / `kion-session-v2`，返回 `source=q_table`、`strategy=q_policy`），同时对照热门基线（`popularity`）与单步贪心基线（`greedy`），支持固定种子复现与严格前缀一致性；缺失产物时自动退化为 `source=rule_preview`。
 
 ## 运行测试
 

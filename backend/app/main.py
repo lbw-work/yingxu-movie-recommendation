@@ -362,11 +362,14 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             clustering_available=bundle.clustering is not None,
             clustering_k=bundle.clustering.k if bundle.clustering else None,
             clustering_silhouette=bundle.clustering.silhouette if bundle.clustering else None,
-            q_table_available=bundle.q_table is not None,
+            q_table_available=bundle.rl_artifact_dir is not None,
+            q_model_version=bundle.rl_model_version,
+            q_environment_version=bundle.rl_environment_version,
             train=to_split("train"),
             validation=to_split("validation"),
             test=to_split("test"),
             evaluation=bundle.evaluation,
+            rl_evaluation=bundle.rl_evaluation,
             pilot_movies=recommender.get_pilot_cards(),
         )
 
