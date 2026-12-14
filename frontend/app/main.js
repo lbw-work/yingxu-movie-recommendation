@@ -11,6 +11,7 @@ const appEl = document.getElementById('app');
 const profileSelect = document.getElementById('profile');
 const prefDialog = document.getElementById('preferences');
 const watchDialog = document.getElementById('watch-dialog');
+const resetDialog = document.getElementById('reset-dialog');
 const watchForm = document.getElementById('watch-form');
 const watchChannel = 'BroadcastChannel' in window ? new BroadcastChannel('yingxu-watches') : null;
 
@@ -342,9 +343,18 @@ function bindEvents() {
         break;
       case 'reset-profile': {
         const label = currentProfileOption().label;
-        if (!window.confirm(`确定要清空「${label}」当前会话的偏好、收藏、浏览历史和观看记录吗？其他画像不受影响。`)) {
-          break;
+        const caption = document.getElementById('reset-caption');
+        if (caption) {
+          caption.textContent = `确定要清空「${label}」当前会话的偏好、收藏、浏览历史、观看记录与实时 Q-learning 会话吗？其他画像和 11,713 部全片库不受影响。`;
         }
+        resetDialog?.showModal();
+        break;
+      }
+      case 'close-reset':
+        resetDialog?.close();
+        break;
+      case 'confirm-reset': {
+        const label = currentProfileOption().label;
         try {
           await api.resetProfile(state.profile);
           state.preferences = [];
@@ -356,6 +366,7 @@ function bindEvents() {
           state.simulationResult = null;
           state.qInteractiveHistory = [];
           state.qInteractiveState = null;
+          resetDialog?.close();
           updateHeader(state.currentSection === 'detail' ? state.previousSection : state.currentSection);
           await renderRoute();
           showToast(`已清空「${label}」的演示状态`);

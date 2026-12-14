@@ -83,6 +83,18 @@
       </div>
     </form>
   </dialog>
-  <script type="module" src="/app/main.js"></script>
+
+  <dialog id="reset-dialog" aria-labelledby="reset-title">
+    <div class="modal-top">
+      <h2 id="reset-title">重置当前画像状态</h2>
+      <button type="button" class="icon-btn" data-action="close-reset" aria-label="关闭" data-icon="close"></button>
+    </div>
+    <p id="reset-caption" class="caption" style="margin:14px 0 20px;font-size:13px;line-height:1.7"></p>
+    <div class="cta">
+      <button type="button" class="primary" data-action="confirm-reset">确认清空</button>
+      <button type="button" class="secondary" data-action="close-reset">取消</button>
+    </div>
+  </dialog>
+  <script type="module" src="/app/main.js?v=2"></script>
 </body>
 </html>
