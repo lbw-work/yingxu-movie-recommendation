@@ -220,6 +220,65 @@ def test_recommendations_logistic_and_cold_start_ranker(full_client):
     assert len(wh["items"]) >= 3
 
 
+def test_live_watch_comparison_and_isolation(tmp_path):
+    settings = Settings(db_path=tmp_path / "live.sqlite3")
+    with TestClient(create_app(settings)) as client:
+        watch = "/api/v1/watches/7571"
+        detail = "/api/v1/movies/7571"
+        rec = "/api/v1/recommendations"
+        progress = {"watched_minutes": 96, "runtime_minutes": 96}
+        assert client.put(watch, json=progress).status_code == 401
+        client.post("/api/v1/session")
+        assert client.get(detail).json()["runtime_minutes"] == 96
+        assert client.put(watch, json=progress, headers={"Origin": "https://elsewhere.test"}).status_code == 403
+        assert client.put("/api/v1/watches/99999999", json=progress).status_code == 404
+        for invalid in [0, 97, 1.5]:
+            assert client.put(watch, json={**progress, "watched_minutes": invalid}).status_code == 422
+        initial = client.get(rec).json()
+        assert initial["personal_watch_count"] == 0
+        assert client.put(watch, json=progress).status_code == 204
+        after = client.get(rec, params={"compare": True}).json()
+        assert after["was_cold_start"] and after["before_items"] == initial["items"]
+        assert after["total"] == initial["total"] - 1
+        assert after["personal_watch_count"] == 1
+        assert after["previous_watch"] is None
+        assert all(item["movie"]["item_id"] != 7571 for item in after["items"])
+        assert any(item["completion_probability"] != item["previous_probability"] for item in after["items"])
+        assert client.get(detail).json()["watched_minutes"] == 96
+        found = client.get(rec, params={"q": "7571"}).json()
+        assert any(item["movie"]["item_id"] == 7571 for item in found["items"])
+
+        # An edit replaces the previous value, without losing the previous ranking.
+        before_edit = client.get(rec, params={"mode": "model"}).json()
+        short = {**progress, "watched_minutes": 15}
+        assert client.put(watch, json=short).status_code == 204
+        assert client.put(watch, json=short).status_code == 204
+        edited = client.get(rec, params={"mode": "model", "compare": True}).json()
+        assert edited["before_items"] == before_edit["items"]
+        assert edited["previous_watch"] == after["last_watch"]
+        assert not edited["was_cold_start"] and edited["personal_watch_count"] == 1
+        assert edited["last_watch"]["watched_minutes"] == 15
+        assert any(item["completion_probability"] < item["previous_probability"] for item in edited["items"])
+        assert client.get("/api/v1/profiles/new/watch-history").json()["personal"] == [edited["last_watch"]]
+
+        profile = {"profile": "history-animation"}
+        history = "/api/v1/profiles/history-animation/watch-history"
+        original = client.get(history).json()
+        assert original["items"] and not original["personal"]
+        assert client.get(detail, params=profile).json()["watched_minutes"] is None
+        previous = client.get(rec, params=profile).json()
+        assert client.put(watch, params=profile, json=progress).status_code == 204
+        updated = client.get(rec, params={**profile, "compare": True}).json()
+        assert updated["before_items"] == previous["items"]
+        assert not updated["was_cold_start"]
+        assert client.get(history).json()["items"] == original["items"]
+        assert client.get(detail).json()["watched_minutes"] == 15
+        client.cookies.clear()
+        client.post("/api/v1/session")
+        assert client.get(rec).json() == initial
+        assert client.get(history).json() == original
+
+
 def test_dataset_summary_similar_and_q_learning_reproducibility(full_client):
     client, _ = full_client
     ds = client.get("/api/v1/experiments/dataset").json()
@@ -287,6 +346,10 @@ def test_dataset_summary_similar_and_q_learning_reproducibility(full_client):
 
 def test_missing_models_fallback_mode(fallback_client):
     client = fallback_client
+    client.post("/api/v1/session")
+    progress = {"watched_minutes": 90, "runtime_minutes": 100}
+    assert client.put("/api/v1/watches/2320", json=progress).status_code == 503
+    assert client.get("/api/v1/profiles/new/watch-history").json()["personal"] == []
     rec = client.get("/api/v1/recommendations", params={"profile": "new", "limit": 10}).json()
     assert rec["source"] == "popularity"
     assert rec["model_version"] is None

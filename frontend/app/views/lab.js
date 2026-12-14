@@ -44,21 +44,27 @@ function renderEvalTable() {
     <dl class="metric-legend">
       <div><dt>AUC（越高越好）</dt><dd>衡量模型把“更可能看到 80%”的观看记录排在前面的能力，0.5 接近随机，1.0 表示完全区分。</dd></div>
       <div><dt>Log Loss（越低越好）</dt><dd>衡量预测概率与真实 0/1 完看标签的校准误差，过度自信的错误惩罚更重。</dd></div>
-      <div><dt>新用户八标签排序器</dt><dd>${state.dataset.cold_start_ranker_available ? '已加载 recsys-night-20261208 八标签全库排序产物，新用户选择兴趣标签后可在上方切换「已训练八标签 / 纯热度基线」对比。' : '当前未加载八标签排序产物，新用户默认按热度排序。'}</dd></div>
+      <div><dt>什么时候使用标签排序？</dt><dd>新用户还没有观看记录时可比较冷启动策略。记录观看后，首页会根据观看进度重新预测，并继续参考你选的题材。</dd></div>
     </dl>
   </details>`;
 }
 
 async function renderHistorySection() {
-  if (state.profile === 'new') return '';
   try {
     const res = await api.getProfileWatchHistory(state.profile);
     const prof = res.profile;
-    if (!res.items.length) return '';
+    const personal = res.personal?.length ? `<section class="panel shelf-section">
+      <h3>我记录的观看 · ${res.personal.length} 部</h3>
+      <p class="caption">点击片名可修改时长。每部影片按最后保存的进度参与预测。</p>
+      <div class="watch-list">${res.personal.map(row => `<button type="button" class="watch-history-row"
+        data-action="watch" data-id="${row.item_id}"><span>${esc(row.title_zh)}</span>
+        <span>${row.watched_minutes} / ${row.runtime_minutes} 分钟 · ${percentFmt(row.watched_minutes / row.runtime_minutes)}</span>
+        </button>`).join('')}</div></section>` : '';
+    if (!res.items.length) return personal;
     const evidence = prof.genre_label_zh
       ? `累计看到至少 80% 的 ${prof.completed_count} 部影片中，有 ${prof.genre_completed_count} 部以「${prof.genre_label_zh}」为主题材。`
       : '';
-    return `<section class="panel shelf-section">
+    return personal + `<section class="panel shelf-section">
       <h3>${esc(prof.label)}的 KION 真实观看历史</h3>
       <p class="caption">2021-08-07 截点前的匿名观看记录。${esc(evidence)}</p>
       <details class="lab-actions">
@@ -73,6 +79,48 @@ async function renderHistorySection() {
   }
 }
 
+function watchChanges(data, strategy) {
+  const watch = data.last_watch;
+  if (!watch || !data.before_items) return '';
+  const progress = record => `${record.watched_minutes} / ${record.runtime_minutes} 分钟（${percentFmt(record.watched_minutes / record.runtime_minutes)}）`;
+  const previous = data.previous_watch ? `${progress(data.previous_watch)} → ` : '';
+  const oldRanks = new Map(data.before_items.map((item, index) => [item.movie.item_id, index + 1]));
+  const newIds = new Set(data.items.map(item => item.movie.item_id));
+  const dropped = data.before_items.filter(item => !newIds.has(item.movie.item_id));
+  const entered = data.items.filter(item => !oldRanks.has(item.movie.item_id)).length;
+  const moved = data.items.filter((item, i) => oldRanks.has(item.movie.item_id) && oldRanks.get(item.movie.item_id) !== i + 1).length;
+  const rows = data.items.map(({ movie, completion_probability: now, previous_probability: prior }, index) => {
+    const rank = index + 1;
+    const old = oldRanks.get(movie.item_id);
+    const change = !old ? '新进' : old > rank ? `↑ ${old - rank}` : old < rank ? `↓ ${rank - old}` : '持平';
+    const trend = !old || old > rank ? 'up' : old < rank ? 'down' : '';
+    return `<a class="change-row" href="#film/${movie.item_id}" title="${esc(movie.title_zh)}">
+      <span class="change-film"><img src="${esc(movie.poster_url)}" alt="" loading="lazy">
+        <span>${esc(movie.title_zh)}<small>${esc(movie.genres[0]?.label_zh)}</small></span></span>
+      <span>${old ?? '榜外'} → <b>${rank}</b> <em class="${trend}">${change}</em></span>
+      <span>${percentFmt(prior)} → <b>${percentFmt(now)}</b></span>
+    </a>`;
+  });
+  const firstWatch = data.was_cold_start && state.labOrder === 'recommended';
+  return `<section id="watch-changes" class="panel watch-changes" aria-label="观看前后的推荐变化">
+    <div class="panel-heading">
+      <div><h2>观看前后 · 前 ${state.pageSize} 部</h2>
+        <p class="caption">${esc(currentProfileOption().label)} · 最近记录《${esc(watch.title_zh)}》 · ${previous}${progress(watch)}</p>
+      </div>
+      <button class="secondary" data-action="watch" data-id="${watch.item_id}">修改时长</button>
+    </div>
+    <div class="change-counts"><span><b>${entered}</b> 部新进</span><span><b>${moved}</b> 部调位</span><span><b>${dropped.length}</b> 部移出</span></div>
+    <p class="caption">${strategy} · 按当前偏好对比最近一次保存前后。${firstWatch ? '有了观看记录后，排序从冷启动转为模型预测。' : ''}${state.labOrder === 'popular' ? '热度顺序仅受已看过滤影响。' : ''}</p>
+    <div class="change-row change-head"><span>更新后的影片</span><span>排名 · 前 → 后</span><span>看至 80% 的概率 · 前 → 后</span></div>
+    ${rows.slice(0, 4).join('')}
+    <details><summary>查看完整对比及移出影片</summary>
+      ${rows.slice(4).join('')}
+      ${dropped.length ? `<h3>移出前 ${state.pageSize} 部</h3><div class="dropped-movies">${dropped.map(({ movie }) =>
+        `<a href="#film/${movie.item_id}">${oldRanks.get(movie.item_id)} · ${esc(movie.title_zh)}${movie.item_id === watch.item_id ? '（已看）' : ''}</a>`).join('')}</div>` : ''}
+    </details>
+  </section>`;
+}
+
 async function renderLogisticPanel(panelEl, seq) {
   panelEl.innerHTML = loadingState('正在请求后端推荐结果…');
   const offset = (state.labPage - 1) * state.pageSize;
@@ -81,12 +129,16 @@ async function renderLogisticPanel(panelEl, seq) {
     mode: state.labOrder,
     ranker: state.labRanker,
     excludeWatched: true,
+    compare: state.labPage === 1,
     limit: state.pageSize,
     offset,
   });
   if (seq !== state.renderSeq) return;
 
   const prof = currentProfileOption();
+  const historyText = data.personal_watch_count
+    ? `已按 ${data.personal_watch_count} 部手动记录的电影更新预测${prof.history_count ? `，同时参考原画像的 ${prof.history_count} 部影片` : ''}`
+    : state.profile === 'new' ? '新用户暂无观看历史' : `参考 ${prof.history_count} 部影片的真实历史观看`;
   const preferredIds = data.active_preferred_genre_ids || activePreferredGenreIds();
   const preferredNames = preferredIds.map(genreLabel);
   const pages = Math.max(1, Math.ceil(data.total / state.pageSize));
@@ -98,24 +150,25 @@ async function renderLogisticPanel(panelEl, seq) {
   };
 
   panelEl.innerHTML = `
+    ${watchChanges(data, methods[state.labOrder])}
     <section class="panel lab-overview" aria-labelledby="lab-results-title">
       <div class="panel-heading">
         <div>
           <p class="kicker">当前示例用户 · ${esc(prof.label)}</p>
-          <h2 id="lab-results-title" tabindex="-1">不同推荐策略的实时对照</h2>
+          <h2 id="lab-results-title" tabindex="-1">${data.last_watch ? '更新后的推荐' : '不同推荐策略的实时对照'}</h2>
         </div>
         <div class="panel-row">
-          <span class="badge ${data.source === 'logistic' ? 'accent' : ''}">source=${esc(data.source)}</span>
           <button type="button" class="secondary" data-action="open-pref">调整兴趣偏好</button>
         </div>
       </div>
-      <p class="caption">${state.profile === 'new' ? '新用户暂无观看历史' : `参考 ${prof.history_count} 部影片的真实历史观看`} · ${preferredNames.length ? `当前兴趣：${esc(preferredNames.join('、'))}` : '尚未选择兴趣，以热门影片起步'}。</p>
+      <p class="caption">${esc(historyText)}${preferredNames.length ? ` · 当前兴趣：${esc(preferredNames.join('、'))}` : ''}。</p>
+      ${data.last_watch ? '' : '<p class="caption">在下方任选一部影片，点击「记录观看」，即可在这里对比观看前后的排名和概率。</p>'}
       <div class="panel-row lab-actions">
         <label for="lab-order">对比策略</label>
         <select class="control" id="lab-order">
           ${Object.entries(methods).map(([k, v]) => `<option value="${k}" ${state.labOrder === k ? 'selected' : ''}>${v}</option>`).join('')}
         </select>
-        ${state.profile === 'new' && state.dataset?.cold_start_ranker_available ? `
+        ${state.profile === 'new' && !data.last_watch && state.dataset?.cold_start_ranker_available ? `
           <label for="lab-ranker">新用户冷启动打分</label>
           <select class="control" id="lab-ranker">
             <option value="optimized" ${state.labRanker === 'optimized' ? 'selected' : ''}>已训练八标签排序</option>

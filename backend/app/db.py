@@ -7,7 +7,7 @@ import sqlite3
 from typing import Iterator, Optional
 
 from .catalog_loader import GENRE_DEFINITIONS, LoadedCatalogBundle
-from .schemas import GenreOut, MovieCard, MovieDetail
+from .schemas import GenreOut, MovieCard, MovieDetail, WatchInput, WatchRecord
 from .security import utc_now_iso
 
 
@@ -425,6 +425,40 @@ class Database:
                 (visitor_id, profile),
             ).fetchall()
             return [dict(r) for r in rows]
+
+    # --- Manual viewing progress ---
+
+    def save_watch(self, visitor_id: str, profile: str, item_id: int, progress: WatchInput) -> None:
+        with self.connect() as conn, conn:
+            conn.execute("BEGIN IMMEDIATE")
+            last = conn.execute(
+                """SELECT watched_minutes, runtime_minutes FROM watch_records
+                   WHERE visitor_id=? AND profile=? AND item_id=? ORDER BY record_id DESC LIMIT 1""",
+                (visitor_id, profile, item_id),
+            ).fetchone()
+            minutes = (progress.watched_minutes, progress.runtime_minutes)
+            if last and tuple(last) == minutes:
+                return
+            conn.execute(
+                """INSERT INTO watch_records
+                   (visitor_id, profile, item_id, watched_minutes, runtime_minutes, recorded_at)
+                   VALUES (?, ?, ?, ?, ?, ?)""",
+                (visitor_id, profile, item_id, *minutes, utc_now_iso()),
+            )
+
+    def watch_records(self, visitor_id: str, profile: str, item_id: Optional[int] = None) -> list[WatchRecord]:
+        query = """SELECT w.item_id, m.title_zh, w.watched_minutes, w.runtime_minutes, w.recorded_at
+                   FROM watch_records w JOIN movies m ON m.item_id = w.item_id
+                   WHERE w.visitor_id=? AND w.profile=?"""
+        params: list[str | int] = [visitor_id, profile]
+        if item_id is not None:
+            query += " AND w.item_id=?"
+            params.append(item_id)
+        query += " ORDER BY w.record_id DESC"
+        if item_id is not None:
+            query += " LIMIT 1"
+        with self.connect() as conn:
+            return [WatchRecord(**row) for row in conn.execute(query, params)]
 
     # --- Recent Views ---
 

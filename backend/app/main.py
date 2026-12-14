@@ -38,6 +38,7 @@ from .schemas import (
     SimulationRequest,
     SimulationResult,
     SplitStats,
+    WatchInput,
 )
 from .security import (
     ApiError,
@@ -166,13 +167,44 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         return MoviePageResponse(total=total, offset=offset, limit=limit, items=items)
 
     @app.get("/api/v1/movies/{item_id}", response_model=MovieDetail)
-    def get_movie(item_id: int) -> MovieDetail:
+    def get_movie(
+        item_id: int,
+        request: Request,
+        profile: ProfileId = Query(default="new"),
+        bundle: LoadedCatalogBundle = Depends(get_bundle),
+    ) -> MovieDetail:
         if item_id < 1:
             raise ApiError(422, "invalid_item_id", "影片编号必须为正整数")
         detail = db.get_movie_detail(item_id)
         if not detail:
             raise ApiError(404, "movie_not_found", "影片不存在")
+        detail.runtime_minutes = bundle.movies_by_id[item_id].runtime_minutes
+        visitor_id = optional_visitor(request)
+        if visitor_id:
+            saved = db.watch_records(visitor_id, profile, item_id)
+            if saved:
+                detail.runtime_minutes = saved[0].runtime_minutes
+                detail.watched_minutes = saved[0].watched_minutes
         return detail
+
+    @app.put("/api/v1/watches/{item_id}", status_code=204)
+    def mark_watched(
+        request: Request,
+        item_id: int,
+        payload: WatchInput,
+        profile: ProfileId = Query(default="new"),
+        visitor_id: str = Depends(require_visitor),
+        bundle: LoadedCatalogBundle = Depends(get_bundle),
+    ) -> Response:
+        verify_same_origin(request)
+        if item_id not in bundle.movies_by_id:
+            raise ApiError(404, "movie_not_found", "影片不存在")
+        if payload.watched_minutes > payload.runtime_minutes:
+            raise ApiError(422, "invalid_progress", "观看时长不能超过影片总时长")
+        if bundle.logistic_model is None:
+            raise ApiError(503, "model_unavailable", "动态推荐模型暂不可用，请稍后再试")
+        db.save_watch(visitor_id, profile, item_id, payload)
+        return Response(status_code=204)
 
     @app.get("/api/v1/movies/{item_id}/similar", response_model=SimilarResult)
     def list_similar_movies(
@@ -196,6 +228,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         mode: Literal["recommended", "model", "popular"] = Query(default="recommended"),
         ranker: Literal["optimized", "baseline"] = Query(default="optimized"),
         exclude_watched: bool = Query(default=True),
+        compare: bool = Query(default=False),
         limit: int = Query(default=24, ge=1, le=100),
         offset: int = Query(default=0, ge=0),
         recommender: RecommendationService = Depends(get_recommender),
@@ -207,6 +240,8 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         return recommender.recommend(
             profile=profile,
             explicit_prefs=explicit_prefs,
+            records=db.watch_records(visitor_id, profile) if visitor_id else [],
+            compare=compare,
             q=q,
             genre_id=checked_genre,
             mode=mode,
@@ -334,6 +369,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
 
     @app.get("/api/v1/profiles/{profile}/watch-history", response_model=ProfileWatchHistoryResponse)
     def get_profile_watch_history(
+        request: Request,
         profile: ProfileId,
         bundle: LoadedCatalogBundle = Depends(get_bundle),
         recommender: RecommendationService = Depends(get_recommender),
@@ -352,9 +388,12 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
                         total_dur=int(row["total_dur"]),
                     )
                 )
+        visitor_id = optional_visitor(request)
+        records = db.watch_records(visitor_id, profile) if visitor_id else []
         return ProfileWatchHistoryResponse(
             profile=recommender.get_profile_option(resolved),
             items=items,
+            personal=list(recommender.latest_watches(records).values()),
         )
 
     @app.get("/api/v1/experiments/dataset", response_model=DatasetSummaryResponse)

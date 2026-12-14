@@ -12,12 +12,46 @@ import pandas as pd
 from .features import WATCH_COLUMNS, make_features, user_statistics, watch_events
 
 
+def _patch_unpickled_estimators(obj):
+    """Ensure sklearn 1.7.2 pickled SimpleImputer works on newer sklearn 1.8+/1.10+."""
+    visited = set()
+
+    def walk(node):
+        oid = id(node)
+        if oid in visited:
+            return
+        visited.add(oid)
+        if hasattr(node, "_fit_dtype") and not hasattr(node, "_fill_dtype"):
+            node._fill_dtype = node._fit_dtype
+        if hasattr(node, "steps") and isinstance(node.steps, (list, tuple)):
+            for _, step in node.steps:
+                walk(step)
+        if hasattr(node, "transformers_") and isinstance(node.transformers_, (list, tuple)):
+            for _, trans, _ in node.transformers_:
+                walk(trans)
+        if hasattr(node, "transformers") and isinstance(node.transformers, (list, tuple)):
+            for _, trans, _ in node.transformers:
+                walk(trans)
+
+    walk(obj)
+
+
 def load_model(path, *, catalog_path=None):
     """The path must point to a trusted artifact produced by the training command."""
     bundle = joblib.load(path)
+    if isinstance(bundle, dict):
+        if "pipeline" in bundle:
+            _patch_unpickled_estimators(bundle["pipeline"])
+        if "calibrator" in bundle:
+            _patch_unpickled_estimators(bundle["calibrator"])
     if catalog_path is not None:
-        current_hash = hashlib.sha256(Path(catalog_path).read_bytes()).hexdigest()
-        if current_hash != bundle["metadata"]["catalog_sha256"]:
+        raw = Path(catalog_path).read_bytes()
+        expected = bundle["metadata"]["catalog_sha256"]
+        acceptable = {
+            hashlib.sha256(raw).hexdigest(),
+            hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest(),
+        }
+        if expected not in acceptable:
             raise ValueError("Model artifact and current movie catalog do not match.")
     return bundle
 
@@ -30,6 +64,15 @@ def predict_probabilities(bundle, features):
         logits = np.log(clipped / (1 - clipped)).reshape(-1, 1)
         probabilities = bundle["calibrator"].predict_proba(logits)[:, 1]
     return probabilities
+
+
+def live_probabilities(bundle, history):
+    """Score the full catalog from events already observed before this request, including today."""
+    catalog = bundle["catalog"]
+    viewed = watch_events(pd.DataFrame.from_records(history, columns=WATCH_COLUMNS).assign(user_id=0), catalog)
+    rows = pd.DataFrame({"item_id": catalog.index, "user_id": 0, "last_watch_dt": pd.Timestamp.now()})
+    features = make_features(rows, catalog, bundle["item_stats"], user_statistics(viewed))
+    return dict(zip(catalog.index, predict_probabilities(bundle, features).tolist()))
 
 
 def rank_movies(bundle, candidate_item_ids, history=(), *, as_of=None):

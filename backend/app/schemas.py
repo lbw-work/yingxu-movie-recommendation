@@ -58,6 +58,19 @@ class MovieCard(BaseModel):
 class MovieDetail(MovieCard):
     synopsis_en: str
     tmdb_url: Optional[str] = None
+    runtime_minutes: Optional[int] = None
+    watched_minutes: Optional[int] = None
+
+
+class WatchInput(BaseModel):
+    watched_minutes: int = Field(strict=True, ge=1, le=1440)
+    runtime_minutes: int = Field(strict=True, ge=1, le=1440)
+
+
+class WatchRecord(WatchInput):
+    item_id: int
+    title_zh: str
+    recorded_at: str
 
 
 class MoviePageResponse(BaseModel):
@@ -122,6 +135,7 @@ class ProfileWatchHistoryItem(BaseModel):
 class ProfileWatchHistoryResponse(BaseModel):
     profile: ProfileOption
     items: list[ProfileWatchHistoryItem]
+    personal: list[WatchRecord] = Field(default_factory=list)
 
 
 class GenreDistributionItem(BaseModel):
@@ -133,6 +147,7 @@ class GenreDistributionItem(BaseModel):
 class RecommendationItemOut(BaseModel):
     movie: MovieCard
     completion_probability: Optional[float] = None
+    previous_probability: Optional[float] = None
     historical_completion_rate: Optional[float] = None
     watch_count: int = 0
 
@@ -152,6 +167,11 @@ class RecommendationResult(BaseModel):
     page_interest_matches: int = 0
     page_genre_distribution: list[GenreDistributionItem] = Field(default_factory=list)
     items: list[RecommendationItemOut]
+    personal_watch_count: int = 0
+    last_watch: Optional[WatchRecord] = None
+    previous_watch: Optional[WatchRecord] = None
+    was_cold_start: bool = False
+    before_items: Optional[list[RecommendationItemOut]] = None
 
 
 class SimilarItemOut(BaseModel):

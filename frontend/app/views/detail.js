@@ -5,6 +5,7 @@ import { state } from '../state.js';
 
 export async function renderDetail(container, itemId, { recordView = true } = {}) {
   const seq = state.renderSeq;
+  const profile = state.profile;
   const backLabel = { discover: '返回发现', collection: '返回我的片单', lab: '返回推荐实验' }[state.previousSection] || '返回发现';
   container.innerHTML = `<div class="container page">
     <a class="back-link" href="#${esc(state.previousSection)}">${icon('back')} ${backLabel}</a>
@@ -13,11 +14,11 @@ export async function renderDetail(container, itemId, { recordView = true } = {}
 
   try {
     const [movie, similar] = await Promise.all([
-      api.getMovie(itemId),
+      api.getMovie(itemId, profile),
       api.listSimilar(itemId, 6),
     ]);
     if (recordView) {
-      api.recordView(state.profile, itemId).catch(() => {});
+      api.recordView(profile, itemId).catch(() => {});
     }
     if (seq !== state.renderSeq) return;
 
@@ -42,12 +43,13 @@ export async function renderDetail(container, itemId, { recordView = true } = {}
           <p class="foreign">${esc(movie.title_en)}</p>
           <p class="detail-meta">${movie.release_year ?? '年份未知'} <span class="dot"></span> ${esc(tags)}</p>
           <p class="caption">${esc(statLine)}</p>
-          <p class="detail-summary">${esc(movie.synopsis_zh || movie.synopsis_en || '暂无简介')}</p>
+          <p class="detail-summary">${esc(movie.synopsis_zh || '暂无简介')}</p>
           <div class="cta">
+            <button type="button" class="primary" data-action="watch" data-id="${itemId}">${movie.watched_minutes ? '已看 · 修改时长' : '标记为已看'}</button>
             ${favoriteButton(movie)}
             ${movie.tmdb_url ? `<a class="secondary" href="${esc(movie.tmdb_url)}" target="_blank" rel="noopener">TMDB 条目 ${icon('arrow')}</a>` : ''}
           </div>
-          ${movie.synopsis_en ? `<details><summary>查看英文原简介（KION 文本建模语料）</summary><p>${esc(movie.synopsis_en)}</p></details>` : ''}
+          ${movie.watched_minutes ? `<p class="caption">已看 ${movie.watched_minutes} / ${movie.runtime_minutes} 分钟 · ${percentFmt(movie.watched_minutes / movie.runtime_minutes)}</p>` : ''}
         </div>
       </article>
       <section class="cluster-group" aria-labelledby="similar-title">

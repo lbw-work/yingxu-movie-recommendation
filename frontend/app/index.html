@@ -62,6 +62,26 @@
     </div>
   </dialog>
 
+  <dialog id="watch-dialog" aria-labelledby="watch-title">
+    <form id="watch-form">
+      <div class="modal-top">
+        <h2 id="watch-title">标记为已看</h2>
+        <button type="button" class="icon-btn" data-action="close-watch" aria-label="关闭" data-icon="close"></button>
+      </div>
+      <p id="watch-caption"></p>
+      <div class="watch-inputs">
+        <label>累计观看（分钟）<input required type="number" inputmode="numeric" min="1" max="1440" name="watched" placeholder="已看多久" autofocus></label>
+        <label>影片总时长（分钟）<input required type="number" inputmode="numeric" min="1" max="1440" name="runtime" placeholder="请填写片长"></label>
+      </div>
+      <div class="watch-progress"><progress max="1" value="0" aria-label="观看进度"></progress><output></output></div>
+      <p class="caption">保存后，这部电影会移出常规推荐。模型按实际进度更新，看到 80% 算达标。修改记录会替换原时长。</p>
+      <p class="watch-error" role="alert"></p>
+      <div class="cta">
+        <button type="submit" class="primary">保存并更新推荐</button>
+        <button type="button" class="secondary" data-action="close-watch">取消</button>
+      </div>
+    </form>
+  </dialog>
   <script type="module" src="/app/main.js"></script>
 </body>
 </html>

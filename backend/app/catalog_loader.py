@@ -10,6 +10,8 @@ from typing import Any, Optional
 import numpy as np
 import pandas as pd
 
+from models.logistic.predict import load_model
+
 from .config import Settings
 
 
@@ -97,6 +99,7 @@ class CatalogMovieRecord:
     historical_completion_rate: Optional[float]
     is_pilot40: bool
     genre_ids: list[str]
+    runtime_minutes: Optional[int] = None
 
 
 @dataclass
@@ -137,6 +140,7 @@ class LoadedCatalogBundle:
     as_of: str
     # profile_id -> {item_id: completion_probability}
     logistic_scores: dict[str, dict[int, float]]
+    logistic_model: Optional[dict[str, Any]]
     evaluation: dict[str, Any]
     splits: dict[str, Any]
     all_watch_rows: int
@@ -272,6 +276,8 @@ def load_catalog_bundle(settings: Settings) -> LoadedCatalogBundle:
 
     movies: list[CatalogMovieRecord] = []
     if use_full:
+        runtime_path = settings.pilot_data_dir / "tmdb_runtime_minutes.json"
+        runtimes = json.loads(runtime_path.read_text(encoding="utf-8")) if runtime_path.is_file() else {}
         poster_dir = settings.full_catalog_dir / "posters"
         raw_catalog = json.loads(full_movies_path.read_text(encoding="utf-8"))
         for row in raw_catalog:
@@ -322,6 +328,7 @@ def load_catalog_bundle(settings: Settings) -> LoadedCatalogBundle:
                 CatalogMovieRecord(
                     item_id=item_id,
                     tmdb_id=tmdb_id,
+                    runtime_minutes=runtimes.get(str(tmdb_id)),
                     imdb_id=imdb_id,
                     title_zh=title_zh,
                     title_en=title_en,
@@ -448,6 +455,7 @@ def load_catalog_bundle(settings: Settings) -> LoadedCatalogBundle:
 
     # Model artifacts (respecting enable_models flag for clean fallback testing)
     logistic_scores: dict[str, dict[int, float]] = {}
+    logistic_model = None
     model_version: Optional[str] = None
     as_of = "2021-08-07"
     evaluation: dict[str, Any] = {}
@@ -472,6 +480,13 @@ def load_catalog_bundle(settings: Settings) -> LoadedCatalogBundle:
             # Allow legacy "history" alias to map to "history-scifi" if requested
             if "history" not in logistic_scores and "history-scifi" in logistic_scores:
                 logistic_scores["history"] = logistic_scores["history-scifi"]
+
+            if settings.logistic_model_path.is_file():
+                logistic_model = load_model(
+                    settings.logistic_model_path, catalog_path=settings.full_catalog_dir / "movies.json"
+                )
+                if logistic_model["metadata"]["model_version"] != model_version:
+                    raise ValueError("Live and precomputed logistic model versions differ.")
 
         cold_start_ranker = _load_cold_start_ranker(settings.cold_start_ranker_path)
         clustering = _load_clustering(
@@ -529,6 +544,7 @@ def load_catalog_bundle(settings: Settings) -> LoadedCatalogBundle:
         model_version=model_version,
         as_of=as_of,
         logistic_scores=logistic_scores,
+        logistic_model=logistic_model,
         evaluation=evaluation,
         splits=splits,
         all_watch_rows=all_watch_rows,

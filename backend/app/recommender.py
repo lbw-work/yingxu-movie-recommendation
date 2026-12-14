@@ -5,6 +5,8 @@ from collections import Counter
 import math
 from typing import Any, Optional
 
+from models.logistic.predict import live_probabilities
+
 from .catalog_loader import (
     ALIAS_TO_GENRE_ID,
     COLD_START_TAG_ORDER,
@@ -30,6 +32,7 @@ from .schemas import (
     SimulationRound,
     SimulationState,
     SimulationTrace,
+    WatchRecord,
 )
 
 
@@ -196,10 +199,59 @@ class RecommendationService:
         tag_hits = sum(1 for i in selected if COLD_START_TAG_ORDER[i] in movie.genre_ids)
         return base + a * mean_lift + b * mean_rate + c * max(0, tag_hits - 1) + 0.10 * a * mean_exp
 
+    @staticmethod
+    def latest_watches(records: list[WatchRecord]) -> dict[int, WatchRecord]:
+        # Revisions arrive newest first. Each film contributes one cumulative observation.
+        latest = {}
+        for record in records:
+            latest.setdefault(record.item_id, record)
+        return latest
+
+    def _viewer_scores(self, profile: str, watched: dict[int, WatchRecord]) -> dict[int, float]:
+        if not watched or self.bundle.logistic_model is None:
+            return self.bundle.logistic_scores.get(profile, {})
+        history = {row["item_id"]: row for row in self.bundle.demo_profiles[profile].history}
+        for item_id, record in watched.items():
+            history[item_id] = {
+                "item_id": item_id,
+                "last_watch_dt": record.recorded_at[:10],
+                "watched_pct": 100 * record.watched_minutes / record.runtime_minutes,
+            }
+        return live_probabilities(self.bundle.logistic_model, list(history.values()))
+
     def recommend(
         self,
         profile: str,
         explicit_prefs: list[str],
+        records: list[WatchRecord],
+        compare: bool = False,
+        **options: Any,
+    ) -> RecommendationResult:
+        resolved = self.resolve_profile_key(profile)
+        watched = self.latest_watches(records)
+        scores = self._viewer_scores(resolved, watched)
+        result = self._rank(resolved, explicit_prefs, scores, set(watched), **options)
+        if not records:
+            return result
+        result.personal_watch_count = len(watched)
+        result.last_watch = records[0]
+        if compare:
+            previous = self.latest_watches(records[1:])
+            result.previous_watch = previous.get(records[0].item_id)
+            result.was_cold_start = resolved == "new" and not previous
+            old_scores = self._viewer_scores(resolved, previous)
+            before = self._rank(resolved, explicit_prefs, old_scores, set(previous), **options)
+            result.before_items = before.items
+            for item in result.items:
+                item.previous_probability = old_scores.get(item.movie.item_id)
+        return result
+
+    def _rank(
+        self,
+        profile: str,
+        explicit_prefs: list[str],
+        scores_map: dict[int, float],
+        marked_ids: set[int],
         q: Optional[str] = None,
         genre_id: Optional[str] = None,
         mode: str = "recommended",
@@ -210,15 +262,13 @@ class RecommendationService:
         behavior_fav_ids: Optional[list[int]] = None,
         behavior_view_ids: Optional[list[int]] = None,
     ) -> RecommendationResult:
-        resolved = self.resolve_profile_key(profile)
-        dp = self.bundle.demo_profiles.get(resolved)
+        dp = self.bundle.demo_profiles[profile]
         fav_ids = list(behavior_fav_ids or [])
         view_ids = list(behavior_view_ids or [])
         behavior_inferred = self.infer_behavior_genres(fav_ids, view_ids)
-        preferred, pref_source = self._active_preferences(resolved, explicit_prefs, behavior_inferred)
+        preferred, pref_source = self._active_preferences(profile, explicit_prefs, behavior_inferred)
         preferred_set = set(preferred)
 
-        scores_map = self.bundle.logistic_scores.get(resolved) or {}
         has_logistic = bool(scores_map)
         source = "logistic" if has_logistic else "popularity"
         model_version = self.bundle.model_version if has_logistic else None
@@ -229,8 +279,9 @@ class RecommendationService:
         # Filter candidates
         query_norm = q.strip().lower() if q and q.strip() else ""
         finished_ids: set[int] = set()
-        if exclude_watched and not query_norm and dp and dp.history:
+        if exclude_watched and not query_norm:
             finished_ids = {int(h["item_id"]) for h in dp.history if float(h["watched_pct"]) >= 80.0}
+            finished_ids.update(marked_ids)
 
         candidates: list[CatalogMovieRecord] = []
         for m in self.bundle.movies:
@@ -276,7 +327,7 @@ class RecommendationService:
             page_movies = ordered[offset : offset + limit]
         else:
             # Home / recommended mode: diversity reranking with 4 interest + 2 discovery per 6 slots
-            use_prob_score = resolved != "new" and has_logistic
+            use_prob_score = (profile != "new" or bool(marked_ids)) and has_logistic
             ranking_scores: dict[int, float] = {}
             for m in candidates:
                 if use_prob_score:
