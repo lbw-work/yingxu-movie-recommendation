@@ -54,6 +54,14 @@ backend/
   - 相似影片优先读取 `models/clustering/results.json`（校验 `catalog_sha256` 后返回 `source=kmeans_cosine`），未覆盖影片或缺失产物时自动回退全片库共同题材召回（`source=genre_rule`）。
   - 多步仿真已接入 `reinforcement.service.simulate_experiment` 与训练好的表格 Q-learning 产物（`qtable-v2` / `kion-session-v2`，返回 `source=q_table`、`strategy=q_policy`），同时对照热门基线（`popularity`）与单步贪心基线（`greedy`），支持固定种子复现与严格前缀一致性；缺失产物时自动退化为 `source=rule_preview`。
 
+## 手动记录与动态推荐
+
+在电影详情页选择「标记为已看」，或在「推荐实验 → 推荐效果对比」的电影卡片中选择「记录观看」。已匹配的总片长来自本地 TMDB 数据，按 TMDB 编号保存在 `data/tmdb_runtime_minutes.json`。缺失时可手填，已有值也可修正。
+
+- `PUT /api/v1/watches/{item_id}?profile=new` 接收整数分钟，例如 `{"watched_minutes": 90, "runtime_minutes": 100}`。记录按访客和画像隔离，每部电影取最近保存的累计进度。只浏览详情不算观看。
+- `GET /api/v1/recommendations?profile=new&compare=true` 在相同策略和偏好下对照最近一次有效保存前后的片单。实验页展示前 24 部的进出、排名和达到 80% 观看进度的预测概率。手动标记的影片从常规推荐移除，仍可搜到。
+- 动态预测使用 `artifacts/logistic-all-films-calibrated/model.joblib`。手动观看进度与原画像按影片编号合并，当天保存即可重算全片库概率。模型权重、训练集统计和离线评估保持不变。缺少动态模型时，保存接口返回 503。
+
 ## 运行测试
 
 ```bash

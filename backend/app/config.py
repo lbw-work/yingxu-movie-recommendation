@@ -16,6 +16,7 @@ class Settings:
     schema_path: Path = REPO_ROOT / "backend" / "schema.sql"
     full_catalog_dir: Path = REPO_ROOT / "artifacts" / "kion_all_films"
     pilot_data_dir: Path = REPO_ROOT / "data"
+    logistic_model_path: Path = REPO_ROOT / "artifacts" / "logistic-all-films-calibrated" / "model.joblib"
     cold_start_ranker_path: Path = (
         REPO_ROOT
         / "artifacts"

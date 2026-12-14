@@ -109,4 +109,18 @@ CREATE TABLE IF NOT EXISTS recent_views (
 CREATE INDEX IF NOT EXISTS idx_recent_views_by_time
     ON recent_views (visitor_id, profile, last_viewed_at DESC, item_id);
 
+-- Keep revisions so the lab can replay the state immediately before the last edit.
+CREATE TABLE IF NOT EXISTS watch_records (
+    record_id INTEGER PRIMARY KEY,
+    visitor_id TEXT NOT NULL REFERENCES visitors(visitor_id) ON DELETE CASCADE,
+    profile TEXT NOT NULL,
+    item_id INTEGER NOT NULL REFERENCES movies(item_id),
+    watched_minutes INTEGER NOT NULL CHECK (watched_minutes BETWEEN 1 AND runtime_minutes),
+    runtime_minutes INTEGER NOT NULL CHECK (runtime_minutes > 0),
+    recorded_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_watch_records_by_profile
+    ON watch_records (visitor_id, profile, record_id);
+
 COMMIT;

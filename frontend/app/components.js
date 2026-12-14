@@ -54,7 +54,8 @@ export function movieCard(movie, extra = null) {
   const tags = (movie.genres || []).slice(0, 2).map(g => g.label_zh).join(' / ');
   const probHtml = extra?.showPrediction
     ? `<p class="movie-prediction">看至 80% 的概率：${extra.completion_probability != null ? percentFmt(extra.completion_probability) : '热度基线'}</p>
-       <details class="movie-stat"><summary>查看历史观看统计</summary><p>${movie.watch_count ? `训练数据中，${countFmt(movie.watch_count)} 条累计观看记录里，看到 80% 的占比为 ${percentFmt(movie.historical_completion_rate)}。` : '该片没有训练期观看记录，暂无历史占比。'}</p></details>`
+       <details class="movie-stat"><summary>查看历史观看统计</summary><p>${movie.watch_count ? `训练数据中，${countFmt(movie.watch_count)} 条累计观看记录里，看到 80% 的占比为 ${percentFmt(movie.historical_completion_rate)}。` : '该片没有训练期观看记录，暂无历史占比。'}</p></details>
+       <button class="watch-action" type="button" data-action="watch" data-id="${movie.item_id}" aria-label="记录观看《${esc(movie.title_zh)}》">记录观看</button>`
     : '';
   return `<article class="movie">
     <a class="movie-link" href="${filmLink(movie.item_id)}">

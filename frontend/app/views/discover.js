@@ -43,6 +43,7 @@ export function renderDiscoverShell(container) {
           <button type="button" class="secondary" data-action="open-pref">${icon('filter')} 选偏好</button>
         </div>
       </div>
+      <div id="watch-update" aria-live="polite"></div>
       <div id="catalog-filters">
         <div class="filters" aria-label="题材筛选">
           <button type="button" class="pill" data-action="genre" data-genre="" aria-pressed="${state.filterGenreId === ''}">全部</button>
@@ -62,11 +63,13 @@ export async function refreshDiscoverCatalog({ focusTitle = false } = {}) {
   const titleEl = document.getElementById('catalog-title');
   const summaryEl = document.getElementById('catalog-summary');
   const countEl = document.getElementById('catalog-count');
+  const watchUpdate = document.getElementById('watch-update');
   if (!resultsEl || !titleEl) return;
 
   const query = state.search.trim();
   titleEl.textContent = query ? '搜索结果' : state.order === 'recommended' ? '为你推荐' : '全部影片';
   if (summaryEl) summaryEl.textContent = summaryText();
+  watchUpdate.replaceChildren();
 
   document.querySelectorAll('#catalog-filters button[data-action="genre"]').forEach(btn => {
     btn.setAttribute('aria-pressed', String((btn.dataset.genre || '') === state.filterGenreId));
@@ -97,6 +100,15 @@ export async function refreshDiscoverCatalog({ focusTitle = false } = {}) {
     }
     if (reqId !== catalogReqSeq) return;
 
+    if (data.last_watch && !query) {
+      const last = data.last_watch;
+      if (!state.filterGenreId && !state.preferences.length) {
+        summaryEl.textContent = `已结合你记录的 ${data.personal_watch_count} 部电影更新推荐，已看影片可通过搜索找回。`;
+      }
+      watchUpdate.innerHTML = `<a class="watch-update" href="#lab" data-action="view-changes">
+        <span>最近观看《${esc(last.title_zh)}》 · ${last.watched_minutes} 分钟</span>
+        <strong>查看推荐变化 ${icon('arrow')}</strong></a>`;
+    }
     const total = data.total || 0;
     const pages = Math.max(1, Math.ceil(total / state.pageSize));
     if (state.catalogPage > pages) {

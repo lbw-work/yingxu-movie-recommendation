@@ -10,6 +10,9 @@ import { renderLab } from './views/lab.js';
 const appEl = document.getElementById('app');
 const profileSelect = document.getElementById('profile');
 const prefDialog = document.getElementById('preferences');
+const watchDialog = document.getElementById('watch-dialog');
+const watchForm = document.getElementById('watch-form');
+const watchChannel = 'BroadcastChannel' in window ? new BroadcastChannel('yingxu-watches') : null;
 
 function hydrateStaticIcons() {
   document.querySelectorAll('[data-icon]').forEach(el => {
@@ -123,14 +126,107 @@ async function toggleFavorite(button) {
 }
 
 let searchDebounceTimer;
+let focusWatchUpdate = false;
+
+function updateWatchProgress() {
+  const { watched, runtime } = watchForm.elements;
+  const minutes = watched.valueAsNumber;
+  const duration = runtime.valueAsNumber;
+  const over = minutes > duration;
+  watched.setCustomValidity(over ? '观看时长不能超过影片总时长' : '');
+  const ratio = minutes > 0 && duration > 0 && !over ? minutes / duration : 0;
+  watchForm.querySelector('progress').value = ratio;
+  watchForm.querySelector('output').textContent = ratio
+    ? `${(ratio * 100).toFixed(1)}% · ${ratio >= 0.8 ? '已达标' : '未达标'}`
+    : '待填写';
+  watchForm.querySelector('.watch-error').textContent = over ? '观看时长不能超过影片总时长' : '';
+}
+
+async function openWatchDialog(button) {
+  const profile = state.profile;
+  button.disabled = true;
+  try {
+    const movie = await api.getMovie(Number(button.dataset.id), profile);
+    if (!button.isConnected || profile !== state.profile || watchDialog.open) return;
+    watchForm.dataset.id = movie.item_id;
+    watchForm.dataset.profile = profile;
+    watchForm.elements.watched.value = movie.watched_minutes ?? '';
+    watchForm.elements.runtime.value = movie.runtime_minutes ?? '';
+    document.getElementById('watch-title').textContent = movie.watched_minutes ? '修改观看时长' : '标记为已看';
+    document.getElementById('watch-caption').textContent = `${currentProfileOption().label} · 《${movie.title_zh}》`;
+    updateWatchProgress();
+    watchDialog.showModal();
+  } catch (err) {
+    showToast(err.message || '读取观看记录失败');
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function saveWatch() {
+  const { profile, id } = watchForm.dataset;
+  const { watched, runtime } = watchForm.elements;
+  const submit = watchForm.querySelector('[type="submit"]');
+  if (submit.disabled || profile !== state.profile) return;
+  for (const button of watchForm.querySelectorAll('button, input')) button.disabled = true;
+  try {
+    await api.markWatched(profile, id, watched.valueAsNumber, runtime.valueAsNumber);
+  } catch (err) {
+    watchForm.querySelector('.watch-error').textContent = err.message || '保存失败，请重试';
+    return;
+  } finally {
+    for (const button of watchForm.querySelectorAll('button, input')) button.disabled = false;
+  }
+  watchDialog.close();
+  watchChannel?.postMessage({ profile });
+  if (profile !== state.profile) return;
+  clearTimeout(searchDebounceTimer);
+  state.catalogPage = state.labPage = 1;
+  state.search = state.filterGenreId = '';
+  state.order = 'recommended';
+  state.labTab = 'logistic';
+  showToast('观看记录已保存，正在更新推荐');
+  if (state.currentSection === 'lab') {
+    await renderRoute();
+    document.getElementById('watch-changes')?.scrollIntoView();
+  } else if (state.previousSection === 'lab') {
+    focusWatchUpdate = true;
+    window.location.hash = 'lab';
+  } else {
+    focusWatchUpdate = true;
+    state.labOrder = 'recommended';
+    window.location.hash = 'discover';
+  }
+}
 
 function bindEvents() {
+  watchForm.addEventListener('input', updateWatchProgress);
+  watchDialog.addEventListener('cancel', event => {
+    if (watchForm.querySelector('[type="submit"]').disabled) event.preventDefault();
+  });
+  watchChannel?.addEventListener('message', event => {
+    if (event.data.profile !== state.profile || watchDialog.open) return;
+    state.catalogPage = state.labPage = 1;
+    renderRoute();
+  });
   document.addEventListener('click', async event => {
+    if (event.target.closest('[data-action="view-changes"]')) {
+      state.labTab = 'logistic';
+      state.labOrder = 'recommended';
+      state.labPage = 1;
+      focusWatchUpdate = true;
+    }
     const button = event.target.closest('button[data-action]');
     if (!button || button.disabled) return;
     const { action, genre, tab } = button.dataset;
 
     switch (action) {
+      case 'watch':
+        await openWatchDialog(button);
+        break;
+      case 'close-watch':
+        watchDialog.close();
+        break;
       case 'save':
         await toggleFavorite(button);
         break;
@@ -245,6 +341,11 @@ function bindEvents() {
   });
 
   document.addEventListener('submit', async event => {
+    if (event.target === watchForm) {
+      event.preventDefault();
+      await saveWatch();
+      return;
+    }
     if (event.target.id !== 'catalog-page-form') return;
     event.preventDefault();
     const page = Number(document.getElementById('catalog-page')?.value);
@@ -276,6 +377,7 @@ function bindEvents() {
       state.labOrder = target.value;
       state.labPage = 1;
       await renderLab(appEl);
+      document.getElementById('watch-changes')?.scrollIntoView();
     } else if (target.id === 'lab-ranker') {
       state.labRanker = target.value;
       state.labPage = 1;
@@ -286,8 +388,13 @@ function bindEvents() {
     }
   });
 
-  window.addEventListener('hashchange', () => {
-    renderRoute({ recordView: true, scroll: true });
+  window.addEventListener('hashchange', async () => {
+    const showChanges = focusWatchUpdate;
+    focusWatchUpdate = false;
+    await renderRoute({ recordView: true, scroll: true });
+    if (showChanges) {
+      document.querySelector('#watch-changes, #catalog-title')?.scrollIntoView();
+    }
   });
 }
 

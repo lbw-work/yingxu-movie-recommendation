@@ -32,6 +32,15 @@ def predict_probabilities(bundle, features):
     return probabilities
 
 
+def live_probabilities(bundle, history):
+    """Score the full catalog from events already observed before this request, including today."""
+    catalog = bundle["catalog"]
+    viewed = watch_events(pd.DataFrame.from_records(history, columns=WATCH_COLUMNS).assign(user_id=0), catalog)
+    rows = pd.DataFrame({"item_id": catalog.index, "user_id": 0, "last_watch_dt": pd.Timestamp.now()})
+    features = make_features(rows, catalog, bundle["item_stats"], user_statistics(viewed))
+    return dict(zip(catalog.index, predict_probabilities(bundle, features).tolist()))
+
+
 def rank_movies(bundle, candidate_item_ids, history=(), *, as_of=None):
     """History records contain item_id, last_watch_dt (ISO date), and watched_pct (0–100)."""
     cutoff = pd.Timestamp(
