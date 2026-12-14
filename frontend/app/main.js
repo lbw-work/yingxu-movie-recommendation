@@ -340,6 +340,30 @@ function bindEvents() {
         state.qInteractiveState = null;
         await renderLab(appEl);
         break;
+      case 'reset-profile': {
+        const label = currentProfileOption().label;
+        if (!window.confirm(`确定要清空「${label}」当前会话的偏好、收藏、浏览历史和观看记录吗？其他画像不受影响。`)) {
+          break;
+        }
+        try {
+          await api.resetProfile(state.profile);
+          state.preferences = [];
+          state.favoriteIds = new Set();
+          state.favoritesEventCount = 0;
+          state.catalogPage = 1;
+          state.labPage = 1;
+          state.simulationTurns = 0;
+          state.simulationResult = null;
+          state.qInteractiveHistory = [];
+          state.qInteractiveState = null;
+          updateHeader(state.currentSection === 'detail' ? state.previousSection : state.currentSection);
+          await renderRoute();
+          showToast(`已清空「${label}」的演示状态`);
+        } catch (err) {
+          showToast(err.message || '重置状态失败');
+        }
+        break;
+      }
       case 'q-feedback': {
         const fb = button.dataset.feedback;
         const itemId = Number(button.dataset.itemId);

@@ -150,6 +150,16 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             featured_movies=featured,
         )
 
+    @app.post("/api/v1/session/reset", status_code=204)
+    def reset_profile_state(
+        request: Request,
+        profile: ProfileId = Query(default="new"),
+        visitor_id: str = Depends(require_visitor),
+    ) -> Response:
+        verify_same_origin(request)
+        db.reset_profile_state(visitor_id, profile)
+        return Response(status_code=204)
+
     @app.get("/api/v1/genres", response_model=GenreListResponse)
     def list_genres() -> GenreListResponse:
         return GenreListResponse(items=db.list_genres())

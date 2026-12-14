@@ -60,6 +60,12 @@ export const api = {
   openSession() {
     return request('/session', { method: 'POST' });
   },
+  resetProfile(profile) {
+    return request('/session/reset', {
+      method: 'POST',
+      params: { profile },
+    });
+  },
   listGenres() {
     return request('/genres');
   },

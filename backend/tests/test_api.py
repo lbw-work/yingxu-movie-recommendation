@@ -473,3 +473,35 @@ def test_realtime_linkage_behavior_similar_and_interactive_q(tmp_path):
         assert len(q_done["history"]) == 5
         assert q_done["total_reward"] == pytest.approx(3.6)
 
+
+def test_reset_profile_state_isolated(tmp_path):
+    """Verify one-click profile reset clears only the target profile and rejects unauth/cross-origin."""
+    app = create_app(Settings(db_path=tmp_path / "reset.sqlite3"))
+    with TestClient(app) as client:
+        assert client.post("/api/v1/session/reset").status_code == 401
+        client.post("/api/v1/session")
+        assert client.post(
+            "/api/v1/session/reset",
+            headers={"Origin": "https://evil.example"},
+        ).status_code == 403
+
+        # Populate state for both 'new' and 'history-scifi'
+        assert client.put("/api/v1/preferences", params={"profile": "new"}, json={"genre_ids": ["sci-fi"]}).status_code == 204
+        assert client.put("/api/v1/favorites/2320", params={"profile": "new"}).status_code == 204
+        assert client.post("/api/v1/history", params={"profile": "new"}, json={"item_id": 12841}).status_code == 204
+        assert client.put("/api/v1/watches/7571", params={"profile": "new"}, json={"watched_minutes": 90, "runtime_minutes": 96}).status_code == 204
+        assert client.put("/api/v1/favorites/4718", params={"profile": "history-scifi"}).status_code == 204
+
+        # Reset ONLY 'new'
+        assert client.post("/api/v1/session/reset", params={"profile": "new"}).status_code == 204
+        assert client.get("/api/v1/preferences", params={"profile": "new"}).json()["genre_ids"] == []
+        fav_new = client.get("/api/v1/favorites", params={"profile": "new"}).json()
+        assert fav_new["items"] == []
+        assert fav_new["event_count"] == 0
+        assert client.get("/api/v1/history", params={"profile": "new"}).json()["items"] == []
+        assert client.get("/api/v1/recommendations", params={"profile": "new"}).json()["personal_watch_count"] == 0
+
+        # 'history-scifi' remains completely intact
+        fav_scifi = client.get("/api/v1/favorites", params={"profile": "history-scifi"}).json()
+        assert [r["movie"]["item_id"] for r in fav_scifi["items"]] == [4718]
+

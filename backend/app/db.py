@@ -518,3 +518,19 @@ class Database:
                 (visitor_id, profile),
             ).fetchall()
             return [int(r["item_id"]) for r in fav_rows], [int(r["item_id"]) for r in view_rows]
+
+    def reset_profile_state(self, visitor_id: str, profile: str) -> None:
+        """Clear preferences, favorites, events, views, and manual watch records for one (visitor, profile)."""
+        with self.connect() as conn:
+            with conn:
+                for table in (
+                    "visitor_preferences",
+                    "favorites",
+                    "favorite_events",
+                    "recent_views",
+                    "watch_records",
+                ):
+                    conn.execute(
+                        f"DELETE FROM {table} WHERE visitor_id = ? AND profile = ?",
+                        (visitor_id, profile),
+                    )
