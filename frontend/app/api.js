@@ -68,8 +68,15 @@ export const api = {
       params: { q, genre_id: genreId, sort, limit, offset },
     });
   },
-  getMovie(itemId) {
-    return request(`/movies/${itemId}`);
+  getMovie(itemId, profile) {
+    return request(`/movies/${itemId}`, { params: { profile } });
+  },
+  markWatched(profile, itemId, watchedMinutes, runtimeMinutes) {
+    return request(`/watches/${itemId}`, {
+      method: 'PUT',
+      params: { profile },
+      body: { watched_minutes: watchedMinutes, runtime_minutes: runtimeMinutes },
+    });
   },
   listSimilar(itemId, limit = 6) {
     return request(`/movies/${itemId}/similar`, { params: { limit } });
@@ -81,6 +88,7 @@ export const api = {
     mode = 'recommended',
     ranker = 'optimized',
     excludeWatched = true,
+    compare = false,
     limit = 24,
     offset = 0,
   } = {}) {
@@ -92,6 +100,7 @@ export const api = {
         mode,
         ranker,
         exclude_watched: excludeWatched,
+        compare,
         limit,
         offset,
       },

@@ -85,8 +85,10 @@ paths:
       - $ref: '#/components/parameters/ItemId'
     get:
       operationId: getMovie
-      summary: 获取影片详情、中英文简介与训练集统计
+      summary: 获取影片详情、片长和当前画像的手动观看进度
       security: []
+      parameters:
+        - $ref: '#/components/parameters/ProfileQuery'
       responses:
         '200':
           description: 影片详情
@@ -94,6 +96,22 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/MovieDetail' }
         '404': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
+  /watches/{item_id}:
+    put:
+      operationId: markWatched
+      summary: 标记为已看并保存累计观看分钟数，修改同一影片时替换旧进度
+      parameters:
+        - $ref: '#/components/parameters/ItemId'
+        - $ref: '#/components/parameters/ProfileQuery'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WatchInput' }
+      responses:
+        '204': { description: 已保存，重复提交相同进度不产生新记录 }
+        '503': { $ref: '#/components/responses/Error' }
         default: { $ref: '#/components/responses/Error' }
   /movies/{item_id}/similar:
     parameters:
@@ -133,6 +151,10 @@ paths:
         - name: exclude_watched
           in: query
           schema: { type: boolean, default: true }
+        - name: compare
+          in: query
+          description: 用同一策略和偏好回放最近一次有效保存前的片单，并给出当前影片原先的概率
+          schema: { type: boolean, default: false }
         - $ref: '#/components/parameters/Limit'
         - $ref: '#/components/parameters/Offset'
       responses:
@@ -269,7 +291,7 @@ paths:
   /profiles/{profile}/watch-history:
     get:
       operationId: getProfileWatchHistory
-      summary: 读取固定 KION 历史演示画像在截点前的真实观看记录
+      summary: 分别读取固定 KION 历史和当前访客在该画像下的手动观看记录
       security: []
       parameters:
         - name: profile
@@ -283,9 +305,12 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [profile, items]
+                required: [profile, items, personal]
                 properties:
                   profile: { $ref: '#/components/schemas/ProfileOption' }
+                  personal:
+                    type: array
+                    items: { $ref: '#/components/schemas/WatchRecord' }
                   items:
                     type: array
                     items:
@@ -447,6 +472,23 @@ components:
           properties:
             synopsis_en: { type: string }
             tmdb_url: { type: [string, 'null'], format: uri }
+            runtime_minutes: { type: [integer, 'null'] }
+            watched_minutes: { type: [integer, 'null'] }
+    WatchInput:
+      type: object
+      required: [watched_minutes, runtime_minutes]
+      properties:
+        watched_minutes: { type: integer, minimum: 1, maximum: 1440, description: 累计观看分钟数，不能超过影片总时长 }
+        runtime_minutes: { type: integer, minimum: 1, maximum: 1440 }
+    WatchRecord:
+      allOf:
+        - $ref: '#/components/schemas/WatchInput'
+        - type: object
+          required: [item_id, title_zh, recorded_at]
+          properties:
+            item_id: { type: integer }
+            title_zh: { type: string }
+            recorded_at: { type: string, format: date-time }
     Page:
       type: object
       required: [total, offset, limit]
@@ -462,6 +504,15 @@ components:
           type: array
           uniqueItems: true
           items: { type: string }
+    RecommendationItem:
+      type: object
+      required: [movie, completion_probability, historical_completion_rate, watch_count]
+      properties:
+        movie: { $ref: '#/components/schemas/MovieCard' }
+        completion_probability: { type: [number, 'null'], minimum: 0, maximum: 1 }
+        previous_probability: { type: [number, 'null'], minimum: 0, maximum: 1 }
+        historical_completion_rate: { type: [number, 'null'], minimum: 0, maximum: 1 }
+        watch_count: { type: integer, minimum: 0 }
     RecommendationResult:
       allOf:
         - $ref: '#/components/schemas/Page'
@@ -484,16 +535,23 @@ components:
                   genre_id: { type: string }
                   label_zh: { type: string }
                   count: { type: integer, minimum: 0 }
+            personal_watch_count: { type: integer, minimum: 0 }
+            last_watch:
+              anyOf:
+                - $ref: '#/components/schemas/WatchRecord'
+                - { type: 'null' }
+            previous_watch:
+              description: 修改已看时长前同一部影片的旧记录
+              anyOf:
+                - $ref: '#/components/schemas/WatchRecord'
+                - { type: 'null' }
+            was_cold_start: { type: boolean }
+            before_items:
+              type: [array, 'null']
+              items: { $ref: '#/components/schemas/RecommendationItem' }
             items:
               type: array
-              items:
-                type: object
-                required: [movie, completion_probability, historical_completion_rate, watch_count]
-                properties:
-                  movie: { $ref: '#/components/schemas/MovieCard' }
-                  completion_probability: { type: [number, 'null'], minimum: 0, maximum: 1 }
-                  historical_completion_rate: { type: [number, 'null'], minimum: 0, maximum: 1 }
-                  watch_count: { type: integer, minimum: 0 }
+              items: { $ref: '#/components/schemas/RecommendationItem' }
     SimilarResult:
       type: object
       required: [source, model_version, cluster_id, items]
