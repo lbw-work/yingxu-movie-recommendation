@@ -1,8 +1,8 @@
 openapi: 3.1.0
 info:
   title: 映序电影推荐 API
-  version: 0.1.0
-  description: 待实现的接口契约。API 与正式前端部署在同一来源下。
+  version: 0.2.0
+  description: 面向 11,713 部 KION 全片库的同源 HTTP API，提供影片检索、完看推荐、相似召回、多步仿真与 SQLite 访客状态持久化。
 servers:
   - url: /api/v1
 security:
@@ -15,7 +15,7 @@ paths:
       security: []
       responses:
         '200':
-          description: 返回会话可用的画像场景。首次访问通过 Set-Cookie 建立会话。
+          description: 返回匿名访客标识、可用画像列表及精选轮播片单。首次访问通过 Set-Cookie 建立会话。
           headers:
             Set-Cookie:
               schema: { type: string }
@@ -23,12 +23,16 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [profiles, default_profile]
+                required: [visitor_id, profiles, default_profile, featured_movies]
                 properties:
+                  visitor_id: { type: string }
                   profiles:
                     type: array
-                    items: { $ref: '#/components/schemas/Profile' }
+                    items: { $ref: '#/components/schemas/ProfileOption' }
                   default_profile: { $ref: '#/components/schemas/Profile' }
+                  featured_movies:
+                    type: array
+                    items: { $ref: '#/components/schemas/MovieDetail' }
         default: { $ref: '#/components/responses/Error' }
   /genres:
     get:
@@ -37,7 +41,7 @@ paths:
       security: []
       responses:
         '200':
-          description: 影片目录中的题材
+          description: 全片库题材列表
           content:
             application/json:
               schema:
@@ -51,7 +55,7 @@ paths:
   /movies:
     get:
       operationId: listMovies
-      summary: 搜索和筛选片单
+      summary: 在 11,713 部全片库中搜索、筛选和分页浏览
       security: []
       parameters:
         - $ref: '#/components/parameters/Query'
@@ -63,7 +67,7 @@ paths:
           schema: { type: string, enum: [hot, year], default: hot }
       responses:
         '200':
-          description: 排序后的影片列表
+          description: 排序后的影片分页列表
           content:
             application/json:
               schema:
@@ -81,7 +85,7 @@ paths:
       - $ref: '#/components/parameters/ItemId'
     get:
       operationId: getMovie
-      summary: 获取影片详情和中英文简介
+      summary: 获取影片详情、中英文简介与训练集统计
       security: []
       responses:
         '200':
@@ -104,7 +108,7 @@ paths:
           schema: { type: integer, minimum: 1, maximum: 39, default: 6 }
       responses:
         '200':
-          description: 相似片单、共同题材和模型来源
+          description: 相似片单、共同题材和模型来源（有聚类产物优先 kmeans_cosine，否则回退 genre_rule）
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SimilarResult' }
@@ -113,16 +117,27 @@ paths:
   /recommendations:
     get:
       operationId: listRecommendations
-      summary: 获取当前画像下的电影推荐
+      summary: 获取当前画像下的全片库个性化推荐与实验对比列表
       parameters:
         - $ref: '#/components/parameters/ProfileQuery'
         - $ref: '#/components/parameters/Query'
         - $ref: '#/components/parameters/GenreFilter'
+        - name: mode
+          in: query
+          description: recommended 为首页多样性混排；model 为纯模型概率排序；popular 为纯观看热度排序
+          schema: { type: string, enum: [recommended, model, popular], default: recommended }
+        - name: ranker
+          in: query
+          description: 新用户选标签时采用已训练八标签排序（optimized）或观看热度基线（baseline）
+          schema: { type: string, enum: [optimized, baseline], default: optimized }
+        - name: exclude_watched
+          in: query
+          schema: { type: boolean, default: true }
         - $ref: '#/components/parameters/Limit'
         - $ref: '#/components/parameters/Offset'
       responses:
         '200':
-          description: 含推荐来源和完看概率的列表
+          description: 含推荐来源、模型版本、完看概率与当页题材分布的列表
           content:
             application/json:
               schema: { $ref: '#/components/schemas/RecommendationResult' }
@@ -155,7 +170,7 @@ paths:
   /favorites:
     get:
       operationId: listFavorites
-      summary: 读取当前画像的收藏
+      summary: 读取当前画像的收藏列表及累计反馈事件数
       parameters:
         - $ref: '#/components/parameters/ProfileQuery'
       responses:
@@ -165,8 +180,9 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [items]
+                required: [items, event_count]
                 properties:
+                  event_count: { type: integer, minimum: 0 }
                   items:
                     type: array
                     items:
@@ -182,7 +198,7 @@ paths:
       - $ref: '#/components/parameters/ProfileQuery'
     put:
       operationId: addFavorite
-      summary: 收藏影片
+      summary: 收藏影片（幂等，仅状态变更时记录事件）
       responses:
         '204':
           description: 已处于收藏状态
@@ -190,7 +206,7 @@ paths:
         default: { $ref: '#/components/responses/Error' }
     delete:
       operationId: removeFavorite
-      summary: 取消收藏影片
+      summary: 取消收藏影片（幂等，仅状态变更时记录事件）
       responses:
         '204':
           description: 已处于未收藏状态
@@ -199,7 +215,7 @@ paths:
   /favorites/events.csv:
     get:
       operationId: exportFavoriteEvents
-      summary: 导出当前访客及画像的收藏事件
+      summary: 导出当前访客及画像的收藏事件 CSV
       parameters:
         - $ref: '#/components/parameters/ProfileQuery'
       responses:
@@ -250,14 +266,45 @@ paths:
           description: 已更新该影片最近浏览时间
         '404': { $ref: '#/components/responses/Error' }
         default: { $ref: '#/components/responses/Error' }
+  /profiles/{profile}/watch-history:
+    get:
+      operationId: getProfileWatchHistory
+      summary: 读取固定 KION 历史演示画像在截点前的真实观看记录
+      security: []
+      parameters:
+        - name: profile
+          in: path
+          required: true
+          schema: { $ref: '#/components/schemas/Profile' }
+      responses:
+        '200':
+          description: 演示画像信息与观看记录列表
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [profile, items]
+                properties:
+                  profile: { $ref: '#/components/schemas/ProfileOption' }
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [movie, last_watch_dt, watched_pct, total_dur]
+                      properties:
+                        movie: { $ref: '#/components/schemas/MovieCard' }
+                        last_watch_dt: { type: string }
+                        watched_pct: { type: number }
+                        total_dur: { type: integer }
+        default: { $ref: '#/components/responses/Error' }
   /experiments/dataset:
     get:
       operationId: getDatasetSummary
-      summary: 获取推荐实验页的 KION 样本数
+      summary: 获取推荐实验页的全量 KION 样本统计、离线测试指标与 40 部样例列表
       security: []
       responses:
         '200':
-          description: 片单和三组的数据统计
+          description: 片单、三组切分统计与模型评估摘要
           content:
             application/json:
               schema:
@@ -266,9 +313,18 @@ paths:
                 properties:
                   movie_count: { type: integer, minimum: 0 }
                   watch_rows: { type: integer, minimum: 0 }
+                  as_of: { type: string }
+                  model_version: { type: [string, 'null'] }
+                  cold_start_ranker_available: { type: boolean }
+                  clustering_available: { type: boolean }
+                  q_table_available: { type: boolean }
                   train: { $ref: '#/components/schemas/SplitStats' }
                   validation: { $ref: '#/components/schemas/SplitStats' }
                   test: { $ref: '#/components/schemas/SplitStats' }
+                  evaluation: { type: object }
+                  pilot_movies:
+                    type: array
+                    items: { $ref: '#/components/schemas/MovieCard' }
         default: { $ref: '#/components/responses/Error' }
   /experiments/q-learning:
     post:
@@ -317,7 +373,7 @@ components:
     Query:
       name: q
       in: query
-      description: 匹配片名或中文简介
+      description: 匹配中英文片名、简介或 KION item_id
       schema: { type: string, maxLength: 100 }
     GenreFilter:
       name: genre_id
@@ -327,7 +383,7 @@ components:
     Limit:
       name: limit
       in: query
-      schema: { type: integer, minimum: 1, maximum: 40, default: 40 }
+      schema: { type: integer, minimum: 1, maximum: 100, default: 24 }
     Offset:
       name: offset
       in: query
@@ -341,23 +397,43 @@ components:
   schemas:
     Profile:
       type: string
-      enum: [new, history]
-      description: new 为空历史场景，history 使用固定的演示画像
+      enum: [new, history, history-scifi, history-animation, history-action, history-comedy, history-drama]
+      description: new 为空历史场景，history-* 为 5 位固定 KION 匿名演示画像，history 为兼容别名
+    ProfileOption:
+      type: object
+      required: [id, label, history_count, completed_count, genre_completed_count, default_preferred_genre_ids]
+      properties:
+        id: { $ref: '#/components/schemas/Profile' }
+        label: { type: string }
+        genre_id: { type: [string, 'null'] }
+        genre_label_zh: { type: [string, 'null'] }
+        history_count: { type: integer, minimum: 0 }
+        completed_count: { type: integer, minimum: 0 }
+        genre_completed_count: { type: integer, minimum: 0 }
+        default_preferred_genre_ids:
+          type: array
+          items: { type: string }
     Genre:
       type: object
-      required: [genre_id, label_zh]
+      required: [genre_id, label_zh, is_preference_option]
       properties:
         genre_id: { type: string }
         label_zh: { type: string }
+        is_preference_option: { type: boolean }
     MovieCard:
       type: object
-      required: [item_id, title_zh, title_en, release_year, poster_url, genres]
+      required: [item_id, title_zh, title_en, release_year, poster_url, has_poster, synopsis_zh, genres, watch_count]
       properties:
         item_id: { type: integer, minimum: 1 }
         title_zh: { type: string }
         title_en: { type: string }
-        release_year: { type: integer }
+        release_year: { type: [integer, 'null'] }
         poster_url: { type: string, format: uri-reference }
+        has_poster: { type: boolean }
+        hero_url: { type: [string, 'null'], format: uri-reference }
+        synopsis_zh: { type: string }
+        watch_count: { type: integer, minimum: 0 }
+        historical_completion_rate: { type: [number, 'null'], minimum: 0, maximum: 1 }
         genres:
           type: array
           minItems: 1
@@ -367,18 +443,17 @@ components:
       allOf:
         - $ref: '#/components/schemas/MovieCard'
         - type: object
-          required: [synopsis_zh, synopsis_en, tmdb_url]
+          required: [synopsis_en, tmdb_url]
           properties:
-            synopsis_zh: { type: string }
             synopsis_en: { type: string }
-            tmdb_url: { type: string, format: uri }
+            tmdb_url: { type: [string, 'null'], format: uri }
     Page:
       type: object
       required: [total, offset, limit]
       properties:
         total: { type: integer, minimum: 0 }
         offset: { type: integer, minimum: 0 }
-        limit: { type: integer, minimum: 1, maximum: 40 }
+        limit: { type: integer, minimum: 1, maximum: 100 }
     Preferences:
       type: object
       required: [genre_ids]
@@ -391,10 +466,24 @@ components:
       allOf:
         - $ref: '#/components/schemas/Page'
         - type: object
-          required: [source, model_version, items]
+          required: [source, model_version, ranker_mode, active_preferred_genre_ids, page_interest_matches, page_genre_distribution, items]
           properties:
             source: { type: string, enum: [logistic, popularity] }
             model_version: { type: [string, 'null'] }
+            ranker_mode: { type: string, enum: [optimized, baseline] }
+            active_preferred_genre_ids:
+              type: array
+              items: { type: string }
+            page_interest_matches: { type: integer, minimum: 0 }
+            page_genre_distribution:
+              type: array
+              items:
+                type: object
+                required: [genre_id, label_zh, count]
+                properties:
+                  genre_id: { type: string }
+                  label_zh: { type: string }
+                  count: { type: integer, minimum: 0 }
             items:
               type: array
               items:
@@ -403,7 +492,7 @@ components:
                 properties:
                   movie: { $ref: '#/components/schemas/MovieCard' }
                   completion_probability: { type: [number, 'null'], minimum: 0, maximum: 1 }
-                  historical_completion_rate: { type: number, minimum: 0, maximum: 1 }
+                  historical_completion_rate: { type: [number, 'null'], minimum: 0, maximum: 1 }
                   watch_count: { type: integer, minimum: 0 }
     SimilarResult:
       type: object
@@ -412,6 +501,9 @@ components:
         source: { type: string, enum: [kmeans_cosine, genre_rule] }
         model_version: { type: [string, 'null'] }
         cluster_id: { type: [integer, 'null'], minimum: 0 }
+        representative_item_ids:
+          type: array
+          items: { type: integer }
         items:
           type: array
           items:
@@ -429,6 +521,9 @@ components:
       properties:
         rows: { type: integer, minimum: 0 }
         users: { type: integer, minimum: 0 }
+        movies: { type: integer, minimum: 0 }
+        first_date: { type: [string, 'null'] }
+        last_date: { type: [string, 'null'] }
     SimulationResult:
       type: object
       required: [seed, steps, source, model_version, environment_version, preferred_genre_ids, traces]
@@ -459,7 +554,7 @@ components:
           items: { $ref: '#/components/schemas/SimulationRound' }
     SimulationRound:
       type: object
-      required: [step, state, genre_id, item_id, watched_pct, reward]
+      required: [step, state, genre_id, genre_label_zh, item_id, title_zh, watched_pct, reward]
       properties:
         step: { type: integer, minimum: 1, maximum: 5 }
         state:
@@ -470,7 +565,9 @@ components:
             previous_genre_id: { type: [string, 'null'] }
             previous_feedback: { type: string, enum: [start, low, medium, completed] }
         genre_id: { type: string }
+        genre_label_zh: { type: string }
         item_id: { type: integer, minimum: 1 }
+        title_zh: { type: string }
         watched_pct: { type: number, minimum: 0, maximum: 100 }
         reward: { type: number, minimum: 0, maximum: 1 }
     Error:
