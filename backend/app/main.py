@@ -491,6 +491,13 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         app.mount("/assets", StaticFiles(directory=str(cfg.frontend_assets_dir)), name="assets")
 
     if cfg.frontend_app_dir.is_dir():
+        @app.middleware("http")
+        async def no_cache_frontend(request: Request, call_next):
+            response = await call_next(request)
+            if request.url.path == "/" or request.url.path.startswith("/app/"):
+                response.headers["Cache-Control"] = "no-store"
+            return response
+
         @app.get("/", include_in_schema=False)
         def serve_index() -> FileResponse:
             return FileResponse(cfg.frontend_app_dir / "index.html")
