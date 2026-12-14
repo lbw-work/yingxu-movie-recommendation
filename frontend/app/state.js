@@ -33,6 +33,9 @@ export const state = {
   labRanker: 'optimized', // optimized | baseline
   labPage: 1,
   clusterMovieId: 12841,
+  qMode: 'interactive', // interactive | simulation
+  qInteractiveHistory: [],
+  qInteractiveState: null,
   simulationSeed: 42,
   simulationTurns: 0,
   simulationResult: null,

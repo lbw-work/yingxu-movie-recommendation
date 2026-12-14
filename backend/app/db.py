@@ -461,3 +461,26 @@ class Database:
                 (self._row_to_card(r, genres_map.get(int(r["item_id"]), [])), str(r["last_viewed_at"]))
                 for r in rows
             ]
+
+    def get_behavior_item_ids(self, visitor_id: str, profile: str) -> tuple[list[int], list[int]]:
+        """Return (favorite_item_ids_desc, recent_view_item_ids_desc) for real-time linkage."""
+        with self.connect() as conn:
+            fav_rows = conn.execute(
+                """
+                SELECT item_id FROM favorites
+                WHERE visitor_id = ? AND profile = ?
+                ORDER BY created_at DESC, item_id ASC
+                LIMIT 50
+                """,
+                (visitor_id, profile),
+            ).fetchall()
+            view_rows = conn.execute(
+                """
+                SELECT item_id FROM recent_views
+                WHERE visitor_id = ? AND profile = ?
+                ORDER BY last_viewed_at DESC, item_id ASC
+                LIMIT 50
+                """,
+                (visitor_id, profile),
+            ).fetchall()
+            return [int(r["item_id"]) for r in fav_rows], [int(r["item_id"]) for r in view_rows]

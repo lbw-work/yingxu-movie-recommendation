@@ -20,12 +20,15 @@ from .schemas import (
     FavoriteItemOut,
     FavoritesListResponse,
     GenreListResponse,
+    InteractiveQRequest,
+    InteractiveQResponse,
     MovieDetail,
     MoviePageResponse,
     PreferencesPayload,
     ProfileId,
     ProfileWatchHistoryItem,
     ProfileWatchHistoryResponse,
+    RealtimeSimilarResponse,
     RecentViewIn,
     RecentViewItemOut,
     RecentViewsResponse,
@@ -200,6 +203,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         checked_genre = validate_genre_id(genre_id)
         visitor_id = optional_visitor(request)
         explicit_prefs = db.get_preferences(visitor_id, profile) if visitor_id else []
+        fav_ids, view_ids = db.get_behavior_item_ids(visitor_id, profile) if visitor_id else ([], [])
         return recommender.recommend(
             profile=profile,
             explicit_prefs=explicit_prefs,
@@ -210,7 +214,22 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             exclude_watched=exclude_watched,
             limit=limit,
             offset=offset,
+            behavior_fav_ids=fav_ids,
+            behavior_view_ids=view_ids,
         )
+
+    @app.get("/api/v1/recommendations/realtime-similar", response_model=RealtimeSimilarResponse)
+    def get_realtime_similar(
+        request: Request,
+        profile: ProfileId = Query(default="new"),
+        limit: int = Query(default=6, ge=1, le=24),
+        recommender: RecommendationService = Depends(get_recommender),
+    ) -> RealtimeSimilarResponse:
+        visitor_id = optional_visitor(request)
+        if not visitor_id:
+            return RealtimeSimilarResponse(trigger=None, seed_movie=None, similar=None)
+        fav_ids, view_ids = db.get_behavior_item_ids(visitor_id, profile)
+        return recommender.realtime_similar(fav_ids, view_ids, limit=limit)
 
     @app.get("/api/v1/preferences", response_model=PreferencesPayload)
     def get_preferences(
@@ -388,6 +407,25 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             explicit_prefs=explicit_prefs,
             seed=payload.seed,
             steps=payload.steps,
+        )
+
+    @app.post("/api/v1/experiments/q-learning/interactive", response_model=InteractiveQResponse)
+    def interactive_q_learning(
+        request: Request,
+        payload: InteractiveQRequest,
+        profile: ProfileId = Query(default="new"),
+        recommender: RecommendationService = Depends(get_recommender),
+    ) -> InteractiveQResponse:
+        verify_same_origin(request)
+        visitor_id = optional_visitor(request)
+        explicit_prefs = db.get_preferences(visitor_id, profile) if visitor_id else []
+        fav_ids, view_ids = db.get_behavior_item_ids(visitor_id, profile) if visitor_id else ([], [])
+        return recommender.interactive_q_learning(
+            profile=profile,
+            explicit_prefs=explicit_prefs,
+            behavior_fav_ids=fav_ids,
+            behavior_view_ids=view_ids,
+            history=payload.history,
         )
 
     # --- Static Assets & Frontend Mount ---

@@ -1,6 +1,6 @@
 // Recommendation Lab page: Logistic/Cold-start comparison, KMeans similarity, and Q-learning simulation.
 import { api } from '../api.js';
-import { cardsGrid, countFmt, emptyState, esc, icon, loadingState, percentFmt, sampleRow } from '../components.js';
+import { cardsGrid, countFmt, emptyState, esc, favoriteButton, filmLink, icon, loadingState, percentFmt, sampleRow } from '../components.js';
 import { activePreferredGenreIds, currentProfileOption, genreLabel, state } from '../state.js';
 
 function renderDatasetSplits() {
@@ -206,10 +206,120 @@ async function renderClustersPanel(panelEl, seq) {
   </div>`;
 }
 
+async function renderQInteractiveView(panelEl, seq, modeSwitcherHtml) {
+  let qData = state.qInteractiveState;
+  if (!qData) {
+    panelEl.innerHTML = modeSwitcherHtml + loadingState('正在查询 qtable-v2 实时决策…');
+    qData = await api.interactiveQ(state.profile, state.qInteractiveHistory);
+    if (seq !== state.renderSeq) return;
+    state.qInteractiveState = qData;
+  }
+
+  const isTrainedQ = qData.source === 'q_table';
+  const fbLabels = { start: '会话开始', low: '不感兴趣 (<20%)', medium: '一般 (20%–79%)', completed: '很喜欢 / 看完 (≥80%)' };
+  const prefText = qData.state.preferred_genre_id ? genreLabel(qData.state.preferred_genre_id) : '冷启动（待首次喜欢后锁定）';
+  const prevText = qData.state.previous_genre_id
+    ? `${genreLabel(qData.state.previous_genre_id)} · ${fbLabels[qData.state.previous_feedback] || qData.state.previous_feedback}`
+    : '会话初始状态';
+
+  const maxQ = Math.max(0.01, ...(qData.q_values || []).map(v => Math.max(0, v.q_value)));
+  const movie = qData.recommended_movie;
+
+  const movieCardHtml = qData.finished
+    ? `<div class="empty lab-actions">
+        <h3>5 步真人交互已完成！</h3>
+        <p>本次会话累计实时反馈奖励 <strong>${qData.total_reward.toFixed(2)} / 5.00</strong>，最终锁定偏好：${esc(prefText)}。</p>
+        <button type="button" class="primary" data-action="q-interactive-reset">重新开始 5 步体验</button>
+      </div>`
+    : movie
+      ? `<div class="q-live-card">
+          <a href="${filmLink(movie.item_id)}" class="poster-frame">
+            <img alt="《${esc(movie.title_zh)}》海报" width="280" height="420" src="${esc(movie.poster_url)}">
+          </a>
+          <div>
+            <p class="kicker">第 ${qData.current_step} / ${qData.max_steps} 步 · Q 表选中题材「${esc(qData.recommended_genre_label_zh || '')}」</p>
+            <h3><a href="${filmLink(movie.item_id)}">${esc(movie.title_zh)}</a></h3>
+            <p class="caption">${movie.release_year ?? '年份未知'} · ${esc((movie.genres || []).map(g => g.label_zh).join(' / '))}</p>
+            <p class="q-synopsis">${esc(movie.synopsis_zh || '点击查看影片详情')}</p>
+            <div class="q-feedback-bar">
+              <button type="button" class="primary q-btn-like" data-action="q-feedback" data-feedback="completed" data-item-id="${movie.item_id}" data-genre-id="${esc(qData.recommended_genre_id || '')}">❤️ 很喜欢 / 看完 (+1.0)</button>
+              <button type="button" class="secondary q-btn-mid" data-action="q-feedback" data-feedback="medium" data-item-id="${movie.item_id}" data-genre-id="${esc(qData.recommended_genre_id || '')}">😐 一般 / 看一半 (+0.5)</button>
+              <button type="button" class="secondary q-btn-low" data-action="q-feedback" data-feedback="low" data-item-id="${movie.item_id}" data-genre-id="${esc(qData.recommended_genre_id || '')}">👎 不感兴趣 (+0.1)</button>
+              ${favoriteButton(movie)}
+            </div>
+          </div>
+        </div>`
+      : emptyState('暂无可推荐影片', '请重置后重试。');
+
+  const historyTableHtml = qData.history.length
+    ? `<div class="table-wrap"><table>
+        <thead><tr><th>步</th><th>推荐题材与影片</th><th>你的实时反馈</th><th>单步奖励</th></tr></thead>
+        <tbody>
+          ${qData.history.map(h => `<tr>
+            <td>${h.step}</td>
+            <td>${esc(h.genre_label_zh)} · <a href="${filmLink(h.item_id)}">${esc(h.title_zh)}</a></td>
+            <td>${esc(fbLabels[h.feedback] || h.feedback)}</td>
+            <td class="sim-reward">${h.reward.toFixed(2)}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table></div>`
+    : '';
+
+  panelEl.innerHTML = `${modeSwitcherHtml}
+    <div class="lab-grid">
+      <section class="panel">
+        <div class="panel-heading">
+          <h2>真人实时交互 · 5 步 Q-learning 决策</h2>
+          <div class="panel-row">
+            <span class="badge ${isTrainedQ ? 'mint' : ''}">${esc(qData.source)} · ${esc(qData.model_version || 'preview')}</span>
+            <button type="button" class="secondary" data-action="q-interactive-reset">重置会话</button>
+          </div>
+        </div>
+        <p class="caption">由<strong>你本人</strong>点击反馈驱动 MDP 状态转移，后端实时查询已训练的 <code>qtable-v2</code> 决策下一步题材与影片（冷启动下首次点击「很喜欢」后将自动锁定会话偏好）。</p>
+        <div class="q-state-pills">
+          <span class="badge accent">当前偏好：${esc(prefText)}</span>
+          <span class="badge">上步状态：${esc(prevText)}</span>
+        </div>
+        ${movieCardHtml}
+        ${historyTableHtml}
+      </section>
+      <section class="panel">
+        <div class="panel-heading">
+          <h2>当前状态 7 题材 Q 值透视</h2>
+          <span class="kicker">累计奖励 ${qData.total_reward.toFixed(2)} / 5.00</span>
+        </div>
+        <p class="caption">展示当前状态 <code>s=(step=${qData.current_step}, pref, prev, fb)</code> 下，训练好的 Q 表对 7 个动作题材的预期长期回报估计，金色高亮为本步选中动作。</p>
+        ${qData.q_values.length ? `<div class="bars">
+          ${qData.q_values.map(qv => `<div class="q-val-row ${qv.is_chosen ? 'is-chosen' : ''}">
+            <div class="bar-label">
+              <span>${esc(qv.label_zh)}${qv.is_chosen ? ' ★ 本步选中' : ''}${qv.available ? '' : '（已无候选）'}</span>
+              <strong>${qv.q_value.toFixed(3)}</strong>
+            </div>
+            <div class="bar"><i style="width:${Math.max(4, Math.min(100, (Math.max(0, qv.q_value) / maxQ) * 100))}%"></i></div>
+          </div>`).join('')}
+        </div>` : '<p class="caption lab-actions">5 步会话已结束，点击左侧「重新开始」可再次观察不同反馈路径下的 Q 值动态变化。</p>'}
+        <div class="flow">
+          <div><strong>实时在线验证</strong>真人逐步反馈检验策略响应</div>
+          <div><strong>离线统计验证</strong>切右侧看 5,000 回合评估</div>
+          <div><strong>模型版本</strong>${esc(qData.model_version || 'rule_preview')}</div>
+        </div>
+      </section>
+    </div>`;
+}
+
 async function renderQLearningPanel(panelEl, seq) {
+  const modeSwitcherHtml = `<div class="shelf-tabs" aria-label="Q-learning 模式切换">
+    <button type="button" class="pill" data-action="q-mode" data-mode="interactive" aria-pressed="${state.qMode === 'interactive'}">⚡ 真人实时交互（5 步反馈）</button>
+    <button type="button" class="pill" data-action="q-mode" data-mode="simulation" aria-pressed="${state.qMode === 'simulation'}">📊 离线仿真对照（三策略 + 5,000 回合评估）</button>
+  </div>`;
+
+  if (state.qMode === 'interactive') {
+    return renderQInteractiveView(panelEl, seq, modeSwitcherHtml);
+  }
+
   let sim = state.simulationResult;
   if (state.simulationTurns > 0 && (!sim || sim.seed !== state.simulationSeed || sim.steps !== state.simulationTurns)) {
-    panelEl.innerHTML = loadingState('正在后端运行多步仿真…');
+    panelEl.innerHTML = modeSwitcherHtml + loadingState('正在后端运行多步仿真…');
     sim = await api.simulateQ(state.profile, state.simulationSeed, state.simulationTurns);
     if (seq !== state.renderSeq) return;
     state.simulationResult = sim;
@@ -232,7 +342,7 @@ async function renderQLearningPanel(panelEl, seq) {
   };
 
   const rlEvalHtml = rlEval?.scenarios && Object.keys(rlEval.scenarios).length
-    ? `<details class="panel lab-help">
+    ? `<details class="panel lab-help" open>
         <summary>查看 Q-learning 离线仿真评估（${countFmt(rlEval.n_episodes || 5000)} 回合 · ${esc(modelVersion || '')}）</summary>
         <p class="caption">训练回合数：${countFmt(rlEval.training?.episodes || 50000)} · 收敛状态数：${countFmt(rlEval.training?.state_count || 0)} · 评估说明：结果为仿真环境中的表现，非线上 A/B。</p>
         <div class="table-wrap"><table>
@@ -262,7 +372,7 @@ async function renderQLearningPanel(panelEl, seq) {
     ? `当前仿真偏好：${sim.preferred_genre_ids.map(genreLabel).join('、')}`
     : state.profile === 'new' ? '当前仿真偏好：空（冷启动，首次达标后自动识别偏好）' : '当前画像默认偏好';
 
-  panelEl.innerHTML = `<div class="lab-grid">
+  panelEl.innerHTML = `${modeSwitcherHtml}<div class="lab-grid">
     <section class="panel">
       <div class="panel-heading">
         <h2>多步推荐仿真（${isTrainedQ ? '已接入表格 Q-learning' : '规则预览'}）</h2>

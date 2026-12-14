@@ -3,7 +3,7 @@ import { api } from '../api.js';
 import { cardsGrid, countFmt, emptyState, esc, heroBanner, icon, loadingState } from '../components.js';
 import { currentProfileOption, genreLabel, state } from '../state.js';
 
-function summaryText() {
+function summaryText(recMeta = null) {
   if (state.order !== 'recommended') {
     return '浏览 11,713 部完整片库（包括历史画像已看过的影片）。';
   }
@@ -14,17 +14,23 @@ function summaryText() {
     const names = state.preferences.map(genreLabel).join('、');
     return `偏好 ${names}，每行穿插其他题材探索；下方标签可单独筛选某一题材。`;
   }
+  if (recMeta?.preference_source === 'realtime_behavior' && recMeta.active_preferred_genre_ids?.length) {
+    const names = recMeta.active_preferred_genre_ids.map(genreLabel).join('、');
+    return `已基于你的实时行为（收藏 ${recMeta.behavior_favorite_count} 部 · 浏览 ${recMeta.behavior_view_count} 部）自动推断兴趣：${names}，并实时调用八标签排序模型重排。`;
+  }
   const prof = currentProfileOption();
   if (state.profile !== 'new') {
     return `${prof.label} · 参考 ${prof.history_count} 部影片的真实历史观看，同时保留跨题材探索位。`;
   }
-  return '先从多种题材的热门电影逛起，也可以点击右上角「选偏好」定制兴趣。';
+  return '先从多种题材的热门电影逛起；点击浏览或收藏影片后，推荐会实时响应你的行为偏好。';
 }
 
 export function renderDiscoverShell(container) {
   container.innerHTML = `
     <div id="hero-slot">${heroBanner()}</div>
     <section class="container catalog" aria-labelledby="catalog-title">
+      <div id="realtime-similar-slot"></div>
+      <div id="realtime-behavior-slot"></div>
       <div class="section-top">
         <div>
           <h2 id="catalog-title" tabindex="-1">为你推荐</h2>
@@ -56,12 +62,42 @@ export function renderDiscoverShell(container) {
 
 let catalogReqSeq = 0;
 
+function renderRealtimeSimilar(slotEl, rtData) {
+  if (!slotEl) return;
+  if (!rtData || !rtData.seed_movie || !rtData.similar?.items?.length) {
+    slotEl.innerHTML = '';
+    return;
+  }
+  const triggerText = rtData.trigger === 'favorite' ? '刚收藏了' : '刚浏览了';
+  const sim = rtData.similar;
+  const isKmeans = sim.source === 'kmeans_cosine';
+  const badgeText = isKmeans
+    ? `kmeans_cosine · 簇 #${sim.cluster_id}`
+    : 'genre_rule · 全库相似';
+  const desc = isKmeans
+    ? '已实时触发无监督 TF-IDF + KMeans 聚类召回同簇最相似影片'
+    : '该片位于 40 部聚类核心之外，已实时通过全片库共同题材规则召回相似影片';
+
+  slotEl.innerHTML = `<div class="realtime-strip" aria-label="实时相似推荐">
+    <div class="section-top">
+      <div>
+        <h3>因为你${triggerText}《${esc(rtData.seed_movie.title_zh)}》 · 实时相似推荐</h3>
+        <p>${esc(desc)}</p>
+      </div>
+      <span class="badge ${isKmeans ? 'accent' : ''}">${esc(badgeText)}</span>
+    </div>
+    ${cardsGrid(sim.items)}
+  </div>`;
+}
+
 export async function refreshDiscoverCatalog({ focusTitle = false } = {}) {
   const reqId = ++catalogReqSeq;
   const resultsEl = document.getElementById('catalog-results');
   const titleEl = document.getElementById('catalog-title');
   const summaryEl = document.getElementById('catalog-summary');
   const countEl = document.getElementById('catalog-count');
+  const rtSimilarSlot = document.getElementById('realtime-similar-slot');
+  const rtBehaviorSlot = document.getElementById('realtime-behavior-slot');
   if (!resultsEl || !titleEl) return;
 
   const query = state.search.trim();
@@ -73,29 +109,45 @@ export async function refreshDiscoverCatalog({ focusTitle = false } = {}) {
   });
 
   const offset = (state.catalogPage - 1) * state.pageSize;
+  const showRealtimeShelf = state.order === 'recommended' && !query && !state.filterGenreId && state.catalogPage === 1;
   try {
-    let data;
-    if (state.order === 'recommended') {
-      data = await api.listRecommendations({
-        profile: state.profile,
-        q: query,
-        genreId: state.filterGenreId,
-        mode: 'recommended',
-        ranker: state.labRanker,
-        excludeWatched: !query,
-        limit: state.pageSize,
-        offset,
-      });
-    } else {
-      data = await api.listMovies({
-        q: query,
-        genreId: state.filterGenreId,
-        sort: state.order,
-        limit: state.pageSize,
-        offset,
-      });
-    }
+    const mainReq = state.order === 'recommended'
+      ? api.listRecommendations({
+          profile: state.profile,
+          q: query,
+          genreId: state.filterGenreId,
+          mode: 'recommended',
+          ranker: state.labRanker,
+          excludeWatched: !query,
+          limit: state.pageSize,
+          offset,
+        })
+      : api.listMovies({
+          q: query,
+          genreId: state.filterGenreId,
+          sort: state.order,
+          limit: state.pageSize,
+          offset,
+        });
+
+    const rtReq = showRealtimeShelf ? api.getRealtimeSimilar(state.profile, 6).catch(() => null) : Promise.resolve(null);
+    const [data, rtData] = await Promise.all([mainReq, rtReq]);
     if (reqId !== catalogReqSeq) return;
+
+    renderRealtimeSimilar(rtSimilarSlot, showRealtimeShelf ? rtData : null);
+
+    if (summaryEl) summaryEl.textContent = summaryText(data);
+    if (rtBehaviorSlot) {
+      if (state.order === 'recommended' && data.preference_source === 'realtime_behavior' && data.active_preferred_genre_ids?.length) {
+        const names = data.active_preferred_genre_ids.map(genreLabel).join('、');
+        rtBehaviorSlot.innerHTML = `<div class="live-banner">
+          <span>⚡ <strong>实时行为联动已生效</strong>：根据当前会话收藏 ${data.behavior_favorite_count} 部 · 浏览 ${data.behavior_view_count} 部，自动推断兴趣「${esc(names)}」并实时调用八标签排序模型重排</span>
+          <span class="badge accent">realtime_behavior · ${esc(data.ranker_mode)}</span>
+        </div>`;
+      } else {
+        rtBehaviorSlot.innerHTML = '';
+      }
+    }
 
     const total = data.total || 0;
     const pages = Math.max(1, Math.ceil(total / state.pageSize));

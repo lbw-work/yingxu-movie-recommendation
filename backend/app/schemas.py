@@ -144,7 +144,11 @@ class RecommendationResult(BaseModel):
     source: Literal["logistic", "popularity"]
     model_version: Optional[str] = None
     ranker_mode: Literal["optimized", "baseline"] = "optimized"
+    preference_source: Literal["explicit", "realtime_behavior", "profile_default", "none"] = "none"
     active_preferred_genre_ids: list[str] = Field(default_factory=list)
+    behavior_inferred_genre_ids: list[str] = Field(default_factory=list)
+    behavior_favorite_count: int = 0
+    behavior_view_count: int = 0
     page_interest_matches: int = 0
     page_genre_distribution: list[GenreDistributionItem] = Field(default_factory=list)
     items: list[RecommendationItemOut]
@@ -222,6 +226,56 @@ class SimulationTrace(BaseModel):
     strategy: Literal["q_policy", "rule_preview", "popularity", "greedy"]
     total_reward: float
     rounds: list[SimulationRound]
+
+
+class RealtimeSimilarResponse(BaseModel):
+    trigger: Optional[Literal["favorite", "recent_view"]] = None
+    seed_movie: Optional[MovieCard] = None
+    similar: Optional[SimilarResult] = None
+
+
+class InteractiveQStepIn(BaseModel):
+    item_id: int = Field(ge=1)
+    genre_id: str
+    feedback: Literal["low", "medium", "completed"]
+
+
+class InteractiveQRequest(BaseModel):
+    history: list[InteractiveQStepIn] = Field(default_factory=list, max_length=5)
+
+
+class InteractiveQActionValue(BaseModel):
+    genre_id: str
+    label_zh: str
+    q_value: float
+    available: bool = True
+    is_chosen: bool = False
+
+
+class InteractiveQHistoryItem(BaseModel):
+    step: int
+    item_id: int
+    title_zh: str
+    genre_id: str
+    genre_label_zh: str
+    feedback: Literal["low", "medium", "completed"]
+    reward: float
+
+
+class InteractiveQResponse(BaseModel):
+    source: Literal["q_table", "rule_preview"]
+    model_version: Optional[str] = None
+    environment_version: str
+    current_step: int
+    max_steps: int = 5
+    finished: bool = False
+    total_reward: float = 0.0
+    state: SimulationState
+    q_values: list[InteractiveQActionValue] = Field(default_factory=list)
+    recommended_genre_id: Optional[str] = None
+    recommended_genre_label_zh: Optional[str] = None
+    recommended_movie: Optional[MovieCard] = None
+    history: list[InteractiveQHistoryItem] = Field(default_factory=list)
 
 
 class SimulationResult(BaseModel):

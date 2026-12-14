@@ -338,3 +338,75 @@ def test_clustering_artifact_integration(tmp_path):
         assert sim["items"][0]["movie"]["item_id"] == 2301
         assert sim["items"][0]["similarity"] == pytest.approx(0.456)
         assert sim["items"][0]["shared_genre_ids"] == ["sci-fi"]
+
+
+def test_realtime_linkage_behavior_similar_and_interactive_q(tmp_path):
+    """Verify all three models react in real time to live user clicks, favorites, and feedback."""
+    db_path = tmp_path / "realtime.sqlite3"
+    app = create_app(Settings(db_path=db_path))
+    with TestClient(app) as client:
+        client.post("/api/v1/session")
+
+        # 1. Fresh new user: no behavior yet
+        rec0 = client.get("/api/v1/recommendations", params={"profile": "new", "limit": 12}).json()
+        assert rec0["preference_source"] == "none"
+        rt0 = client.get("/api/v1/recommendations/realtime-similar", params={"profile": "new"}).json()
+        assert rt0["seed_movie"] is None
+
+        # 2. User favorites Arrival (2320, sci-fi) and views Guardians (12841, sci-fi)
+        assert client.put("/api/v1/favorites/2320", params={"profile": "new"}).status_code == 204
+        assert client.post("/api/v1/history", params={"profile": "new"}, json={"item_id": 12841}).status_code == 204
+
+        # Supervised 8-tag cold-start ranker now auto-infers behavior preferences
+        rec1 = client.get("/api/v1/recommendations", params={"profile": "new", "limit": 12}).json()
+        assert rec1["preference_source"] == "realtime_behavior"
+        assert "sci-fi" in rec1["active_preferred_genre_ids"]
+        assert rec1["behavior_favorite_count"] == 1
+        assert rec1["behavior_view_count"] == 1
+        assert [r["movie"]["item_id"] for r in rec1["items"]] != [r["movie"]["item_id"] for r in rec0["items"]]
+
+        # Unsupervised KMeans real-time similar strip immediately triggers on latest favorite (2320)
+        rt1 = client.get("/api/v1/recommendations/realtime-similar", params={"profile": "new", "limit": 6}).json()
+        assert rt1["trigger"] == "favorite"
+        assert rt1["seed_movie"]["item_id"] == 2320
+        assert rt1["similar"]["source"] == "kmeans_cosine"
+        assert rt1["similar"]["cluster_id"] == 1
+        assert len(rt1["similar"]["items"]) == 6
+        assert all(item["movie"]["item_id"] != 2320 for item in rt1["similar"]["items"])
+
+        # 3. Interactive 5-step Q-learning directly queries trained qtable-v2
+        history = []
+        seen_ids = set()
+        for step_num, fb in enumerate(["low", "completed", "medium", "completed", "completed"], start=1):
+            q_step = client.post(
+                "/api/v1/experiments/q-learning/interactive",
+                params={"profile": "new"},
+                json={"history": history},
+            ).json()
+            assert q_step["source"] == "q_table"
+            assert q_step["model_version"] == "qtable-v2"
+            assert q_step["current_step"] == step_num
+            assert q_step["finished"] is False
+            assert len(q_step["q_values"]) == 7
+            assert sum(1 for qv in q_step["q_values"] if qv["is_chosen"]) == 1
+            rec_movie = q_step["recommended_movie"]
+            assert rec_movie is not None
+            assert rec_movie["item_id"] not in seen_ids
+            seen_ids.add(rec_movie["item_id"])
+            history.append(
+                {
+                    "item_id": rec_movie["item_id"],
+                    "genre_id": q_step["recommended_genre_id"],
+                    "feedback": fb,
+                }
+            )
+
+        q_done = client.post(
+            "/api/v1/experiments/q-learning/interactive",
+            params={"profile": "new"},
+            json={"history": history},
+        ).json()
+        assert q_done["finished"] is True
+        assert len(q_done["history"]) == 5
+        assert q_done["total_reward"] == pytest.approx(3.6)
+

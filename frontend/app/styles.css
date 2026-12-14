@@ -87,6 +87,61 @@ svg { width: 19px; height: 19px; display: inline-block; vertical-align: middle; 
   color: var(--muted);
 }
 .badge.accent { border-color: #8f6448; background: var(--gold-dark); color: #ffd1a7; }
+.badge.mint { border-color: #2f6d58; background: #182b25; color: #74d3ae; }
+
+.live-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  padding: 11px 16px;
+  border-radius: 10px;
+  border: 1px solid #6b4e3c;
+  background: linear-gradient(90deg, #251d1a 0%, #191b22 100%);
+  color: #f6e3d0;
+  font-size: 13px;
+}
+.realtime-strip {
+  margin-bottom: 30px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, #1b1d25 0%, #15171d 100%);
+}
+.realtime-strip .section-top { margin-bottom: 14px; }
+.realtime-strip h3 { font-size: 19px; font-weight: 700; }
+.realtime-sim-tag { color: var(--gold); font-size: 11px; margin-top: 5px; }
+
+.q-live-card {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 18px;
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #1d1f27;
+  align-items: start;
+}
+.q-live-card h3 { font-size: 20px; margin-bottom: 4px; }
+.q-live-card .q-synopsis { color: #d6d5dc; font-size: 13px; line-height: 1.7; margin: 10px 0 14px; }
+.q-feedback-bar { display: flex; flex-wrap: wrap; gap: 9px; }
+.q-btn-like { background: var(--gold); color: #1d1614; border: 1px solid transparent; }
+.q-btn-like:hover { background: #ffd0a3; }
+.q-btn-mid { background: #262936; color: #e6e7f2; border: 1px solid #4d5168; }
+.q-btn-mid:hover { background: #313547; }
+.q-btn-low { background: #2a1e22; color: #f6b5b0; border: 1px solid #6b3c44; }
+.q-btn-low:hover { background: #38262c; }
+.q-state-pills { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.q-val-row.is-chosen .bar-label { color: var(--gold); font-weight: 650; }
+.q-val-row.is-chosen .bar i { background: var(--gold); }
+.q-val-row:not(.is-chosen) .bar i { background: #646880; }
+@media (max-width: 640px) {
+  .q-live-card { grid-template-columns: 1fr; }
+  .q-live-card .poster-frame { width: 120px; }
+}
 
 .hero { position: relative; min-height: 490px; display: flex; align-items: center; overflow: hidden; background: #181822; }
 .hero-image, .hero-shade { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }

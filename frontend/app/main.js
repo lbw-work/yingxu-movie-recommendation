@@ -107,9 +107,11 @@ async function toggleFavorite(button) {
 
   try {
     await api.setFavorite(targetProfile, itemId, adding);
-    showToast(adding ? '已加入我的片单（已同步 SQLite）' : '已移出我的片单');
+    showToast(adding ? '已加入我的片单（实时推荐已同步更新）' : '已移出我的片单');
     if (state.currentSection === 'collection' && state.profile === targetProfile) {
       await renderCollection(appEl);
+    } else if (state.currentSection === 'discover' && state.profile === targetProfile && state.order === 'recommended') {
+      await refreshDiscoverCatalog();
     }
   } catch (err) {
     // Revert on error
@@ -198,6 +200,8 @@ function bindEvents() {
           state.labPage = 1;
           state.simulationTurns = 0;
           state.simulationResult = null;
+          state.qInteractiveHistory = [];
+          state.qInteractiveState = null;
           prefDialog.close();
           await renderRoute();
           showToast(state.preferences.length ? '偏好已保存到服务端并更新推荐' : state.profile !== 'new' ? '已恢复历史画像默认偏好' : '已清空偏好');
@@ -231,6 +235,28 @@ function bindEvents() {
         }
         await renderLab(appEl);
         break;
+      case 'q-mode':
+        state.qMode = button.dataset.mode || 'interactive';
+        await renderLab(appEl);
+        break;
+      case 'q-interactive-reset':
+        state.qInteractiveHistory = [];
+        state.qInteractiveState = null;
+        await renderLab(appEl);
+        break;
+      case 'q-feedback': {
+        const fb = button.dataset.feedback;
+        const itemId = Number(button.dataset.itemId);
+        const genreId = button.dataset.genreId;
+        if (!fb || !itemId || !genreId) break;
+        state.qInteractiveHistory = [
+          ...state.qInteractiveHistory,
+          { item_id: itemId, genre_id: genreId, feedback: fb },
+        ].slice(0, 5);
+        state.qInteractiveState = null;
+        await renderLab(appEl);
+        break;
+      }
     }
   });
 
@@ -261,6 +287,8 @@ function bindEvents() {
       state.labPage = 1;
       state.simulationTurns = 0;
       state.simulationResult = null;
+      state.qInteractiveHistory = [];
+      state.qInteractiveState = null;
       try {
         await syncProfileUserState();
         await renderRoute();

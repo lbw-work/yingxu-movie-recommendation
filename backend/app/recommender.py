@@ -15,8 +15,13 @@ from .catalog_loader import (
 from .schemas import (
     GenreDistributionItem,
     GenreOut,
+    InteractiveQActionValue,
+    InteractiveQHistoryItem,
+    InteractiveQResponse,
+    InteractiveQStepIn,
     MovieCard,
     ProfileOption,
+    RealtimeSimilarResponse,
     RecommendationItemOut,
     RecommendationResult,
     SimilarItemOut,
@@ -116,12 +121,56 @@ class RecommendationService:
             default_preferred_genre_ids=[dp.genre_id] if dp.genre_id else [],
         )
 
-    def _active_preferences(self, profile: str, explicit_prefs: list[str]) -> list[str]:
-        if explicit_prefs or profile == "new":
-            return list(explicit_prefs)
+    def infer_behavior_genres(
+        self,
+        favorite_item_ids: list[int],
+        recent_view_item_ids: list[int],
+        top_k: int = 2,
+    ) -> list[str]:
+        """Infer up to top_k preference tags from real-time SQLite favorites (+2/+1) and views (+1/+0.5)."""
+        scores: dict[str, float] = {}
+        allowed = set(COLD_START_TAG_ORDER)
+        fav_set = set(favorite_item_ids)
+
+        def accumulate(item_id: int, primary_w: float, secondary_w: float) -> None:
+            m = self.bundle.movies_by_id.get(item_id)
+            if not m:
+                return
+            for pos, gid in enumerate(m.genre_ids):
+                if gid in allowed:
+                    scores[gid] = scores.get(gid, 0.0) + (primary_w if pos == 0 else secondary_w)
+
+        for iid in favorite_item_ids:
+            accumulate(iid, 2.0, 1.0)
+        for iid in recent_view_item_ids:
+            if iid not in fav_set:
+                accumulate(iid, 1.0, 0.5)
+            else:
+                accumulate(iid, 0.4, 0.2)
+
+        if not scores:
+            return []
+        order_index = {g: idx for idx, g in enumerate(COLD_START_TAG_ORDER)}
+        ranked = sorted(scores.items(), key=lambda kv: (-kv[1], order_index[kv[0]]))
+        return [gid for gid, _sc in ranked[:top_k]]
+
+    def _active_preferences(
+        self,
+        profile: str,
+        explicit_prefs: list[str],
+        behavior_inferred: Optional[list[str]] = None,
+    ) -> tuple[list[str], str]:
+        if explicit_prefs:
+            return list(explicit_prefs), "explicit"
+        if profile == "new":
+            if behavior_inferred:
+                return list(behavior_inferred), "realtime_behavior"
+            return [], "none"
         resolved = self.resolve_profile_key(profile)
         dp = self.bundle.demo_profiles.get(resolved)
-        return [dp.genre_id] if (dp and dp.genre_id) else []
+        if dp and dp.genre_id:
+            return [dp.genre_id], "profile_default"
+        return [], "none"
 
     def _cold_start_score(
         self,
@@ -158,10 +207,15 @@ class RecommendationService:
         exclude_watched: bool = True,
         limit: int = 24,
         offset: int = 0,
+        behavior_fav_ids: Optional[list[int]] = None,
+        behavior_view_ids: Optional[list[int]] = None,
     ) -> RecommendationResult:
         resolved = self.resolve_profile_key(profile)
         dp = self.bundle.demo_profiles.get(resolved)
-        preferred = self._active_preferences(resolved, explicit_prefs)
+        fav_ids = list(behavior_fav_ids or [])
+        view_ids = list(behavior_view_ids or [])
+        behavior_inferred = self.infer_behavior_genres(fav_ids, view_ids)
+        preferred, pref_source = self._active_preferences(resolved, explicit_prefs, behavior_inferred)
         preferred_set = set(preferred)
 
         scores_map = self.bundle.logistic_scores.get(resolved) or {}
@@ -197,7 +251,11 @@ class RecommendationService:
                 source=source,
                 model_version=model_version,
                 ranker_mode=effective_ranker_mode,
+                preference_source=pref_source,  # type: ignore[arg-type]
                 active_preferred_genre_ids=preferred,
+                behavior_inferred_genre_ids=behavior_inferred,
+                behavior_favorite_count=len(fav_ids),
+                behavior_view_count=len(view_ids),
                 page_interest_matches=0,
                 page_genre_distribution=[],
                 items=[],
@@ -330,10 +388,47 @@ class RecommendationService:
             source=source,
             model_version=model_version,
             ranker_mode=effective_ranker_mode,
+            preference_source=pref_source,  # type: ignore[arg-type]
             active_preferred_genre_ids=preferred,
+            behavior_inferred_genre_ids=behavior_inferred,
+            behavior_favorite_count=len(fav_ids),
+            behavior_view_count=len(view_ids),
             page_interest_matches=page_interest_matches,
             page_genre_distribution=page_genre_distribution,
             items=items_out,
+        )
+
+    def realtime_similar(
+        self,
+        favorite_item_ids: list[int],
+        recent_view_item_ids: list[int],
+        limit: int = 6,
+    ) -> RealtimeSimilarResponse:
+        """Pick latest favorite (or recent view) and return live KMeans / genre_rule similar movies."""
+        seed_id: Optional[int] = None
+        trigger: Optional[str] = None
+        if favorite_item_ids:
+            seed_id = favorite_item_ids[0]
+            trigger = "favorite"
+        elif recent_view_item_ids:
+            seed_id = recent_view_item_ids[0]
+            trigger = "recent_view"
+
+        if seed_id is None or seed_id not in self._cards:
+            return RealtimeSimilarResponse(trigger=None, seed_movie=None, similar=None)
+
+        sim = self.similar_movies(seed_id, limit=min(39, limit + len(favorite_item_ids) + 4))
+        if not sim:
+            return RealtimeSimilarResponse(trigger=None, seed_movie=None, similar=None)
+
+        fav_set = set(favorite_item_ids)
+        filtered = [item for item in sim.items if item.movie.item_id not in fav_set]
+        chosen_items = (filtered if len(filtered) >= limit else sim.items)[:limit]
+        trimmed = sim.model_copy(update={"items": chosen_items})
+        return RealtimeSimilarResponse(
+            trigger=trigger,  # type: ignore[arg-type]
+            seed_movie=self._cards[seed_id],
+            similar=trimmed,
         )
 
     def similar_movies(self, item_id: int, limit: int = 6) -> Optional[SimilarResult]:
@@ -460,7 +555,7 @@ class RecommendationService:
     ) -> SimulationResult:
         resolved = self.resolve_profile_key(profile)
         dp = self.bundle.demo_profiles.get(resolved)
-        preferred = self._active_preferences(resolved, explicit_prefs)
+        preferred, _pref_src = self._active_preferences(resolved, explicit_prefs)
 
         # Prefer the real trained tabular Q-learning service when artifacts are loaded.
         if self.bundle.rl_artifact_dir is not None:
@@ -641,4 +736,193 @@ class RecommendationService:
             environment_version="kion-pilot40-train-hist-v1",
             preferred_genre_ids=preferred,
             traces=traces,
+        )
+
+    def interactive_q_learning(
+        self,
+        profile: str,
+        explicit_prefs: list[str],
+        behavior_fav_ids: list[int],
+        behavior_view_ids: list[int],
+        history: list[InteractiveQStepIn],
+    ) -> InteractiveQResponse:
+        """Human-in-the-loop 5-step Q-learning directly querying trained qtable-v2."""
+        resolved = self.resolve_profile_key(profile)
+        behavior_inferred = self.infer_behavior_genres(behavior_fav_ids, behavior_view_ids)
+        preferred, _src = self._active_preferences(resolved, explicit_prefs, behavior_inferred)
+
+        feedback_rewards = {"low": 0.1, "medium": 0.5, "completed": 1.0}
+        max_steps = 5
+
+        if self.bundle.rl_artifact_dir is not None:
+            from reinforcement.config import FEEDBACK_LEVELS, GENRE_IDS as RL_GENRE_IDS
+            from reinforcement.service import load_artifacts
+
+            rl_art = load_artifacts(self.bundle.rl_artifact_dir)
+            stats = rl_art.stats
+            qtable = rl_art.qtable
+            rl_genres = tuple(RL_GENRE_IDS)
+
+            rl_pref_candidates = [g for g in preferred if g in rl_genres]
+            active_pref: Optional[str] = rl_pref_candidates[0] if rl_pref_candidates else None
+            prev_genre: Optional[str] = None
+            prev_feedback: str = "start"
+            used_items: set[int] = set()
+            enriched_history: list[InteractiveQHistoryItem] = []
+
+            for idx, step_in in enumerate(history[:max_steps], start=1):
+                used_items.add(step_in.item_id)
+                reward = feedback_rewards[step_in.feedback]
+                m_rec = self.bundle.movies_by_id.get(step_in.item_id)
+                title_zh = m_rec.title_zh if m_rec else f"影片 {step_in.item_id}"
+                g_label = GENRE_BY_ID.get(step_in.genre_id, (step_in.genre_id, step_in.genre_id, False, 999))[1]
+                enriched_history.append(
+                    InteractiveQHistoryItem(
+                        step=idx,
+                        item_id=step_in.item_id,
+                        title_zh=title_zh,
+                        genre_id=step_in.genre_id,
+                        genre_label_zh=g_label,
+                        feedback=step_in.feedback,
+                        reward=reward,
+                    )
+                )
+                prev_genre = step_in.genre_id if step_in.genre_id in rl_genres else prev_genre
+                prev_feedback = step_in.feedback
+                if active_pref is None and step_in.feedback == "completed" and step_in.genre_id in rl_genres:
+                    active_pref = step_in.genre_id
+
+            total_reward = round(sum(h.reward for h in enriched_history), 4)
+            state_out = SimulationState(
+                preferred_genre_id=active_pref,
+                previous_genre_id=prev_genre,
+                previous_feedback=prev_feedback,  # type: ignore[arg-type]
+            )
+
+            if len(enriched_history) >= max_steps or qtable is None:
+                return InteractiveQResponse(
+                    source="q_table" if qtable is not None else "rule_preview",
+                    model_version=str(qtable.version) if qtable is not None else None,
+                    environment_version=str(rl_art.metadata.get("environment_version", "kion-session-v2")),
+                    current_step=min(max_steps, len(enriched_history)),
+                    max_steps=max_steps,
+                    finished=True,
+                    total_reward=total_reward,
+                    state=state_out,
+                    q_values=[],
+                    recommended_genre_id=None,
+                    recommended_genre_label_zh=None,
+                    recommended_movie=None,
+                    history=enriched_history,
+                )
+
+            current_step = len(enriched_history) + 1
+            pref_idx = 0 if active_pref is None else rl_genres.index(active_pref) + 1
+            prev_idx = 0 if prev_genre is None else rl_genres.index(prev_genre) + 1
+            fb_idx = FEEDBACK_LEVELS.index(prev_feedback)
+            mdp_state = (current_step, pref_idx, prev_idx, fb_idx)
+
+            # Determine available genres (those with remaining unrecommended movies in the RL catalog)
+            available_actions: list[int] = []
+            next_movie_for_action: dict[int, int] = {}
+            for a_idx, gid in enumerate(rl_genres):
+                ranked_ids = stats.items_by_genre[gid]
+                for iid in ranked_ids:
+                    if int(iid) not in used_items:
+                        available_actions.append(a_idx)
+                        next_movie_for_action[a_idx] = int(iid)
+                        break
+
+            q_vec = qtable.action_values(mdp_state)
+            best_action_idx = qtable.best_action(mdp_state, available_actions)
+            chosen_genre_id = rl_genres[best_action_idx]
+            chosen_item_id = next_movie_for_action[best_action_idx]
+            chosen_label = GENRE_BY_ID.get(chosen_genre_id, (chosen_genre_id, chosen_genre_id, False, 999))[1]
+
+            q_values_out = [
+                InteractiveQActionValue(
+                    genre_id=gid,
+                    label_zh=GENRE_BY_ID.get(gid, (gid, gid, False, 999))[1],
+                    q_value=round(float(q_vec[a_idx]), 4),
+                    available=(a_idx in next_movie_for_action),
+                    is_chosen=(a_idx == best_action_idx),
+                )
+                for a_idx, gid in enumerate(rl_genres)
+            ]
+
+            return InteractiveQResponse(
+                source="q_table",
+                model_version=str(qtable.version),
+                environment_version=str(rl_art.metadata.get("environment_version", "kion-session-v2")),
+                current_step=current_step,
+                max_steps=max_steps,
+                finished=False,
+                total_reward=total_reward,
+                state=state_out,
+                q_values=q_values_out,
+                recommended_genre_id=chosen_genre_id,
+                recommended_genre_label_zh=chosen_label,
+                recommended_movie=self._cards.get(chosen_item_id),
+                history=enriched_history,
+            )
+
+        # Fallback when RL artifacts are disabled/missing
+        used_items = {h.item_id for h in history}
+        enriched_history = []
+        active_pref = preferred[0] if preferred else None
+        prev_genre = None
+        prev_feedback = "start"
+        for idx, step_in in enumerate(history[:max_steps], start=1):
+            m_rec = self.bundle.movies_by_id.get(step_in.item_id)
+            enriched_history.append(
+                InteractiveQHistoryItem(
+                    step=idx,
+                    item_id=step_in.item_id,
+                    title_zh=m_rec.title_zh if m_rec else f"影片 {step_in.item_id}",
+                    genre_id=step_in.genre_id,
+                    genre_label_zh=GENRE_BY_ID.get(step_in.genre_id, (step_in.genre_id, step_in.genre_id, False, 999))[1],
+                    feedback=step_in.feedback,
+                    reward=feedback_rewards[step_in.feedback],
+                )
+            )
+            prev_genre = step_in.genre_id
+            prev_feedback = step_in.feedback
+            if active_pref is None and step_in.feedback == "completed":
+                active_pref = step_in.genre_id
+
+        state_out = SimulationState(
+            preferred_genre_id=active_pref,
+            previous_genre_id=prev_genre,
+            previous_feedback=prev_feedback,  # type: ignore[arg-type]
+        )
+        total_reward = round(sum(h.reward for h in enriched_history), 4)
+        pool = [m for m in (self._pilot_movies or self.bundle.movies[:40]) if m.item_id not in used_items]
+        if len(enriched_history) >= max_steps or not pool:
+            return InteractiveQResponse(
+                source="rule_preview",
+                model_version=None,
+                environment_version="kion-pilot40-train-hist-v1",
+                current_step=min(max_steps, len(enriched_history)),
+                max_steps=max_steps,
+                finished=True,
+                total_reward=total_reward,
+                state=state_out,
+                history=enriched_history,
+            )
+        chosen = max(pool, key=lambda m: (m.historical_completion_rate or 0.5, m.watch_count, -m.item_id))
+        gid = chosen.genre_ids[0]
+        return InteractiveQResponse(
+            source="rule_preview",
+            model_version=None,
+            environment_version="kion-pilot40-train-hist-v1",
+            current_step=len(enriched_history) + 1,
+            max_steps=max_steps,
+            finished=False,
+            total_reward=total_reward,
+            state=state_out,
+            q_values=[],
+            recommended_genre_id=gid,
+            recommended_genre_label_zh=GENRE_BY_ID.get(gid, (gid, gid, False, 999))[1],
+            recommended_movie=self._cards.get(chosen.item_id),
+            history=enriched_history,
         )

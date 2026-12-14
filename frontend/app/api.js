@@ -144,4 +144,16 @@ export const api = {
       body: { seed, steps },
     });
   },
+  getRealtimeSimilar(profile, limit = 6) {
+    return request('/recommendations/realtime-similar', {
+      params: { profile, limit },
+    });
+  },
+  interactiveQ(profile, history = []) {
+    return request('/experiments/q-learning/interactive', {
+      method: 'POST',
+      params: { profile },
+      body: { history },
+    });
+  },
 };
